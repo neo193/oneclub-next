@@ -83,6 +83,7 @@ export function ProfileEditor({ profile, userEmail }: { profile: Profile; userEm
       if(body?.message)errorMessage=body.message;
     }
     if(error||!data?.deleted){setPending(false);setMessage(errorMessage);return;}
+    await createClient().auth.signOut({scope:"local"}).catch(()=>undefined);
     router.replace("/login?account=deleted");
     router.refresh();
   }
