@@ -39,7 +39,7 @@ export function RefundsWorkspace({ initialRefunds, initialError }: { initialRefu
 
   return (
     <div className="staff-workspace">
-      <div className="staff-toolbar"><div><strong>Refund queue</strong><p>Processed refunds remain visible for verification and audit history.</p></div><button className="button button-secondary" type="button" onClick={() => load().catch((error) => setMessage(error.message))}>Refresh</button></div>
+      <div className="staff-toolbar"><div><strong>Refund queue</strong><p>Processed refunds remain visible for verification and audit history.</p></div><button className="button button-secondary" type="button" onClick={() => load().catch((error) => { setMessage(""); notify(error.message, "error"); })}>Refresh</button></div>
       <p className="form-message" aria-live="polite">{message}</p>
       <div className="refund-list-next">
         {refunds.length === 0 ? <p className="staff-empty">No cancelled paid bookings require a refund.</p> : refunds.map((refund) => (

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useToast } from "@/components/ui/toast-provider";
 import type { TechnicalDiagnostics } from "@/types/diagnostics";
 
 type Card = { title: string; status: string; description: string; detail?: string | null; metrics: Record<string, string | number | null> };
@@ -22,6 +23,7 @@ export function TechnicalDiagnosticsWorkspace() {
   const [data, setData] = useState<TechnicalDiagnostics | null>(null);
   const [message, setMessage] = useState("Running live service checks…");
   const [pending, setPending] = useState(true);
+  const { notify } = useToast();
 
   async function load() {
     setPending(true); setMessage("Running live service checks…");
@@ -30,9 +32,12 @@ export function TechnicalDiagnosticsWorkspace() {
       const result = await response.json().catch(() => null);
       if (!response.ok) throw new Error(result?.message || "Technical checks failed.");
       setData(result);
-      setMessage(result.provider_configuration.cloudflare_api && result.provider_configuration.cloudflare_security ? "All configured checks completed." : "Core checks completed. Cloudflare provider metrics require configuration.");
+      const complete = result.provider_configuration.cloudflare_api && result.provider_configuration.cloudflare_security;
+      setMessage(complete ? "All configured checks completed." : "Core checks completed. Cloudflare provider metrics require configuration.");
+      notify(complete ? "All configured checks completed." : "Core checks completed. Cloudflare provider metrics require configuration.", complete ? "success" : "info");
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Technical checks failed.");
+      setMessage("");
+      notify(error instanceof Error ? error.message : "Technical checks failed.", "error");
     } finally { setPending(false); }
   }
 
@@ -51,14 +56,14 @@ export function TechnicalDiagnosticsWorkspace() {
         setMessage(result.provider_configuration.cloudflare_api && result.provider_configuration.cloudflare_security ? "All configured checks completed." : "Core checks completed. Cloudflare provider metrics require configuration.");
       })
       .catch((error: unknown) => {
-        if (active) setMessage(error instanceof Error ? error.message : "Technical checks failed.");
+        if (active) { setMessage(""); notify(error instanceof Error ? error.message : "Technical checks failed.", "error"); }
       })
       .finally(() => {
         if (active) setPending(false);
       });
 
     return () => { active = false; };
-  }, []);
+  }, [notify]);
   const diagnosticsCards = data ? cards(data) : [];
   const unhealthy = diagnosticsCards.some((card) => state(card.status) === "unhealthy");
 

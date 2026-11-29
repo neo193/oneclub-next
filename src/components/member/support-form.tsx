@@ -4,6 +4,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { useToast } from "@/components/ui/toast-provider";
+import { persistent } from "@/lib/utils/toast";
 import type { MemberSupportRequest, Profile } from "@/types/database";
 
 const friendly = (value: string) => value.replaceAll("_", " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
@@ -57,13 +58,13 @@ export function MemberSupportForm({
 
       if (error) throw new Error(error.message);
 
-      setStatusText(`Support request submitted. Reference: ${data || "Logged"}. Our team will respond shortly.`);
-      notify("Support request submitted successfully.", "success");
+      setStatusText("");
+      notify(`Support request submitted. Reference: ${data || "Logged"}. Our team will respond shortly.`, "success", persistent);
       setMessage("");
       router.refresh();
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : "Could not submit your request. Please try again.";
-      setStatusText(errorMessage);
+      setStatusText("");
       notify(errorMessage, "error");
     } finally {
       setPending(false);

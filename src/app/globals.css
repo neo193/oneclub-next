@@ -817,6 +817,14 @@ h1 {
 }
 .toast-region {
   position: fixed;
+  inset: auto;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  background: transparent;
+  color: inherit;
   top: 104px;
   left: 50%;
   z-index: 1000;

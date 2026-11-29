@@ -18,7 +18,6 @@ export function ProfileEditor({ profile, userEmail }: { profile: Profile; userEm
   const [profession, setProfession] = useState(profile.profession || "");
   const [industry, setIndustry] = useState(profile.industry || "");
   const [interests, setInterests] = useState((profile.interests || []).join(", "));
-  const [message, setMessage] = useState("");
   const { notify } = useToast();
   const [pending, setPending] = useState(false);
   const [deletion, setDeletion] = useState<"confirm" | "bookings" | "refunds" | null>(null);
@@ -29,7 +28,6 @@ export function ProfileEditor({ profile, userEmail }: { profile: Profile; userEm
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setPending(true);
-    setMessage("");
 
     const interestsArray = interests
       .split(",")
@@ -64,25 +62,25 @@ export function ProfileEditor({ profile, userEmail }: { profile: Profile; userEm
   }
 
   async function beginDeletion() {
-    setPending(true);setMessage("Checking your account…");
+    setPending(true);
     const {data,error}=await createClient().rpc("get_account_deletion_eligibility");
     setPending(false);
-    if(error){setMessage(error.message);return;}
-    const result=data as AccountDeletionEligibility;setEligibility(result);setMessage("");
+    if(error){notify(error.message,"error");return;}
+    const result=data as AccountDeletionEligibility;setEligibility(result);
     setDeletion(result.allowed?"confirm":result.block_reason==="pending_refunds"?"refunds":"bookings");
   }
 
   async function deleteAccount() {
-    if(deletePhrase!=="DELETE MY ACCOUNT"){setMessage("Type DELETE MY ACCOUNT exactly as shown.");return;}
-    if(password.length<8){setMessage("Enter your current password.");return;}
-    setPending(true);setMessage("Permanently deleting your account…");
+    if(deletePhrase!=="DELETE MY ACCOUNT"){notify("Type DELETE MY ACCOUNT exactly as shown.","error");return;}
+    if(password.length<8){notify("Enter your current password.","error");return;}
+    setPending(true);
     const {data,error}=await createClient().functions.invoke("account-deletion",{body:{password}});
     let errorMessage=data?.message||error?.message||"Account deletion failed.";
     if(error&&"context" in error&&error.context instanceof Response){
       const body=await error.context.clone().json().catch(()=>null);
       if(body?.message)errorMessage=body.message;
     }
-    if(error||!data?.deleted){setPending(false);setMessage(errorMessage);return;}
+    if(error||!data?.deleted){setPending(false);notify(errorMessage,"error");return;}
     await createClient().auth.signOut({scope:"local"}).catch(()=>undefined);
     router.replace("/login?account=deleted");
     router.refresh();
@@ -193,9 +191,6 @@ export function ProfileEditor({ profile, userEmail }: { profile: Profile; userEm
           <button className="button button-primary" type="submit" disabled={pending}>
             {pending ? "Saving…" : "Save Profile"}
           </button>
-          <p className="form-message" aria-live="polite" style={{ margin: 0 }}>
-            {message}
-          </p>
         </div>
       </form>
       <section className="account-deletion-panel">
@@ -213,7 +208,6 @@ export function ProfileEditor({ profile, userEmail }: { profile: Profile; userEm
         <p>This cannot be undone. Your original email will be released for a new account, but the new account will not inherit this account&apos;s history.</p>
         <label className="deletion-confirm-field">Current password<PasswordInput autoComplete="current-password" value={password} onChange={event=>setPassword(event.target.value)} /></label>
         <label className="deletion-confirm-field">Type DELETE MY ACCOUNT<input value={deletePhrase} autoComplete="off" onChange={event=>setDeletePhrase(event.target.value)} /></label>
-        {message&&<p className="form-message" aria-live="polite">{message}</p>}
       </ConfirmationDialog>
     </div>
   );

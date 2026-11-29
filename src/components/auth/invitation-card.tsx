@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { PasswordInput } from "@/components/ui/password-input";
+import { useToast } from "@/components/ui/toast-provider";
+import { persistent } from "@/lib/utils/toast";
 import type { InvitationMembershipTier } from "@/types/database";
 
 type Invitation = { email: string; expires_at: string; status: string };
@@ -12,7 +14,7 @@ type Invitation = { email: string; expires_at: string; status: string };
 const money = (paise: number) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(paise / 100);
 
 export function InvitationCard({ token }: { token: string | null }) {
-  const router=useRouter(); const [invitation,setInvitation]=useState<Invitation|null>(null); const [tiers,setTiers]=useState<InvitationMembershipTier[]>([]); const [signedIn,setSignedIn]=useState(false); const [loading,setLoading]=useState(true); const [message,setMessage]=useState(""); const [pending,setPending]=useState(false);
+  const router=useRouter(); const [invitation,setInvitation]=useState<Invitation|null>(null); const [tiers,setTiers]=useState<InvitationMembershipTier[]>([]); const [signedIn,setSignedIn]=useState(false); const [loading,setLoading]=useState(true); const [message,setMessage]=useState(""); const [pending,setPending]=useState(false); const { notify }=useToast();
 
   useEffect(()=>{
     let active=true;
@@ -27,27 +29,28 @@ export function InvitationCard({ token }: { token: string | null }) {
         setPending(true);setMessage("Connecting this invitation to your account…");
         const {error:acceptError}=await supabase.rpc("accept_membership_invitation",{p_token:token});
         if(!active)return;
-        if(acceptError){setMessage(acceptError.message);setPending(false);return;}
-        setMessage("Invitation accepted. Taking you to your portal…");router.replace("/portal");router.refresh();
+        if(acceptError){setMessage("");notify(acceptError.message,"error");setPending(false);return;}
+        setMessage("");notify("Invitation accepted. Taking you to your portal…","success");router.replace("/portal");router.refresh();
       }
     }
     void load(); return()=>{active=false;};
-  },[token,router]);
+  },[token,router,notify]);
 
   async function createAccount(event:FormEvent<HTMLFormElement>){
     event.preventDefault(); if(!invitation||!token)return; const values=new FormData(event.currentTarget); const password=String(values.get("password")??"");
-    if(password!==String(values.get("confirm_password")??"")){setMessage("The passwords do not match.");return;}
+    if(password!==String(values.get("confirm_password")??"")){notify("The passwords do not match.","error");return;}
     setPending(true);setMessage("Creating your secure account…"); const supabase=createClient(); const next=`/membership-invite?token=${encodeURIComponent(token)}`;
     const {data,error}=await supabase.auth.signUp({email:invitation.email,password,options:{data:{full_name:String(values.get("full_name")??"").trim()},emailRedirectTo:`${location.origin}/auth/callback?next=${encodeURIComponent(next)}`}});
-    if(error){setMessage(error.message);setPending(false);return;}
-    if(data.session){setSignedIn(true);setMessage("Account created. Accept the invitation to continue.");setPending(false);return;}
-    setMessage("Account created. Check your email to confirm the account, then return to this invitation.");
+    setMessage("");
+    if(error){notify(error.message,"error");setPending(false);return;}
+    if(data.session){setSignedIn(true);notify("Account created. Accept the invitation to continue.","success");setPending(false);return;}
+    setPending(false);notify(`Account created. We have sent a confirmation email to ${invitation.email}. Open the link in that email to finish accepting your invitation.`,"success",persistent);
   }
 
   async function accept(){
     if(!token)return;setPending(true);setMessage("Connecting this invitation to your account…"); const {error}=await createClient().rpc("accept_membership_invitation",{p_token:token});
-    if(error){setMessage(error.message);setPending(false);return;}
-    setMessage("Invitation accepted. Taking you to your portal…");router.replace("/portal");router.refresh();
+    if(error){setMessage("");notify(error.message,"error");setPending(false);return;}
+    setMessage("");notify("Invitation accepted. Taking you to your portal…","success");router.replace("/portal");router.refresh();
   }
 
   if(loading)return <section className="contact-form invite-card"><p>Validating invitation…</p></section>;

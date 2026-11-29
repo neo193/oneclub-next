@@ -70,12 +70,12 @@ export function MemberAdministrationWorkspace({ initialMembers, initialError, is
     setSelected(member); setRecord(null); setControl(null); setDetailMessage("Loading member record…");
     const supabase = createClient();
     const { data, error } = await supabase.rpc("get_member_admin_record", { p_member_id: member.id });
-    if (error) { setDetailMessage(error.message); return; }
+    if (error) { setDetailMessage(""); notify(error.message, "error"); return; }
     const nextRecord = data as unknown as MemberAdminRecord;
     setRecord(nextRecord); setDetailMessage("");
     if (isAdministrator) {
       const membership = await supabase.rpc("get_member_membership_control", { p_member_id: member.id });
-      if (membership.error) setDetailMessage(membership.error.message);
+      if (membership.error) notify(membership.error.message, "error");
       else setControl(membership.data as unknown as MembershipControl);
     }
   }
@@ -148,10 +148,11 @@ function MemberCard({ member, onView, onAccess }: { member: ManagedMember; onVie
 }
 
 function MemberRecord({ record, control, isAdministrator, pending, setPending, setConfirmation, refresh }: { record: MemberAdminRecord; control: MembershipControl | null; isAdministrator: boolean; pending: boolean; setPending: (value: boolean) => void; setConfirmation: (value: Confirmation) => void; refresh: (message: string) => Promise<void> }) {
+  const { notify } = useToast();
   async function addNote(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault(); const form = event.currentTarget; const note = String(new FormData(form).get("note") || "").trim(); setPending(true);
     try { const { error } = await createClient().rpc("add_member_admin_note", { p_member_id: record.id, p_note: note }); if (error) throw new Error(error.message); form.reset(); await refresh("Internal note added."); }
-    catch (error) { await refresh(error instanceof Error ? error.message : "The note could not be added."); }
+    catch (error) { notify(error instanceof Error ? error.message : "The note could not be added.", "error"); }
     finally { setPending(false); }
   }
 

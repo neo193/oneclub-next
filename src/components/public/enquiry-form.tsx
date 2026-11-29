@@ -6,7 +6,6 @@ import { publicSupabaseEnvironment } from "@/lib/env/public";
 import { useToast } from "@/components/ui/toast-provider";
 
 export function EnquiryForm() {
-  const [message, setMessage] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const { notify } = useToast();
 
@@ -20,12 +19,11 @@ export function EnquiryForm() {
     const termsAccepted = values.get("termsAccepted") === "yes";
 
     if (!name || !email || phone.length < 8 || !termsAccepted) {
-      setMessage("Please complete the required fields and accept the terms.");
+      notify("Please complete the required fields and accept the terms.", "error");
       return;
     }
 
     setSubmitting(true);
-    setMessage("");
 
     try {
       const environment = publicSupabaseEnvironment();
@@ -48,7 +46,7 @@ export function EnquiryForm() {
     }
   }
 
-  return <form className="contact-form" onSubmit={submit}><div className="form-heading"><span>Contact details</span><h3>Tell us how to reach you.</h3></div><label>Full Name<input name="name" autoComplete="name" required /></label><label>Email Address<input type="email" name="email" autoComplete="email" required /></label><label>Phone Number<input type="tel" name="phone" autoComplete="tel" required placeholder="+91" /></label><label className="consent-row"><input type="checkbox" name="termsAccepted" value="yes" required /><span>I agree to the <Link href="/terms">Terms</Link> and acknowledge the <Link href="/privacy">Privacy Notice</Link>.</span></label><label className="consent-row"><input type="checkbox" name="marketingConsent" value="yes" /><span>I would like occasional One Club updates. Optional.</span></label><button className="button button-primary" type="submit" disabled={submitting}>{submitting ? "Submitting…" : "Submit Enquiry"}</button><p className="form-message" aria-live="polite">{message}</p></form>;
+  return <form className="contact-form" onSubmit={submit}><div className="form-heading"><span>Contact details</span><h3>Tell us how to reach you.</h3></div><label>Full Name<input name="name" autoComplete="name" required /></label><label>Email Address<input type="email" name="email" autoComplete="email" required /></label><label>Phone Number<input type="tel" name="phone" autoComplete="tel" required placeholder="+91" /></label><label className="consent-row"><input type="checkbox" name="termsAccepted" value="yes" required /><span>I agree to the <Link href="/terms">Terms</Link> and acknowledge the <Link href="/privacy">Privacy Notice</Link>.</span></label><label className="consent-row"><input type="checkbox" name="marketingConsent" value="yes" /><span>I would like occasional One Club updates. Optional.</span></label><button className="button button-primary" type="submit" disabled={submitting}>{submitting ? "Submitting…" : "Submit Enquiry"}</button></form>;
 }
 
 

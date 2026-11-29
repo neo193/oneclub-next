@@ -59,7 +59,11 @@ there or `supabase.rpc("name")` will not type-check.
 - `requireProfile(nextPath)` → redirects to `/login?next=…` if not signed in or profile soft-deleted.
   Portal layout bounces non-members to `/staff`; staff layout bounces members to `/portal`.
 - Login is a server action (`src/app/(auth)/login/actions.ts`); staff/admin go to `/staff`.
-- `/auth/callback` exchanges email-link codes; `/auth/signout` is a POST route.
+- Email links: Supabase "Reset password" and "Confirm signup" templates link to
+  `/auth/confirm?token_hash=…&type=…&next={{ .RedirectTo }}` (server-side `verifyOtp`; works across
+  devices and for dashboard-sent emails). `/auth/callback` (PKCE `?code=`) remains for older links.
+  `AuthHashHandler` (root layout) catches `#access_token…type=recovery` and `#error=` fragments.
+- `/auth/signout` is a POST route.
 - `safeInternalPath()` guards all `next=` redirects against open redirects.
 - Password recovery: `/forgot-password` → email → `/auth/callback?next=/reset-password`.
 
@@ -172,7 +176,12 @@ supabase/functions/    razorpay-payments, account-deletion (Deno edge functions)
 - Older baseline RPCs predate migration 001 and are not fully versioned (see `supabase/README.md`).
 - UI copy is British English ("authorised", "enquiry", "catalogue"); money via `Intl.NumberFormat("en-IN", INR)`;
   dates in `Asia/Kolkata`.
-- Feedback: `useToast().notify(message, "success"|"error"|"warning"|"info")`; destructive actions use `ConfirmationDialog`.
+- Feedback: **every result of a user action goes in the banner**, never small inline text:
+  `useToast().notify(message, "success"|"error"|"warning"|"info", duration?)`. For important
+  confirmations pass `persistent` (from `@/lib/utils/toast`) so the banner stays until dismissed.
+  Messages passed via the URL (e.g. `/login?password=updated`) use `<UrlNotice>` (`src/components/ui/url-notice.tsx`).
+  The banner is a manual popover, so it shows above open `<dialog>`s. Inline text is only for "in progress" states.
+  Destructive actions use `ConfirmationDialog`.
 - Pages set `robots: { index: false }` for anything private.
 
 ## Known issues (found during code review, Nov 2026 — not yet fixed)

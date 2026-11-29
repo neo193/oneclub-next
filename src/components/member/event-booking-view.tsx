@@ -41,7 +41,6 @@ export function EventBookingView({
   const [events, setEvents] = useState<MemberEvent[]>(initialEvents);
   const [bookings, setBookings] = useState<MyEventBooking[]>(initialBookings);
   const [activeTab, setActiveTab] = useState<"confirmed" | "pending_payment" | "cancelled">("confirmed");
-  const [message, setMessage] = useState<string>(initialError);
   const [actionPending, setActionPending] = useState<boolean>(false);
   const [cancelTarget, setCancelTarget] = useState<MyEventBooking | null>(null);
   const [bookingPage, setBookingPage] = useState(1);
@@ -94,7 +93,6 @@ export function EventBookingView({
   async function handleBookingSubmit(event: FormEvent<HTMLFormElement>, eventItem: MemberEvent) {
     event.preventDefault();
     setActionPending(true);
-    setMessage("");
 
     const rawGuests = guestInputs[eventItem.id] || [];
     const guests = rawGuests.map((g) => g.trim()).filter(Boolean);
@@ -122,7 +120,6 @@ export function EventBookingView({
 
   async function handleCancelBooking(bookingId: string) {
     setActionPending(true);
-    setMessage("");
 
     try {
       const supabase = createClient();
@@ -165,6 +162,12 @@ export function EventBookingView({
       setActionPending(false);
     }
   }
+
+  useEffect(() => {
+    if (initialError) notify(`Events could not be loaded: ${initialError}`, "error");
+    // Page-load error is reported once on mount.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -216,11 +219,6 @@ export function EventBookingView({
 
   return (
     <div>
-      {message && (
-        <p className="access-message form-message" style={{ marginBottom: "24px" }} aria-live="polite">
-          {message}
-        </p>
-      )}
 
       <div className="event-booking-layout">
         {/* Main Events Catalogue */}
