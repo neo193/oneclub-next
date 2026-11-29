@@ -186,9 +186,6 @@ supabase/functions/    razorpay-payments, account-deletion (Deno edge functions)
 
 ## Known issues (found during code review, Nov 2026 — not yet fixed)
 
-- `tier-management-workspace.tsx` `save()`: calls `e.currentTarget.reset()` after an `await`, when
-  `currentTarget` is already null → successful saves show an error toast and the list doesn't reload.
-  Its price/validity/limit/checkbox inputs also lack `key`, so switching tiers leaves stale values.
 - `support-form.tsx` hard-codes `initialCategory = "membership_access"`; links like
   `/portal/support?category=payment` don't preselect the category.
 - Founding ₹50,000 / "Lifetime" is still hard-coded in the public membership/terms pages
