@@ -93,6 +93,10 @@ export type Database = {
         Args: { p_token: string };
         Returns: { email: string; expires_at: string; status: string }[];
       };
+      get_invitation_membership_tiers: {
+        Args: { p_token: string };
+        Returns: InvitationMembershipTier[];
+      };
       accept_membership_invitation: {
         Args: { p_token: string };
         Returns: string;
@@ -387,5 +391,6 @@ export type EventBookingExportRow = {
 export type MembershipTierSlot={id?:string;display_slot:number;name?:string;price_paise?:number;validity_months?:number|null;allocation_limit?:number|null;allocated?:number;empty:boolean};
 export type ManagedMembershipTier={id:string;code:string;name:string;description:string;classification:"standard"|"premium";price_paise:number;validity_months:number|null;allocation_limit:number|null;allocated:number;status:"draft"|"published"|"sold_out"|"retired"|"archived";display_slot:number|null;upgrades_enabled:boolean;active_term_credit_enabled:boolean;published_at:string|null;retired_at:string|null;created_at:string};
 export type PurchasableMembershipTier={id:string;name:string;description:string;price_paise:number;validity_months:number|null;places_remaining:number|null;credit_paise?:number;payable_paise?:number};
+export type InvitationMembershipTier={id:string;name:string;description:string;price_paise:number;validity_months:number|null;places_remaining:number|null};
 export type BusinessProfile={member_id:string;display_name:string;business_name:string;role_title:string;industry:string;city:string|null;summary:string;interests:string[];website_url:string|null;linkedin_url:string|null;status:"draft"|"published";published_at:string|null;created_at:string;updated_at:string};
 export type BusinessDirectoryResult=Pick<BusinessProfile,"member_id"|"business_name"|"role_title"|"industry"|"city"|"summary"|"interests"|"website_url"|"linkedin_url">&{member_name:string|null};

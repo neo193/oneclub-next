@@ -754,6 +754,25 @@ h1 {
   font-size: 13px;
   font-weight: 500;
 }
+.invite-tiers {
+  margin: 30px 0;
+}
+.invite-tiers > small {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--gold);
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.invite-tiers .membership-meta {
+  margin: 0;
+  padding: 16px 0;
+  border-top: 0;
+}
+.invite-tiers .membership-meta span > small:not(:first-child) {
+  margin-top: 4px;
+}
 .invite-account-heading {
   margin-top: 12px;
   padding-top: 24px;
