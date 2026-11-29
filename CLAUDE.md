@@ -137,8 +137,10 @@ deleted — mark cancelled. A trigger enforces founding-only audience.
 Managed at `/staff/partners` (general staff/admin), with `check_partner_deletion` prechecks.
 
 **Partner reservations / itineraries** (migration 024: `partner_itineraries`, stops, ranked property
-choices, change requests, `reservation_notifications` outbox, hourly cron) are **fully built in the DB
-but have no UI yet** — members currently book stays by contacting concierge via support.
+choices, change requests, `reservation_notifications` outbox, hourly cron) exist in the DB but are
+**intentionally parked**: the original design had too many edge cases, so all UI references were removed.
+Do not build on this schema — a new reservation design is to be agreed first. Members currently book
+stays by contacting concierge via support (topic "Partner property reservation").
 
 ## Other features
 
@@ -186,8 +188,10 @@ supabase/functions/    razorpay-payments, account-deletion (Deno edge functions)
   Destructive actions use `ConfirmationDialog`.
 - Pages set `robots: { index: false }` for anything private.
 
-## Known issues (found during code review, Nov 2026 — not yet fixed)
+## Open work (agreed, not yet done)
 
-- Founding ₹50,000 / "Lifetime" is still hard-coded in the public membership/terms pages
-  (the invitation page now reads live tiers via `get_invitation_membership_tiers`, migration 042).
-- Partner reservation (itinerary) system has no frontend.
+- Public `/membership` page hard-codes ₹50,000 / Lifetime. Plan: fetch live tier details with a limited
+  anon-safe RPC, the way `/events` uses `get_public_upcoming_event` (show little detail publicly).
+- `/terms` and `/privacy` are initial drafts. Before launch, rewrite with generic copy: no specific tier
+  names or amounts.
+- Partner reservations: needs a fresh design before any implementation (see Partners & benefits).
