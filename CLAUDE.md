@@ -142,7 +142,9 @@ but have no UI yet** — members currently book stays by contacting concierge vi
 
 ## Other features
 
-- **Support**: members `/portal/support` (one open ticket per category, `list_my_support_requests`);
+- **Support**: members `/portal/support` (one open ticket per category, `list_my_support_requests`).
+  Topics offered per membership state live in `src/lib/support/topics.ts` (UI-only rule; the DB accepts any
+  valid category). `?category=` preselects a topic if allowed, otherwise "Select a topic…".
   staff `/staff/support` (general/admin) change status open → in_progress → resolved → closed.
 - **Business directory** (`business_profiles`): reciprocal opt-in — only active members with a
   *published* profile can search (`search_business_directory`). `/portal/business-profile`, `/portal/directory`.
@@ -186,8 +188,6 @@ supabase/functions/    razorpay-payments, account-deletion (Deno edge functions)
 
 ## Known issues (found during code review, Nov 2026 — not yet fixed)
 
-- `support-form.tsx` hard-codes `initialCategory = "membership_access"`; links like
-  `/portal/support?category=payment` don't preselect the category.
 - Founding ₹50,000 / "Lifetime" is still hard-coded in the public membership/terms pages
   (the invitation page now reads live tiers via `get_invitation_membership_tiers`, migration 042).
 - Partner reservation (itinerary) system has no frontend.

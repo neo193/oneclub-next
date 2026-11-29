@@ -5,9 +5,10 @@ import { useEffect, useState, type FormEvent } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { useToast } from "@/components/ui/toast-provider";
 import { persistent } from "@/lib/utils/toast";
+import { supportTopicLabel, supportTopics, type SupportTopic } from "@/lib/support/topics";
 import type { MemberSupportRequest, Profile } from "@/types/database";
 
-const friendly = (value: string) => value.replaceAll("_", " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
+const friendly = (value: string) => supportTopicLabel[value] || value.replaceAll("_", " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
 const statusLabel: Record<MemberSupportRequest["status"], string> = {
   open: "Received",
   in_progress: "In progress",
@@ -17,18 +18,22 @@ const statusLabel: Record<MemberSupportRequest["status"], string> = {
 export function MemberSupportForm({
   profile,
   userEmail,
+  topics,
   initialTickets,
   ticketsError,
 }: {
   profile: Profile;
   userEmail: string;
+  topics: SupportTopic[];
   initialTickets: MemberSupportRequest[];
   ticketsError: string;
 }) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const deletionContext = searchParams.get("accountDeletion");
-  const initialCategory = "membership_access";
+  // Links such as "Contact Concierge" pass ?category=; use it only if this member may choose it.
+  const requestedCategory = searchParams.get("category") || "";
+  const initialCategory = (topics as string[]).includes(requestedCategory) ? requestedCategory : "";
   const initialReservation = searchParams.get("reservation");
 
   const [category, setCategory] = useState<string>(initialCategory);
@@ -39,13 +44,14 @@ export function MemberSupportForm({
   const [pending, setPending] = useState<boolean>(false);
   const [deletionEscalation, setDeletionEscalation] = useState(false);
   const { notify } = useToast();
-  const duplicateTicket = initialTickets.find((ticket) => ticket.category === category && ticket.status !== "resolved");
+  const duplicateTicket = category ? initialTickets.find((ticket) => ticket.category === category && ticket.status !== "resolved") : undefined;
 
   useEffect(()=>{if(!deletionContext)return;void (async()=>{const {data}=await createClient().rpc("validate_account_deletion_support_context",{p_context:deletionContext});if(data){setDeletionEscalation(true);setCategory("account_deletion");setMessage("Please expedite the unresolved refund(s) so I can delete my account.\n\n");}})();},[deletionContext]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!message.trim()) return;
+    if (!category) { notify("Select a topic for your request.", "error"); return; }
 
     setPending(true);
     setStatusText("Sending your support request…");
@@ -134,13 +140,12 @@ export function MemberSupportForm({
             disabled={deletionEscalation}
             required
           >
-            {deletionEscalation&&<option value="account_deletion">Account deletion</option>}
-            <option value="membership_access">Membership access</option>
-            <option value="payment">Payment & Billing</option>
-            <option value="event_booking">Event booking & Guest places</option>
-            <option value="reservation_change">Partner property reservation</option>
-            <option value="profile">Profile & Information</option>
-            <option value="other">Other inquiry</option>
+            {deletionEscalation
+              ? <option value="account_deletion">{supportTopicLabel.account_deletion}</option>
+              : <option value="" disabled>Select a topic…</option>}
+            {supportTopics.filter((topic) => topics.includes(topic.value)).map((topic) => (
+              <option value={topic.value} key={topic.value}>{topic.label}</option>
+            ))}
           </select>
         </label>
 

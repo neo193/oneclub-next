@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { MemberSupportForm } from "@/components/member/support-form";
 import { requireProfile } from "@/lib/auth/profile";
+import { allowedSupportTopics } from "@/lib/support/topics";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
@@ -13,9 +14,16 @@ export const metadata: Metadata = {
 export default async function MemberSupportPage() {
   const profile = await requireProfile("/portal/support");
   const supabase = await createClient();
-  const { data: claimsData } = await supabase.auth.getClaims();
+  const [{ data: claimsData }, { data: activeTickets, error: ticketsError }, { data: bookings }] = await Promise.all([
+    supabase.auth.getClaims(),
+    supabase.rpc("list_my_support_requests"),
+    // Only needed for members who can no longer open the Events page themselves.
+    profile.membership_state === "active" ? Promise.resolve({ data: [] }) : supabase.rpc("get_my_event_bookings"),
+  ]);
   const userEmail = String(claimsData?.claims?.email || "");
-  const { data: activeTickets, error: ticketsError } = await supabase.rpc("list_my_support_requests");
+  // can_cancel is computed by the database: a pending or confirmed booking for an event that has not started.
+  const hasEventBookingNeedingAttention = (bookings || []).some((booking) => booking.can_cancel || booking.payment_status === "refund_pending");
+  const topics = allowedSupportTopics(profile.membership_state, hasEventBookingNeedingAttention);
 
   return (
     <section className="section member-page">
@@ -23,6 +31,7 @@ export default async function MemberSupportPage() {
         <MemberSupportForm
           profile={profile}
           userEmail={userEmail}
+          topics={topics}
           initialTickets={activeTickets || []}
           ticketsError={ticketsError?.message || ""}
         />
@@ -30,4 +39,3 @@ export default async function MemberSupportPage() {
     </section>
   );
 }
-
