@@ -1,0 +1,187 @@
+# One Club — project guide
+
+Private, invitation-only membership club website (Bangalore). Public marketing
+site + member portal + staff/admin back office. Payments in INR via Razorpay.
+
+## Stack
+
+- **Next.js 16 (App Router) + React 19 + TypeScript (strict)**. Path alias `@/*` → `src/*`.
+- **Supabase**: Postgres, Auth (email + password), Edge Functions (Deno). Only the
+  public anon key is used by the app — the service role key lives only in Edge Functions.
+- **Deployed to Cloudflare Workers** via `vinext` (Vite-based Next adapter):
+  `vite.config.ts`, `wrangler.jsonc` (worker `oneclub-next`, staging env `oneclub-next-dev`).
+- **Styling**: hand-written CSS classes, not Tailwind utilities (Tailwind is imported
+  but components use semantic class names). `src/app/globals.css` (public/auth + shared),
+  `src/app/(member)/portal/member.css`, `src/app/(staff)/staff/staff.css`.
+  Dark luxury theme; tokens on `:root` (`--black`, `--cream`, `--gold #b99a62`, `--line`, `--max`).
+  Fonts: DM Sans (`--font-sans`), Playfair Display (`--font-serif`). Newer classes often end in `-next`.
+
+Commands: `npm run dev`, `npm run typecheck`, `npm run lint`, `npm run build`,
+`npm run build:vinext` / `deploy:vinext` (Cloudflare). No test suite exists.
+
+Env: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` (required);
+optional server-only `CLOUDFLARE_API_TOKEN/ACCOUNT_ID/WORKER_NAME/ZONE_ID` for the diagnostics page.
+
+## The core architectural rule: all business logic lives in Postgres RPCs
+
+Tables have RLS on and are revoked from `anon`/`authenticated` (exception: members may
+`select` and `update` a whitelisted set of columns on their own `profiles` row). Every read
+and write goes through a `security definer` Postgres function that:
+1. checks permission itself (`auth.uid()` + `profiles.app_role/staff_role`),
+2. validates input and raises human-readable exceptions (the UI shows `error.message` directly in toasts),
+3. writes an `audit_log` row for any staff/admin or financial action.
+
+The frontend is therefore thin: server components call `supabase.rpc(...)` for initial data,
+client components call `createClient().rpc(...)` for mutations, then `router.refresh()` or reload.
+**When adding a feature, the normal shape is: new migration with RPC(s) → add the RPC signature to
+`src/types/database.ts` → page (server) + workspace/editor component (client).**
+
+`src/types/database.ts` is hand-maintained (not generated). Add every new RPC's `Args`/`Returns`
+there or `supabase.rpc("name")` will not type-check.
+
+## Roles & access
+
+- `app_role`: `member` | `staff` | `admin`. `staff_role` (required iff staff): `general` | `marketing` | `technical`.
+- `membership_state`: `none` → `payment_pending` → `active` (↔ `suspended`) → `expired` / `cancelled`.
+- DB permission helpers: `can_manage_members()` & `can_manage_partner_content()` = admin or general staff;
+  `can_manage_events()` = admin or marketing; `can_view_diagnostics()` = admin or technical;
+  `is_staff_or_admin()`; `is_membership_tier_admin()` = admin only.
+- Frontend gating mirrors this in `src/lib/staff/navigation.ts` (`staffNavigation` list with
+  `adminOnly` / `staffRoles` / `available`). `available:false` hides from nav but the page still works
+  (e.g. `/staff/tiers`, reached via "Manage tiers"). Staff pages call `requireStaffWorkspace(path)`
+  (`src/lib/staff/access.ts`) which requires the path to exist in `staffNavigation`.
+  **New staff page ⇒ add it to `staffNavigation` too.**
+
+## Auth flow (`src/lib/auth`, `src/lib/supabase`, `src/proxy.ts`)
+
+- `src/proxy.ts` (Next 16 middleware) refreshes the Supabase session cookie only for `/portal/*` and `/staff/*`.
+- Server: `createClient()` from `@/lib/supabase/server`; client: from `@/lib/supabase/client`.
+- `requireProfile(nextPath)` → redirects to `/login?next=…` if not signed in or profile soft-deleted.
+  Portal layout bounces non-members to `/staff`; staff layout bounces members to `/portal`.
+- Login is a server action (`src/app/(auth)/login/actions.ts`); staff/admin go to `/staff`.
+- `/auth/callback` exchanges email-link codes; `/auth/signout` is a POST route.
+- `safeInternalPath()` guards all `next=` redirects against open redirects.
+- Password recovery: `/forgot-password` → email → `/auth/callback?next=/reset-password`.
+
+## Member lifecycle (end to end)
+
+1. **Enquiry** — public `/contact` form → RPC `submit_enquiry` (anon allowed, 5-min duplicate guard) → `enquiries`.
+2. **Approval** — staff `/staff/invitations`: `approve_enquiry_and_create_invitation` returns a random token
+   (only its SHA-256 hash is stored, 30-day expiry). Staff copies `/membership-invite?token=…` and sends it
+   manually (no email is sent by the system). `reissue_enquiry_invitation`, `reject_enquiry` also exist.
+3. **Accept** — `InvitationCard`: validates token, user signs up with the invited email (or signs in),
+   `accept_membership_invitation` → profile becomes `payment_pending`. A trigger sets
+   `payment_offer_expires_at = now()+30 days`.
+4. **Pay** — portal shows published tiers (`get_available_membership_tiers`) → Razorpay (below).
+   On success `finalize_razorpay_payment` sets state `active`; triggers on `profiles`
+   (`prepare_membership_activation`, `record_membership_activation`) assign the member number,
+   founding sequence, start/expiry dates, and write a `membership_terms` row.
+   Member numbers: `OC-F-000123` (founding, = founding seat #), `OC-M-000045` (others).
+5. **Lifecycle cron** (`pg_cron`, hourly at :15) `process_membership_lifecycle()`: expired annual
+   members → `payment_pending` (30-day renewal window); expired payment offers → `cancelled`.
+6. **Admin controls** (`/staff/members`, admin only): cancel, revoke offer, change expiry,
+   complimentary grant, record offline payment, restore/reopen — all `admin_*` RPCs, reason required, audited.
+7. **Upgrade** — active members on a `standard` tier can upgrade to a `premium` tier with
+   `upgrades_enabled`; optional credit of the active term's amount (`get_eligible_membership_upgrades`).
+8. **Account deletion** — member profile page → `get_account_deletion_eligibility` → Edge Function
+   `account-deletion` (re-verifies password) → `finalize_member_account_anonymization` (service role):
+   anonymises personal data everywhere, keeps financial/booking records, deletes the `auth.users` row.
+   Blocked by upcoming bookings or unresolved refunds (member is routed to support with a one-time context token).
+
+## Membership tiers (`membership_tiers`, migration 037)
+
+Admin-configurable products. At most **two published at once** (`display_slot` 1 or 2, unique).
+Statuses: draft → published → sold_out (auto when `allocation_limit` reached) / retired.
+Seeded: `founding_lifetime` (₹50,000, lifetime, limit fixed at 500, premium) and `annual`
+(₹18,000, 12 months, standard). 15-minute seat holds in `founding_membership_reservations`
+prevent overselling during checkout. Code still special-cases `code='founding_lifetime'` for
+founding sequence numbers and the "Founding Member #N" card.
+
+## Payments — Razorpay (`src/lib/payments/razorpay.ts` + `supabase/functions/razorpay-payments`)
+
+Browser never sees the secret. Flow for both `membership` and `event` purposes:
+1. client → Edge Function `{action:"create"}` → function prepares amount via RPC
+   (`prepare_membership_tier_payment` or reads the pending booking), creates a Razorpay order,
+   inserts `payment_attempts` (status `created`), returns `order_id` + public key.
+2. Razorpay Checkout popup (script loaded on demand).
+3. client → `{action:"verify"}` → HMAC signature check, fetch payment, capture if only authorized,
+   then RPC `finalize_razorpay_payment` (idempotent).
+4. `{action:"reconcile"}` runs on page load (portal / events) to recover payments that were
+   captured but never verified (e.g. tab closed).
+5. Refunds (admin `/staff/refunds`): `refund_issue` / `refund_reconcile`, plus a Razorpay webhook
+   (`x-razorpay-signature`) for `refund.*` events → RPC `record_razorpay_refund` → `refund_requests`.
+Amounts are always integer **paise**. Edge Function secrets: `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`,
+`RAZORPAY_WEBHOOK_SECRET`, plus Supabase URL/anon/service keys.
+
+## Events
+
+`events` (capacity, price, `pricing_model` `per_person` | `fixed_booking`, `max_guests_per_member`,
+`booking_closes_at`, `refund_cutoff_at`, `audience` `all_members` | `founding_members`, status).
+Member books → `create_event_booking` creates a `pending_payment` booking holding seats for 15 min
+(guests in `booking_guests`) → pays → `confirmed`. Free events / complimentary grants
+(`grant_complimentary_event_booking`, admin) are confirmed with `payment_status not_required`.
+`cancel_event_booking`: paid + before refund cutoff ⇒ `refund_pending` (admin issues refund).
+`expire_my_event_reservations` cleans the member's stale holds. Staff (marketing/admin) manage
+events at `/staff/events`, including per-event bookings CSV export. Events with bookings can't be
+deleted — mark cancelled. A trigger enforces founding-only audience.
+
+## Partners & benefits
+
+`partners` (1) → `benefits` (one benefit per partner in the UI) and `partner_properties`
+(locations; one `is_primary`, synced by trigger; reservation email/phone). Members see
+`get_active_member_benefit_catalogue` (falls back to older `get_active_member_benefits`).
+Managed at `/staff/partners` (general staff/admin), with `check_partner_deletion` prechecks.
+
+**Partner reservations / itineraries** (migration 024: `partner_itineraries`, stops, ranked property
+choices, change requests, `reservation_notifications` outbox, hourly cron) are **fully built in the DB
+but have no UI yet** — members currently book stays by contacting concierge via support.
+
+## Other features
+
+- **Support**: members `/portal/support` (one open ticket per category, `list_my_support_requests`);
+  staff `/staff/support` (general/admin) change status open → in_progress → resolved → closed.
+- **Business directory** (`business_profiles`): reciprocal opt-in — only active members with a
+  *published* profile can search (`search_business_directory`). `/portal/business-profile`, `/portal/directory`.
+- **Admin overview** `/staff/overview` and **diagnostics** `/staff/diagnostics` both read
+  `get_technical_diagnostics()`; diagnostics also uses `src/app/api/technical-diagnostics/route.ts`
+  (Supabase health + optional Cloudflare API metrics).
+- Public `/events` shows the next published event via `get_public_upcoming_event` (anon).
+
+## Directory map
+
+```
+src/app/(public)/      marketing pages (static copy) — home, about, membership, benefits, partners, events, contact, privacy, terms
+src/app/(auth)/        login (+server action), forgot/reset password, membership-invite
+src/app/(member)/portal/  member portal pages (server components; each calls requireProfile)
+src/app/(staff)/staff/    staff workspaces (server components; requireStaffWorkspace)
+src/app/auth/          callback + signout route handlers
+src/app/api/           technical-diagnostics route
+src/components/{public,auth,member,staff,layout,ui}/  client components; *-workspace.tsx = staff UIs
+src/components/ui/     Button, ConfirmationDialog (native <dialog>), PasswordInput, ToastProvider (useToast().notify)
+src/lib/               supabase clients, auth helpers, staff nav/access, razorpay client, env
+src/types/database.ts  hand-written Supabase types for tables/RPCs used by the app
+supabase/migrations/   numbered SQL migrations (YYYYMMDD_NNN_name.sql); 030 is intentionally absent
+supabase/functions/    razorpay-payments, account-deletion (Deno edge functions)
+```
+
+## Conventions
+
+- Migrations: wrapped in `begin; … commit;`, `create or replace function … security definer set search_path=public,pg_temp`,
+  then `revoke all … from public,anon; grant execute … to authenticated;`. Changing a function's return
+  columns requires `drop function` first. Never edit an applied migration — add a new numbered one.
+- Older baseline RPCs predate migration 001 and are not fully versioned (see `supabase/README.md`).
+- UI copy is British English ("authorised", "enquiry", "catalogue"); money via `Intl.NumberFormat("en-IN", INR)`;
+  dates in `Asia/Kolkata`.
+- Feedback: `useToast().notify(message, "success"|"error"|"warning"|"info")`; destructive actions use `ConfirmationDialog`.
+- Pages set `robots: { index: false }` for anything private.
+
+## Known issues (found during code review, Nov 2026 — not yet fixed)
+
+- `tier-management-workspace.tsx` `save()`: calls `e.currentTarget.reset()` after an `await`, when
+  `currentTarget` is already null → successful saves show an error toast and the list doesn't reload.
+  Its price/validity/limit/checkbox inputs also lack `key`, so switching tiers leaves stale values.
+- `support-form.tsx` hard-codes `initialCategory = "membership_access"`; links like
+  `/portal/support?category=payment` don't preselect the category.
+- Founding ₹50,000 / "Lifetime" is still hard-coded in the public membership/terms pages
+  (the invitation page now reads live tiers via `get_invitation_membership_tiers`, migration 042).
+- Partner reservation (itinerary) system has no frontend.
