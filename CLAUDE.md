@@ -178,7 +178,7 @@ supabase/functions/    razorpay-payments, account-deletion (Deno edge functions)
   dates in `Asia/Kolkata`.
 - Feedback: **every result of a user action goes in the banner**, never small inline text:
   `useToast().notify(message, "success"|"error"|"warning"|"info", duration?)`. For important
-  confirmations pass `persistent` (from `@/lib/utils/toast`) so the banner stays until dismissed.
+  confirmations pass `persistent` (from `@/lib/utils/toast`) so the banner stays until dismissed or the user navigates to another page.
   Messages passed via the URL (e.g. `/login?password=updated`) use `<UrlNotice>` (`src/components/ui/url-notice.tsx`).
   The banner is a manual popover, so it shows above open `<dialog>`s. Inline text is only for "in progress" states.
   Destructive actions use `ConfirmationDialog`.
