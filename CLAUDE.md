@@ -136,6 +136,14 @@ Published events auto-complete from the day after the event (IST calendar date) 
 `list_events_for_management` call. The staff list has a status filter (Published / Draft / Completed /
 Cancelled, with counts); the default is the first non-empty of that order. Published and draft are sorted
 soonest first, completed and cancelled most recent first. After a save, the filter switches to the saved status.
+**Club cancellation (migration 050):** an event with bookings can only be cancelled via `cancel_event(id, reason,
+share_reason)` (staff "Cancel event" button + impact dialog from `get_event_cancellation_impact`); a BEFORE trigger
+blocks the status-dropdown route and blocks reopening a cancelled event that has bookings. It cancels confirmed
+bookings and holds (`event_bookings.cancelled_by = 'club'`), sets paid ones to `refund_pending` (full refund, cut-off
+ignored) and emails members. **Refunds are never automatic** — an admin issues them in `/staff/refunds` (grouped by
+event, with "Issue all"). `finalize_razorpay_payment` no longer fails when a payment lands after the booking stopped
+being payable: it records the payment, marks the booking `refund_pending` (`cancelled_by = 'system'`) and emails the
+member (`event_payment_not_completed`). Members see "Cancelled by One Club" in the portal.
 
 ## Partners & benefits
 
@@ -248,8 +256,6 @@ supabase/functions/    razorpay-payments, account-deletion (Deno edge functions)
 - `/terms` and `/privacy` are initial drafts. Before launch, rewrite with generic copy: no specific tier
   names or amounts.
 - Partner reservations: needs a fresh design before any implementation (see Partners & benefits).
-- Cancelling an event (`save_event` status → cancelled) leaves its bookings `confirmed` and starts no refund; paid
-  bookings must be handled manually (the cancellation email says the team will be in touch). Agree a design before changing it.
 - `process_membership_lifecycle()` only expires members whose `membership_plan = 'annual'`; a configurable tier
   with a validity period but a different code would never expire. Fix with the Phase 4 renewal emails.
 - **Deferred until launch, or until someone other than the owner manages tiers** (today the owner alone

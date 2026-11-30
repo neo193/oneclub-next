@@ -135,10 +135,23 @@ const templates: Record<string, (p: Payload, site: string) => Email> = {
     heading: `We are sorry, ${firstName(text(p, "full_name"))}.`,
     paragraphs: [
       `We regret to let you know that ${text(p, "event_title")} has been cancelled. We apologise for any inconvenience this causes.`,
-      text(p, "payment_status") === "paid" ? "As you paid for this booking, our team will be in touch about your refund." : "No payment was taken for this booking, so there is nothing further you need to do.",
+      ...(text(p, "reason") ? [`Reason: ${text(p, "reason")}`] : []),
+      ["refund_pending", "paid"].includes(text(p, "payment_status"))
+        ? `You will receive a full refund of ${money(Number(p.amount_paise || 0))} to your original payment method. We will email you once it has been issued.`
+        : "No payment was taken for this booking, so there is nothing further you need to do.",
     ],
     details: bookingDetails(p),
     cta: { label: "View upcoming events", url: `${site}/portal/events` },
+  }),
+  event_payment_not_completed: (p, site) => ({
+    subject: `Booking not completed: ${text(p, "event_title")}`,
+    heading: "We could not complete your booking.",
+    paragraphs: [
+      `Your payment for ${text(p, "event_title")} reached us after the booking was no longer available, either because the seat hold had expired or because the event was cancelled.`,
+      `You will receive a full refund of ${money(Number(p.refund_amount_paise || p.amount_paise || 0))} to your original payment method. We will email you once it has been issued. We apologise for the inconvenience.`,
+    ],
+    details: [["Event", text(p, "event_title")], ["Booking reference", text(p, "reference")]],
+    cta: { label: "View events", url: `${site}/portal/events` },
   }),
 };
 

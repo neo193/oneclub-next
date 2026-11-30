@@ -162,6 +162,7 @@ export type Database = {
           cancelled_at: string | null;
           can_cancel: boolean;
           refund_eligible: boolean;
+          cancelled_by: "member" | "club" | "system" | null;
         }[];
       };
       cancel_event_booking: {
@@ -245,7 +246,10 @@ export type Database = {
         Args: Record<string, never>;
         Returns: {
           booking_id: string;
+          event_id: string;
           event_title: string;
+          event_cancelled: boolean;
+          cancelled_by: "member" | "club" | "system" | null;
           member_name: string | null;
           member_email: string;
           member_number: string | null;
@@ -308,6 +312,8 @@ export type Database = {
       };
       check_event_deletion: { Args: { p_id: string }; Returns: Json };
       set_event_audience: { Args: { p_event_id: string; p_audience: "all_members" | "founding_members" }; Returns: void };
+      get_event_cancellation_impact: { Args: { p_event_id: string }; Returns: EventCancellationImpact };
+      cancel_event: { Args: { p_event_id: string; p_reason: string; p_share_reason: boolean }; Returns: EventCancellationImpact };
       set_event_short_summary: { Args: { p_event_id: string; p_short_summary: string | null }; Returns: void };
       delete_event: { Args: { p_id: string }; Returns: void };
       grant_complimentary_event_booking: { Args: { p_event_id: string; p_email: string; p_guest_names: string[]; p_reason: string }; Returns: string };
@@ -398,6 +404,7 @@ export type EventBookingExportRow = {
   booking_source: string; amount_paise: number; booked_at: string;
 };
 export type MembershipTierSlot={id?:string;display_slot:number;name?:string;price_paise?:number;validity_months?:number|null;allocation_limit?:number|null;allocated?:number;empty:boolean};
+export type EventCancellationImpact={confirmed:number;paid:number;unpaid_confirmed:number;refund_total_paise:number;holds:number};
 export type PublicUpcomingEvent={title:string;summary:string;venue:string;starts_at:string;audience:"all_members"|"founding_members"};
 export type FeaturedMembershipTier={name:string;summary:string;validity_months:number|null;limited:boolean;other_options:boolean};
 export type ManagedMembershipTier={id:string;code:string;name:string;description:string;short_summary:string|null;classification:"standard"|"premium";price_paise:number;validity_months:number|null;allocation_limit:number|null;allocated:number;status:"draft"|"published"|"sold_out"|"retired"|"archived";display_slot:number|null;upgrades_enabled:boolean;active_term_credit_enabled:boolean;published_at:string|null;retired_at:string|null;created_at:string};

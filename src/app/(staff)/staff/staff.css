@@ -551,3 +551,14 @@
 .tier-admin-layout .event-form-next label:has(> input[type="checkbox"]) { display:flex; flex-direction:row; align-items:center; gap:10px; }
 .tier-admin-layout .event-form-next input[type="checkbox"] { width:18px; height:18px; min-height:0; margin:0; padding:0; accent-color:var(--gold); }
 @media(max-width:800px){.membership-slot-grid,.tier-admin-layout{grid-template-columns:1fr}.staff-section-heading{align-items:flex-start;flex-direction:column}.membership-pricing-control{padding:20px}}
+.event-cancel-impact-next { display: grid; gap: 8px; margin: 0 0 18px; padding: 0; list-style: none; }
+.event-cancel-impact-next li { padding: 10px 12px; border: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+.event-cancel-impact-next strong { color: var(--cream); }
+.event-cancel-field-next { display: grid; gap: 8px; margin-bottom: 14px; color: var(--muted); font-size: 12px; }
+.event-cancel-field-next textarea { min-height: 84px; padding: 11px 12px; border: 1px solid var(--line); background: #0b0a09; color: var(--cream); font: inherit; resize: vertical; }
+.event-cancel-check-next { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; color: var(--muted); font-size: 12px; }
+.refund-group-next { display: grid; gap: 14px; margin-top: 22px; }
+.refund-group-head-next { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+.refund-group-head-next h2 { margin: 8px 0 4px; font-size: 27px; }
+.refund-group-head-next p:last-child { margin: 0; color: var(--muted); font-size: 11px; }
+@media (max-width: 700px) { .refund-group-head-next { align-items: stretch; flex-direction: column; } }

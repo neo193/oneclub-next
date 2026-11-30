@@ -394,9 +394,7 @@ export function EventBookingView({
                   )}
                   <div className="booking-card-footer">
                     <span className="status-pill">
-                      {booking.booking_source === "complimentary"
-                        ? `${booking.status.replace("_", " ")} · Complimentary`
-                        : `${booking.status.replace("_", " ")} · ${booking.payment_status.replace("_", " ")}`}
+                      {`${booking.status === "cancelled" && booking.cancelled_by === "club" ? "Cancelled by One Club" : booking.status.replace("_", " ")} · ${booking.booking_source === "complimentary" ? "Complimentary" : booking.payment_status.replace("_", " ")}`}
                     </span>
                     {booking.can_cancel && (
                       <div className="booking-card-actions">
