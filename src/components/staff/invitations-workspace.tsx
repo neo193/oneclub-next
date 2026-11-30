@@ -45,7 +45,7 @@ export function InvitationsWorkspace({
       url.searchParams.set("token", token);
       setInvitationLinks((links) => ({ ...links, [enquiry.id]: url.href }));
       setEnquiries((rows) => rows.map((row) => row.id === enquiry.id ? { ...row, status: "approved" } : row));
-      notify("Invitation generated. Copy the secure link and send it to the approved email address.", "success");
+      notify(`Invitation emailed to ${enquiry.email}. The secure link can also be copied here if it does not arrive.`, "success");
     } catch (error) {
       notify(error instanceof Error ? error.message : "Invitation could not be generated.", "error");
     } finally {
@@ -72,7 +72,7 @@ export function InvitationsWorkspace({
       url.searchParams.set("token", token);
       await navigator.clipboard.writeText(url.href);
       setInvitationLinks((links) => ({ ...links, [enquiry.id]: url.href }));
-      notify("A fresh approval link was copied. Any earlier unused link has been replaced.", "success");
+      notify(`A fresh invitation was emailed to ${enquiry.email} and its link copied. Any earlier unused link no longer works.`, "success");
     } catch (error) {
       notify(error instanceof Error ? error.message : "The approval link could not be copied.", "error");
     } finally {

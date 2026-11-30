@@ -74,8 +74,8 @@ there or `supabase.rpc("name")` will not type-check.
 
 1. **Enquiry** — public `/contact` form → RPC `submit_enquiry` (anon allowed, 5-min duplicate guard) → `enquiries`.
 2. **Approval** — staff `/staff/invitations`: `approve_enquiry_and_create_invitation` returns a random token
-   (only its SHA-256 hash is stored, 30-day expiry). Staff copies `/membership-invite?token=…` and sends it
-   manually (no email is sent by the system). `reissue_enquiry_invitation`, `reject_enquiry` also exist.
+   (only its SHA-256 hash is stored, 30-day expiry). The invitation is emailed automatically (migration 048);
+   staff can still copy `/membership-invite?token=…` as a fallback. `reissue_enquiry_invitation`, `reject_enquiry` also exist.
 3. **Accept** — `InvitationCard`: validates token, user signs up with the invited email (or signs in),
    `accept_membership_invitation` → profile becomes `payment_pending`. A trigger sets
    `payment_offer_expires_at = now()+30 days`.
@@ -170,10 +170,13 @@ reset) already go through Resend via custom SMTP. Resend free plan: 100/day, 3,0
   noreply inbox is unmonitored and gives `EMAIL_CONTACT_ADDRESS`). Secrets: `RESEND_API_KEY`, `EMAIL_FROM`,
   `EMAIL_CONTACT_ADDRESS`, `SITE_URL`, `EMAIL_SENDER_SECRET` (+ optional caps). Edge Functions are deployed by
   the owner (not by Cloudflare) — a changed function must be redeployed in both projects.
+- All emails set Reply-To to `EMAIL_CONTACT_ADDRESS`.
 - Rollout (must-haves only, test each phase before the next): **Phase 1 done** — enquiry acknowledgement
-  (priority 3, max 20/hour) + `staff_enquiries` alert, via trigger on `enquiries`. Phase 2: invitation email on
-  approve/reissue (raw token wiped after send; staff copy-link stays as fallback), payment receipt/welcome on
-  activation (all sources), payment-window reminders (7d/1d). Phase 3: booking confirmed, booking cancelled,
+  (priority 3, max 20/hour) + `staff_enquiries` alert, via trigger on `enquiries`. **Phase 2 done (048)** —
+  `membership_invitation` queued inside approve/reissue RPCs (raw token wiped after send; copy-link fallback),
+  `membership_activated` (welcome/upgraded/renewed + receipt) from a *deferred* constraint trigger on
+  `membership_terms` insert (admin functions set amount after insert), `payment_window_reminder` hourly cron
+  `oneclub-payment-window-reminders` (~7 days and ~36 h before `payment_offer_expires_at`; first payment vs renewal). Phase 3: booking confirmed, booking cancelled,
   refund issued, event cancelled by club. Phase 4: renewal reminders (30/7/1d + window opened), account deletion
   (queue before anonymisation; scrub member's outbox rows), Supabase security notices (dashboard).
   Good-to-have / if-needed emails come after the must-haves are tested.
@@ -242,6 +245,8 @@ supabase/functions/    razorpay-payments, account-deletion (Deno edge functions)
 - `/terms` and `/privacy` are initial drafts. Before launch, rewrite with generic copy: no specific tier
   names or amounts.
 - Partner reservations: needs a fresh design before any implementation (see Partners & benefits).
+- `process_membership_lifecycle()` only expires members whose `membership_plan = 'annual'`; a configurable tier
+  with a validity period but a different code would never expire. Fix with the Phase 4 renewal emails.
 - **Deferred until launch, or until someone other than the owner manages tiers** (today the owner alone
   edits `/staff/tiers`): make the tier short summary required in `save_membership_tier` when the description
   is longer than ~160 characters. Without it the home page card line-clamps the description at 4 lines and

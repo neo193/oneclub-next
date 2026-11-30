@@ -18,6 +18,9 @@ type Email = { subject: string; heading: string; paragraphs: string[]; details?:
 const escapeHtml = (value: unknown) => String(value ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
 const text = (payload: Payload, key: string) => String(payload[key] ?? "").trim();
 const firstName = (name: string) => name.split(/\s+/)[0] || "there";
+const dateOnly = (value: string) => new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" }).format(new Date(value));
+const money = (paise: number) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(paise / 100);
+const label = (value: string) => value.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase());
 const dateTime = (value: string) => new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" }).format(new Date(value)) + " IST";
 
 // Template name → content. Paragraph text is escaped when rendered.
@@ -28,6 +31,7 @@ const templates: Record<string, (p: Payload, site: string) => Email> = {
     paragraphs: [
       "Your enquiry to join One Club has reached us. Every enquiry is reviewed personally by our team.",
       "If your enquiry is approved, you will receive a private invitation by email. The invitation remains valid for 30 days.",
+      "To make sure it reaches you, please add this address to your contacts and check your junk or spam folder if you have not heard from us.",
     ],
   }),
   staff_new_enquiry: (p, site) => ({
@@ -37,6 +41,52 @@ const templates: Record<string, (p: Payload, site: string) => Email> = {
     details: [["Name", text(p, "full_name")], ["Email", text(p, "email")], ["Phone", text(p, "phone")], ["Submitted", dateTime(text(p, "submitted_at"))]],
     cta: { label: "Review enquiries", url: `${site}/staff/invitations` },
   }),
+  membership_invitation: (p, site) => ({
+    subject: "Your invitation to join One Club",
+    heading: `Welcome, ${firstName(text(p, "full_name"))}.`,
+    paragraphs: [
+      p.reissued ? "Here is a fresh link to your One Club invitation. Any earlier invitation link we sent no longer works." : "We are delighted to let you know that your enquiry to join One Club has been approved.",
+      `Use the private link below to create your account and choose your membership. The invitation is personal to ${text(p, "email")} and remains valid until ${dateTime(text(p, "expires_at"))}.`,
+      "Please do not forward this email; the link is for you alone.",
+    ],
+    cta: { label: "Accept invitation", url: `${site}/membership-invite?token=${encodeURIComponent(text(p, "token"))}` },
+  }),
+  membership_activated: (p, site) => {
+    const kind = text(p, "kind"), amount = Number(p.amount_paise || 0), source = text(p, "source");
+    const details: [string, string][] = [["Membership", text(p, "tier_name")], ["Member number", text(p, "member_number")]];
+    if (p.founding_sequence) details.push(["Founding Member", `#${p.founding_sequence}`]);
+    details.push(["Start date", dateOnly(text(p, "starts_at"))], ["Valid until", p.expires_at ? dateOnly(text(p, "expires_at")) : "Lifetime"]);
+    if (amount > 0) {
+      details.push(["Amount paid", money(amount)]);
+      if (text(p, "payment_method")) details.push(["Payment method", label(text(p, "payment_method"))]);
+      if (text(p, "reference")) details.push(["Reference", text(p, "reference")]);
+    } else if (source === "complimentary") details.push(["Amount", "Complimentary"]);
+    const name = firstName(text(p, "full_name"));
+    return {
+      subject: kind === "upgraded" ? "Your One Club membership has been upgraded" : kind === "renewed" ? "Your One Club membership has been renewed" : "Welcome to One Club: your membership is active",
+      heading: kind === "upgraded" ? `Your membership has been upgraded, ${name}.` : kind === "renewed" ? `Welcome back, ${name}.` : `Welcome to One Club, ${name}.`,
+      paragraphs: [
+        kind === "upgraded" ? `Your membership is now ${text(p, "tier_name")}.` : kind === "renewed" ? "Your membership is active again. Thank you for continuing with us." : "Your membership is now active. We are delighted to welcome you to the club.",
+        "Your member portal gives you access to partner benefits, member events, the business directory and concierge support.",
+        ...(amount > 0 ? ["Please keep this email as confirmation of your payment."] : []),
+      ],
+      details,
+      cta: { label: "Open member portal", url: `${site}/portal` },
+    };
+  },
+  payment_window_reminder: (p, site) => {
+    const renewal = Boolean(p.renewal), final = text(p, "stage") === "final", closes = dateTime(text(p, "expires_at"));
+    return {
+      subject: renewal ? (final ? "Last chance to renew your One Club membership" : "Renew your One Club membership") : (final ? "Your One Club membership offer closes soon" : "Complete your One Club membership"),
+      heading: final ? `Closing soon, ${firstName(text(p, "full_name"))}.` : `A reminder, ${firstName(text(p, "full_name"))}.`,
+      paragraphs: [
+        renewal ? `Your membership has expired and your renewal window closes on ${closes}.` : `Your invitation has been accepted and your membership offer remains open until ${closes}.`,
+        renewal ? "Renew before then to keep your member number and continue enjoying your member privileges." : "Choose your membership and complete payment in the member portal before then to activate your membership.",
+        "After this date the offer closes and you would need to contact us to reopen it.",
+      ],
+      cta: { label: renewal ? "Renew membership" : "Complete membership", url: `${site}/portal` },
+    };
+  },
 };
 
 function render(email: Email, contact: string) {
@@ -95,7 +145,7 @@ Deno.serve(async (req) => {
         const response = await fetch("https://api.resend.com/emails", {
           method: "POST",
           headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json", "Idempotency-Key": email.id },
-          body: JSON.stringify({ from, to: [email.recipient], subject: content.subject, html, text: plain }),
+          body: JSON.stringify({ from, to: [email.recipient], reply_to: contact, subject: content.subject, html, text: plain }),
         });
         const result = await response.json().catch(() => null);
         if (!response.ok) throw new Error(result?.message || `Resend rejected the email (${response.status})`);
