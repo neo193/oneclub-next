@@ -481,6 +481,26 @@ h1 {
   letter-spacing: 0.14em;
   text-transform: uppercase;
 }
+.public-event > * {
+  transition: opacity 0.3s ease;
+}
+.public-event.is-loading > * {
+  opacity: 0;
+}
+.public-event .event-status {
+  flex-shrink: 0;
+}
+.content-panel.public-event .event-status {
+  display: block;
+  margin-top: 22px;
+}
+.public-event-summary {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+}
 .home-contact,
 .contact-section {
   display: grid;

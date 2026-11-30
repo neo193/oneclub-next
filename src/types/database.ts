@@ -87,7 +87,7 @@ export type Database = {
       retire_membership_tier: { Args:{p_tier_id:string};Returns:void };
       get_public_upcoming_event: {
         Args: Record<string, never>;
-        Returns: { title: string; venue: string; description: string }[];
+        Returns: PublicUpcomingEvent[];
       };
       get_public_membership_tiers: {
         Args: Record<string, never>;
@@ -295,7 +295,7 @@ export type Database = {
           id: string; title: string; description: string; venue: string; starts_at: string;
           booking_closes_at: string; refund_cutoff_at: string; capacity: number; price_paise: number;
           max_guests_per_member: number; pricing_model: "per_person" | "fixed_booking";
-          status: "draft" | "published" | "cancelled" | "completed"; booked_seats: number; held_seats: number; audience: "all_members" | "founding_members";
+          status: "draft" | "published" | "cancelled" | "completed"; booked_seats: number; held_seats: number; audience: "all_members" | "founding_members"; short_summary: string | null;
         }[];
       };
       export_event_bookings_for_management: {
@@ -308,6 +308,7 @@ export type Database = {
       };
       check_event_deletion: { Args: { p_id: string }; Returns: Json };
       set_event_audience: { Args: { p_event_id: string; p_audience: "all_members" | "founding_members" }; Returns: void };
+      set_event_short_summary: { Args: { p_event_id: string; p_short_summary: string | null }; Returns: void };
       delete_event: { Args: { p_id: string }; Returns: void };
       grant_complimentary_event_booking: { Args: { p_event_id: string; p_email: string; p_guest_names: string[]; p_reason: string }; Returns: string };
       list_partner_content_for_management: { Args: Record<string, never>; Returns: ManagedPartnerContent[] };
@@ -397,6 +398,7 @@ export type EventBookingExportRow = {
   booking_source: string; amount_paise: number; booked_at: string;
 };
 export type MembershipTierSlot={id?:string;display_slot:number;name?:string;price_paise?:number;validity_months?:number|null;allocation_limit?:number|null;allocated?:number;empty:boolean};
+export type PublicUpcomingEvent={title:string;summary:string;venue:string;starts_at:string;audience:"all_members"|"founding_members"};
 export type FeaturedMembershipTier={name:string;summary:string;validity_months:number|null;limited:boolean;other_options:boolean};
 export type ManagedMembershipTier={id:string;code:string;name:string;description:string;short_summary:string|null;classification:"standard"|"premium";price_paise:number;validity_months:number|null;allocation_limit:number|null;allocated:number;status:"draft"|"published"|"sold_out"|"retired"|"archived";display_slot:number|null;upgrades_enabled:boolean;active_term_credit_enabled:boolean;published_at:string|null;retired_at:string|null;created_at:string};
 export type PurchasableMembershipTier={id:string;name:string;description:string;price_paise:number;validity_months:number|null;places_remaining:number|null;credit_paise?:number;payable_paise?:number};

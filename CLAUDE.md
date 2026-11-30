@@ -156,7 +156,12 @@ stays by contacting concierge via support (topic "Partner property reservation")
 - **Admin overview** `/staff/overview` and **diagnostics** `/staff/diagnostics` both read
   `get_technical_diagnostics()`; diagnostics also uses `src/app/api/technical-diagnostics/route.ts`
   (Supabase health + optional Cloudflare API metrics).
-- Public `/events` shows the next published event via `get_public_upcoming_event` (anon).
+- Public next-event card `UpcomingEventCard` (`variant="home"` on the home page, `"panel"` on `/events`) uses
+  `get_public_upcoming_event` (anon, reshaped in migration 045): title, summary (`events.short_summary`, falls
+  back to description), venue, `starts_at` shown as a **date only**, and audience → "Members only" /
+  "Founding members only" badge. Price, time, capacity, availability and deadlines stay private.
+  No upcoming event or error → general "next gathering is being planned" card. The staff event editor saves
+  the short summary via `set_event_short_summary` after `save_event` (same pattern as `set_event_audience`).
 - Public `/membership` is generic copy plus a "Currently offered" section (`PublicMembershipTiers`)
   fed by `get_public_membership_tiers` (anon, migration 043): name, description, price, validity and a
   `limited` flag only — never codes, ids or seat counts. The section hides itself if no tier is published.
@@ -204,3 +209,7 @@ supabase/functions/    razorpay-payments, account-deletion (Deno edge functions)
 - `/terms` and `/privacy` are initial drafts. Before launch, rewrite with generic copy: no specific tier
   names or amounts.
 - Partner reservations: needs a fresh design before any implementation (see Partners & benefits).
+- **Deferred until launch, or until someone other than the owner manages tiers** (today the owner alone
+  edits `/staff/tiers`): make the tier short summary required in `save_membership_tier` when the description
+  is longer than ~160 characters. Without it the home page card line-clamps the description at 4 lines and
+  can cut mid-sentence. Enforce it in the DB (new migration), not just the form.

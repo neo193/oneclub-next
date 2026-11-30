@@ -8,7 +8,7 @@ export default function EventsPage() {
   return <>
     <PageHero eyebrow="Curated gatherings" title={<>Meet with <em>purpose.</em></>}><p>One Club brings members together through considered gatherings designed for conversation, discovery and shared experiences. Attendance, availability and booking terms are reserved for active members.</p></PageHero>
     <ContentGrid>
-      <UpcomingEventCard />
+      <UpcomingEventCard variant="panel" />
       <ContentPanel><h3>Business Meets</h3><p>Thoughtful rooms for professional conversation and connection.</p></ContentPanel>
       <ContentPanel><h3>Member Experiences</h3><p>Curated lifestyle, automotive, hospitality and adventure gatherings.</p></ContentPanel>
     </ContentGrid>
