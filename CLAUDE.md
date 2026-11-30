@@ -131,6 +131,11 @@ Member books → `create_event_booking` creates a `pending_payment` booking hold
 `expire_my_event_reservations` cleans the member's stale holds. Staff (marketing/admin) manage
 events at `/staff/events`, including per-event bookings CSV export. Events with bookings can't be
 deleted — mark cancelled. A trigger enforces founding-only audience.
+Published events auto-complete from the day after the event (IST calendar date) via `complete_past_events()`
+(migration 046): hourly pg_cron job `oneclub-event-completion` at :05, and also at the start of every
+`list_events_for_management` call. The staff list has a status filter (Published / Draft / Completed /
+Cancelled, with counts); the default is the first non-empty of that order. Published and draft are sorted
+soonest first, completed and cancelled most recent first. After a save, the filter switches to the saved status.
 
 ## Partners & benefits
 
