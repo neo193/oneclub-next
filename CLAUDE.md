@@ -150,6 +150,34 @@ choices, change requests, `reservation_notifications` outbox, hourly cron) exist
 Do not build on this schema — a new reservation design is to be agreed first. Members currently book
 stays by contacting concierge via support (topic "Partner property reservation").
 
+## Transactional email (migration 047 + `supabase/functions/send-emails`)
+
+Separate Supabase + Resend projects for dev and live. Supabase Auth emails (signup confirm, password
+reset) already go through Resend via custom SMTP. Resend free plan: 100/day, 3,000/month (shared with auth mail).
+- Never send mail from the frontend. Database functions/triggers call `queue_email(template, recipient,
+  payload, dedupe_key, priority)` or `queue_staff_email(purpose, …)` in the same transaction as the action.
+  `dedupe_key` is unique (duplicates are ignored). Priority 1 = account-critical, 2 = normal, 3 = low.
+- **Staff alert addresses live in `email_recipients` (purpose → address), set by SQL — never in code
+  (public repo).** Currently the owner's personal address for testing; to be switched to Google Workspace
+  department addresses later. No address → row stored as `skipped`.
+- pg_cron `oneclub-email-dispatch` (every minute) → `dispatch_email_sender()` → pg_net POST to the Edge Function
+  (URL + shared secret in Vault: `email_sender_url`, `email_sender_secret`) only when mail is due.
+  `send-emails` (JWT verification off, checks `x-email-sender-secret`) claims via `claim_outbox_emails`
+  (daily cap 80, low priority stops at 50 — IST day), renders templates, sends via the Resend API
+  (`Idempotency-Key` = outbox id), records via `complete_outbox_email` (5 attempts, growing backoff).
+  Payload keys listed in `_wipe_after_send` are removed once sent (for raw tokens). Rows purged after 90 days.
+- Templates are in `send-emails/index.ts` (`templates` map; shared dark/gold layout + plain text; footer says the
+  noreply inbox is unmonitored and gives `EMAIL_CONTACT_ADDRESS`). Secrets: `RESEND_API_KEY`, `EMAIL_FROM`,
+  `EMAIL_CONTACT_ADDRESS`, `SITE_URL`, `EMAIL_SENDER_SECRET` (+ optional caps). Edge Functions are deployed by
+  the owner (not by Cloudflare) — a changed function must be redeployed in both projects.
+- Rollout (must-haves only, test each phase before the next): **Phase 1 done** — enquiry acknowledgement
+  (priority 3, max 20/hour) + `staff_enquiries` alert, via trigger on `enquiries`. Phase 2: invitation email on
+  approve/reissue (raw token wiped after send; staff copy-link stays as fallback), payment receipt/welcome on
+  activation (all sources), payment-window reminders (7d/1d). Phase 3: booking confirmed, booking cancelled,
+  refund issued, event cancelled by club. Phase 4: renewal reminders (30/7/1d + window opened), account deletion
+  (queue before anonymisation; scrub member's outbox rows), Supabase security notices (dashboard).
+  Good-to-have / if-needed emails come after the must-haves are tested.
+
 ## Other features
 
 - **Support**: members `/portal/support` (one open ticket per category, `list_my_support_requests`).
