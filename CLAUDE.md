@@ -21,6 +21,9 @@ Commands: `npm run dev`, `npm run typecheck`, `npm run lint`, `npm run build`,
 Workflow: nothing is run locally. Run typecheck → lint → build → build:vinext (none need env vars), then push
 straight to `develop`; Cloudflare deploys it to the dev subdomain for review. Delete `.next/` and `dist/`
 before typecheck/lint — stale build output there makes both fail. New migrations are applied to Supabase by hand.
+**Manual Supabase/Resend/DNS steps (migrations to run, Edge Function deploys, secrets, Vault, cron) are recorded in
+`docs/live-setup-runbook.md`.** Whenever a change needs a manual step, add it there too, and tell the owner exactly
+what to run. Dev has run everything up to migration 050 (050 may still be under test).
 
 Env: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` (required);
 optional server-only `CLOUDFLARE_API_TOKEN/ACCOUNT_ID/WORKER_NAME/ZONE_ID` for the diagnostics page.
