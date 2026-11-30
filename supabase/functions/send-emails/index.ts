@@ -21,6 +21,14 @@ const firstName = (name: string) => name.split(/\s+/)[0] || "there";
 const dateOnly = (value: string) => new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" }).format(new Date(value));
 const money = (paise: number) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(paise / 100);
 const label = (value: string) => value.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase());
+const eventWhen = (value: string) => new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", hour: "numeric", minute: "2-digit", hour12: true, timeZone: "Asia/Kolkata" }).format(new Date(value)).replace(" at ", ", ") + " IST";
+const bookingDetails = (p: Payload): [string, string][] => {
+  const guests = Array.isArray(p.guests) ? p.guests.map(String).filter(Boolean) : [];
+  const details: [string, string][] = [["Event", text(p, "event_title")], ["Date and time", eventWhen(text(p, "starts_at"))], ["Venue", text(p, "venue")], ["Seats", String(p.seats ?? 1)]];
+  if (guests.length) details.push([guests.length === 1 ? "Guest" : "Guests", guests.join(", ")]);
+  details.push(["Booking reference", text(p, "reference")]);
+  return details;
+};
 const dateTime = (value: string) => new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" }).format(new Date(value)) + " IST";
 
 // Template name → content. Paragraph text is escaped when rendered.
@@ -87,6 +95,51 @@ const templates: Record<string, (p: Payload, site: string) => Email> = {
       cta: { label: renewal ? "Renew membership" : "Complete membership", url: `${site}/portal` },
     };
   },
+  event_booking_confirmed: (p, site) => {
+    const amount = Number(p.amount_paise || 0);
+    return {
+      subject: `Booking confirmed: ${text(p, "event_title")}`,
+      heading: `You are booked in, ${firstName(text(p, "full_name"))}.`,
+      paragraphs: ["Your place is confirmed. We look forward to welcoming you.", "Any further details about the evening will be shared with confirmed attendees closer to the date."],
+      details: [...bookingDetails(p), ["Amount", amount > 0 ? `${money(amount)} paid` : "No charge"]],
+      cta: { label: "View my bookings", url: `${site}/portal/events` },
+    };
+  },
+  event_booking_cancelled: (p, site) => {
+    const status = text(p, "payment_status"), amount = Number(p.amount_paise || 0);
+    return {
+      subject: `Booking cancelled: ${text(p, "event_title")}`,
+      heading: "Your booking has been cancelled.",
+      paragraphs: [
+        `As requested, your booking for ${text(p, "event_title")} has been cancelled and your seats released.`,
+        status === "refund_pending" ? `Your refund of ${money(amount)} will be processed to your original payment method. We will email you once it has been issued.`
+          : status === "paid" ? "As the cancellation was made after the full-refund cutoff, this booking is not eligible for a refund."
+          : "No payment was taken for this booking.",
+      ],
+      details: bookingDetails(p),
+      cta: { label: "View events", url: `${site}/portal/events` },
+    };
+  },
+  event_refund_processed: (p, site) => ({
+    subject: `Refund issued: ${text(p, "event_title")}`,
+    heading: "Your refund has been issued.",
+    paragraphs: [
+      `We have issued a refund of ${money(Number(p.refund_amount_paise || p.amount_paise || 0))} for your cancelled booking to your original payment method.`,
+      "Banks usually take 5 to 7 working days to show the amount in your account.",
+    ],
+    details: [["Event", text(p, "event_title")], ["Booking reference", text(p, "reference")], ...(text(p, "refund_id") ? [["Refund reference", text(p, "refund_id")] as [string, string]] : [])],
+    cta: { label: "View my bookings", url: `${site}/portal/events` },
+  }),
+  event_cancelled: (p, site) => ({
+    subject: `Event cancelled: ${text(p, "event_title")}`,
+    heading: `We are sorry, ${firstName(text(p, "full_name"))}.`,
+    paragraphs: [
+      `We regret to let you know that ${text(p, "event_title")} has been cancelled. We apologise for any inconvenience this causes.`,
+      text(p, "payment_status") === "paid" ? "As you paid for this booking, our team will be in touch about your refund." : "No payment was taken for this booking, so there is nothing further you need to do.",
+    ],
+    details: bookingDetails(p),
+    cta: { label: "View upcoming events", url: `${site}/portal/events` },
+  }),
 };
 
 function render(email: Email, contact: string) {

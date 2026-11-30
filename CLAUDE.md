@@ -176,7 +176,10 @@ reset) already go through Resend via custom SMTP. Resend free plan: 100/day, 3,0
   `membership_invitation` queued inside approve/reissue RPCs (raw token wiped after send; copy-link fallback),
   `membership_activated` (welcome/upgraded/renewed + receipt) from a *deferred* constraint trigger on
   `membership_terms` insert (admin functions set amount after insert), `payment_window_reminder` hourly cron
-  `oneclub-payment-window-reminders` (~7 days and ~36 h before `payment_offer_expires_at`; first payment vs renewal). Phase 3: booking confirmed, booking cancelled,
+  `oneclub-payment-window-reminders` (~7 days and ~36 h before `payment_offer_expires_at`; first payment vs renewal).
+  **Phase 3 done (049)** — deferred constraint trigger on `event_bookings` (status → confirmed: `event_booking_confirmed`;
+  confirmed → cancelled by member: `event_booking_cancelled`), trigger on `refund_requests` (→ processed:
+  `event_refund_processed`), trigger on `events` (→ cancelled: `event_cancelled` to every confirmed booking). Phase 3: booking confirmed, booking cancelled,
   refund issued, event cancelled by club. Phase 4: renewal reminders (30/7/1d + window opened), account deletion
   (queue before anonymisation; scrub member's outbox rows), Supabase security notices (dashboard).
   Good-to-have / if-needed emails come after the must-haves are tested.
@@ -245,6 +248,8 @@ supabase/functions/    razorpay-payments, account-deletion (Deno edge functions)
 - `/terms` and `/privacy` are initial drafts. Before launch, rewrite with generic copy: no specific tier
   names or amounts.
 - Partner reservations: needs a fresh design before any implementation (see Partners & benefits).
+- Cancelling an event (`save_event` status → cancelled) leaves its bookings `confirmed` and starts no refund; paid
+  bookings must be handled manually (the cancellation email says the team will be in touch). Agree a design before changing it.
 - `process_membership_lifecycle()` only expires members whose `membership_plan = 'annual'`; a configurable tier
   with a validity period but a different code would never expire. Fix with the Phase 4 renewal emails.
 - **Deferred until launch, or until someone other than the owner manages tiers** (today the owner alone
