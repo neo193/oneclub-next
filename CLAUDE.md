@@ -161,6 +161,10 @@ stays by contacting concierge via support (topic "Partner property reservation")
   fed by `get_public_membership_tiers` (anon, migration 043): name, description, price, validity and a
   `limited` flag only — never codes, ids or seat counts. The section hides itself if no tier is published.
   Tier descriptions written in `/staff/tiers` are therefore public.
+- Home page membership card (`FeaturedMembershipCard`) uses `get_public_featured_membership_tier` (anon,
+  migration 044): one published tier, premium first by slot, else standard; returns name, `short_summary`
+  (falls back to description), validity, `limited` and `other_options` (>1 published). **No price on the
+  home page** (user decision). No tier published or error → general card. Classification never leaves the DB.
 
 ## Directory map
 
@@ -197,7 +201,6 @@ supabase/functions/    razorpay-payments, account-deletion (Deno edge functions)
 
 ## Open work (agreed, not yet done)
 
-- Home page "Founding membership" preview (`src/app/(public)/page.tsx`) still hard-codes founding / first 500.
 - `/terms` and `/privacy` are initial drafts. Before launch, rewrite with generic copy: no specific tier
   names or amounts.
 - Partner reservations: needs a fresh design before any implementation (see Partners & benefits).

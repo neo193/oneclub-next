@@ -82,7 +82,7 @@ export type Database = {
       search_business_directory: { Args: { p_query?:string|null;p_industry?:string|null;p_role?:string|null;p_interest?:string|null;p_limit?:number }; Returns:BusinessDirectoryResult[] };
       get_published_membership_slots_for_admin: { Args: Record<string, never>; Returns: MembershipTierSlot[] };
       list_membership_tiers_for_admin: { Args: Record<string, never>; Returns: ManagedMembershipTier[] };
-      save_membership_tier: { Args: { p_id:string|null;p_name:string;p_description:string;p_classification:"standard"|"premium";p_price_paise:number;p_validity_months:number|null;p_allocation_limit:number|null;p_upgrades_enabled:boolean;p_active_term_credit_enabled:boolean }; Returns:string };
+      save_membership_tier: { Args: { p_id:string|null;p_name:string;p_description:string;p_classification:"standard"|"premium";p_price_paise:number;p_validity_months:number|null;p_allocation_limit:number|null;p_upgrades_enabled:boolean;p_active_term_credit_enabled:boolean;p_short_summary?:string|null }; Returns:string };
       publish_membership_tier: { Args:{p_tier_id:string;p_display_slot:number};Returns:void };
       retire_membership_tier: { Args:{p_tier_id:string};Returns:void };
       get_public_upcoming_event: {
@@ -92,6 +92,10 @@ export type Database = {
       get_public_membership_tiers: {
         Args: Record<string, never>;
         Returns: PublicMembershipTier[];
+      };
+      get_public_featured_membership_tier: {
+        Args: Record<string, never>;
+        Returns: FeaturedMembershipTier[];
       };
       validate_membership_invitation: {
         Args: { p_token: string };
@@ -393,7 +397,8 @@ export type EventBookingExportRow = {
   booking_source: string; amount_paise: number; booked_at: string;
 };
 export type MembershipTierSlot={id?:string;display_slot:number;name?:string;price_paise?:number;validity_months?:number|null;allocation_limit?:number|null;allocated?:number;empty:boolean};
-export type ManagedMembershipTier={id:string;code:string;name:string;description:string;classification:"standard"|"premium";price_paise:number;validity_months:number|null;allocation_limit:number|null;allocated:number;status:"draft"|"published"|"sold_out"|"retired"|"archived";display_slot:number|null;upgrades_enabled:boolean;active_term_credit_enabled:boolean;published_at:string|null;retired_at:string|null;created_at:string};
+export type FeaturedMembershipTier={name:string;summary:string;validity_months:number|null;limited:boolean;other_options:boolean};
+export type ManagedMembershipTier={id:string;code:string;name:string;description:string;short_summary:string|null;classification:"standard"|"premium";price_paise:number;validity_months:number|null;allocation_limit:number|null;allocated:number;status:"draft"|"published"|"sold_out"|"retired"|"archived";display_slot:number|null;upgrades_enabled:boolean;active_term_credit_enabled:boolean;published_at:string|null;retired_at:string|null;created_at:string};
 export type PurchasableMembershipTier={id:string;name:string;description:string;price_paise:number;validity_months:number|null;places_remaining:number|null;credit_paise?:number;payable_paise?:number};
 export type PublicMembershipTier={name:string;description:string;price_paise:number;validity_months:number|null;limited:boolean};
 export type InvitationMembershipTier={id:string;name:string;description:string;price_paise:number;validity_months:number|null;places_remaining:number|null};

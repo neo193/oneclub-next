@@ -354,6 +354,29 @@ h1 {
   color: var(--muted);
   font-size: 13px;
 }
+.featured-membership > * {
+  transition: opacity 0.3s ease;
+}
+.featured-membership.is-loading > * {
+  opacity: 0;
+}
+.featured-membership-summary {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
+  overflow: hidden;
+}
+.featured-membership-other {
+  margin: -12px 0 26px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.featured-membership-other a {
+  color: var(--gold-light);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 .membership-meta {
   display: grid;
   grid-template-columns: 1fr 1fr;
