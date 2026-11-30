@@ -607,6 +607,46 @@ h1 {
 .content-panel .button {
   margin-top: 24px;
 }
+.public-tiers {
+  padding-top: 35px;
+  padding-bottom: 0;
+}
+.public-tiers h2 {
+  margin: 20px 0 0;
+  font-size: clamp(40px, 4.5vw, 60px);
+  line-height: 1.05;
+}
+.public-tier .event-date {
+  display: block;
+  margin-bottom: 14px;
+}
+.content-panel .public-tier-price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 14px;
+  margin: 0 0 18px;
+  color: var(--cream);
+  font-family: var(--font-serif);
+  font-size: 34px;
+  line-height: 1.1;
+}
+.public-tier-price small {
+  color: var(--muted);
+  font-family: var(--font-sans);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.public-tier-description {
+  margin: 0;
+  white-space: pre-line;
+}
+.public-tiers-note {
+  margin: 18px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+}
 .contact-section {
   padding-top: 35px;
   align-items: start;

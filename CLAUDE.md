@@ -18,6 +18,9 @@ site + member portal + staff/admin back office. Payments in INR via Razorpay.
 
 Commands: `npm run dev`, `npm run typecheck`, `npm run lint`, `npm run build`,
 `npm run build:vinext` / `deploy:vinext` (Cloudflare). No test suite exists.
+Workflow: nothing is run locally. Run typecheck → lint → build → build:vinext (none need env vars), then push
+straight to `develop`; Cloudflare deploys it to the dev subdomain for review. Delete `.next/` and `dist/`
+before typecheck/lint — stale build output there makes both fail. New migrations are applied to Supabase by hand.
 
 Env: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` (required);
 optional server-only `CLOUDFLARE_API_TOKEN/ACCOUNT_ID/WORKER_NAME/ZONE_ID` for the diagnostics page.
@@ -154,6 +157,10 @@ stays by contacting concierge via support (topic "Partner property reservation")
   `get_technical_diagnostics()`; diagnostics also uses `src/app/api/technical-diagnostics/route.ts`
   (Supabase health + optional Cloudflare API metrics).
 - Public `/events` shows the next published event via `get_public_upcoming_event` (anon).
+- Public `/membership` is generic copy plus a "Currently offered" section (`PublicMembershipTiers`)
+  fed by `get_public_membership_tiers` (anon, migration 043): name, description, price, validity and a
+  `limited` flag only — never codes, ids or seat counts. The section hides itself if no tier is published.
+  Tier descriptions written in `/staff/tiers` are therefore public.
 
 ## Directory map
 
@@ -190,8 +197,7 @@ supabase/functions/    razorpay-payments, account-deletion (Deno edge functions)
 
 ## Open work (agreed, not yet done)
 
-- Public `/membership` page hard-codes ₹50,000 / Lifetime. Plan: fetch live tier details with a limited
-  anon-safe RPC, the way `/events` uses `get_public_upcoming_event` (show little detail publicly).
+- Home page "Founding membership" preview (`src/app/(public)/page.tsx`) still hard-codes founding / first 500.
 - `/terms` and `/privacy` are initial drafts. Before launch, rewrite with generic copy: no specific tier
   names or amounts.
 - Partner reservations: needs a fresh design before any implementation (see Partners & benefits).
