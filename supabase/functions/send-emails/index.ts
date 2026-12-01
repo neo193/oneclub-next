@@ -100,7 +100,7 @@ const templates: Record<string, (p: Payload, site: string) => Email> = {
     return {
       subject: `Booking confirmed: ${text(p, "event_title")}`,
       heading: `You are booked in, ${firstName(text(p, "full_name"))}.`,
-      paragraphs: ["Your place is confirmed. We look forward to welcoming you.", "Any further details about the evening will be shared with confirmed attendees closer to the date."],
+      paragraphs: ["Your place is confirmed. We look forward to welcoming you.", "Any further details about the event will be shared with confirmed attendees closer to the date."],
       details: [...bookingDetails(p), ["Amount", amount > 0 ? `${money(amount)} paid` : "No charge"]],
       cta: { label: "View my bookings", url: `${site}/portal/events` },
     };
