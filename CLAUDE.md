@@ -193,6 +193,9 @@ reset) already go through Resend via custom SMTP. Resend free plan: 100/day, 3,0
   `EMAIL_CONTACT_ADDRESS`, `SITE_URL`, `EMAIL_SENDER_SECRET` (+ optional caps). Edge Functions are deployed by
   the owner (not by Cloudflare) — a changed function must be redeployed in both projects.
 - All emails set Reply-To to `EMAIL_CONTACT_ADDRESS`.
+- Supabase Auth's own emails (signup, reset, change email, magic link, invite, password/email-changed notices) use
+  the same layout from `supabase/email-templates/*.html`, pasted into the dashboard by hand (see its README).
+  Keep both layouts in sync when either changes.
 - Rollout (must-haves only, test each phase before the next): **Phase 1 done** — enquiry acknowledgement
   (priority 3, max 20/hour) + `staff_enquiries` alert, via trigger on `enquiries`. **Phase 2 done (048)** —
   `membership_invitation` queued inside approve/reissue RPCs (raw token wiped after send; copy-link fallback),

@@ -151,6 +151,12 @@ select status_code, content, created from net._http_response order by created de
 Authentication → Emails (or Notifications): enable the "password changed" and "email address changed" notifications
 if the dashboard offers them, and check they use the same sender name ("One Club").
 
+## 6c. Branded Supabase Auth email templates
+
+Paste the files in `supabase/email-templates/` into Authentication → Emails (and the security notifications), with
+the subjects listed in `supabase/email-templates/README.md`. Check the Site URL first (Authentication → URL
+Configuration) — the templates' links and footer use it. Repeat whenever a template file changes.
+
 ## 6b. Planned, not yet done: sender logo next to emails
 
 Mail apps show a logo only via their own mechanisms. Order agreed on 2026-11-30:
