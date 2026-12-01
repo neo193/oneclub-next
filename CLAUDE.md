@@ -23,7 +23,7 @@ straight to `develop`; Cloudflare deploys it to the dev subdomain for review. De
 before typecheck/lint — stale build output there makes both fail. New migrations are applied to Supabase by hand.
 **Manual Supabase/Resend/DNS steps (migrations to run, Edge Function deploys, secrets, Vault, cron) are recorded in
 `docs/live-setup-runbook.md`.** Whenever a change needs a manual step, add it there too, and tell the owner exactly
-what to run. Dev has run everything up to migration 050; 051 (refund status sync) is pending as of 2026-12-01.
+what to run. Dev has run everything up to migration 051; 052 (Phase 4 emails) is pending as of 2026-12-01.
 
 Env: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` (required);
 optional server-only `CLOUDFLARE_API_TOKEN/ACCOUNT_ID/WORKER_NAME/ZONE_ID` for the diagnostics page.
@@ -87,8 +87,10 @@ there or `supabase.rpc("name")` will not type-check.
    (`prepare_membership_activation`, `record_membership_activation`) assign the member number,
    founding sequence, start/expiry dates, and write a `membership_terms` row.
    Member numbers: `OC-F-000123` (founding, = founding seat #), `OC-M-000045` (others).
-5. **Lifecycle cron** (`pg_cron`, hourly at :15) `process_membership_lifecycle()`: expired annual
-   members → `payment_pending` (30-day renewal window); expired payment offers → `cancelled`.
+5. **Lifecycle cron** (`pg_cron`, hourly at :15) `process_membership_lifecycle()`: any member whose
+   `membership_expires_at` has passed (any tier with a validity period; fixed in migration 052) → `payment_pending`
+   (30-day renewal window, `membership_renewal_open` email); expired payment offers → `cancelled`.
+   Renewal is only possible once expired (payment requires `payment_pending`); early renewal does not exist.
 6. **Admin controls** (`/staff/members`, admin only): cancel, revoke offer, change expiry,
    complimentary grant, record offline payment, restore/reopen — all `admin_*` RPCs, reason required, audited.
 7. **Upgrade** — active members on a `standard` tier can upgrade to a `premium` tier with
@@ -200,9 +202,13 @@ reset) already go through Resend via custom SMTP. Resend free plan: 100/day, 3,0
   **Phase 3 done (049)** — deferred constraint trigger on `event_bookings` (status → confirmed: `event_booking_confirmed`;
   confirmed → cancelled by member: `event_booking_cancelled`), trigger on `refund_requests` (→ processed:
   `event_refund_processed`). `event_cancelled` is queued by `cancel_event()` (migration 050), and
-  `event_payment_not_completed` by `finalize_razorpay_payment`. **Next: Phase 4:** renewal reminders (30/7/1d + window opened), account deletion
-  (queue before anonymisation; scrub member's outbox rows), Supabase security notices (dashboard).
-  Good-to-have / if-needed emails come after the must-haves are tested.
+  `event_payment_not_completed` by `finalize_razorpay_payment`. **Phase 4 done (052)** — `membership_renewal_reminder`
+  (hourly cron `oneclub-membership-renewal-reminders`; ~30 days / ~7 days / ~36 h before expiry, active members),
+  `membership_renewal_open` (from the lifecycle job), `account_deleted` (trigger on `profiles.deleted_at`, fires while
+  `auth.users` still exists; scrubs earlier outbox rows for that address; `_wipe_recipient_after_send` removes the
+  address once sent). Supabase password/email-change notices are a dashboard setting (owner to enable).
+  **Next:** good-to-have emails (see the list agreed on 2026-11-30: invitation expiring, new event announcement,
+  event reminder, hold expired, support ticket emails, staff action alerts, admin membership changes, enquiry declined).
 
 ## Other features
 
@@ -268,8 +274,6 @@ supabase/functions/    razorpay-payments, account-deletion (Deno edge functions)
 - `/terms` and `/privacy` are initial drafts. Before launch, rewrite with generic copy: no specific tier
   names or amounts.
 - Partner reservations: needs a fresh design before any implementation (see Partners & benefits).
-- `process_membership_lifecycle()` only expires members whose `membership_plan = 'annual'`; a configurable tier
-  with a validity period but a different code would never expire. Fix with the Phase 4 renewal emails.
 - **Deferred until launch, or until someone other than the owner manages tiers** (today the owner alone
   edits `/staff/tiers`): make the tier short summary required in `save_membership_tier` when the description
   is longer than ~160 characters. Without it the home page card line-clamps the description at 4 lines and

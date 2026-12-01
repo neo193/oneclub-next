@@ -44,6 +44,7 @@ Paste each file from `supabase/migrations/` into **SQL Editor** and run it. Each
 | 049 | `20261130_049_event_emails.sql` | Booking confirmed/cancelled, refund issued emails |
 | 050 | `20261130_050_event_cancellation_refunds.sql` | Cancel event flow, refund grouping, late-payment fix |
 | 051 | `20261201_051_refund_status_sync.sql` | Automatic refund status sync (cron) + failure reason in refund list |
+| 052 | `20261201_052_renewal_and_deletion_emails.sql` | Expiry fix for all tiers, renewal reminders, renewal-open and account-deleted emails |
 
 Notes:
 - 046 will immediately mark any published event dated before today as **completed**.
@@ -80,6 +81,22 @@ select encode(extensions.gen_random_bytes(32), 'hex');
 | `EMAIL_LOW_PRIORITY_CAP` *(optional)* | Default 50 (enquiry acknowledgements stop after this many sends per IST day) |
 
 `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` are provided automatically.
+
+## 4a. Razorpay account, keys and webhooks
+
+- One Razorpay account serves both projects. It has exactly **one key pair per mode** (regenerating replaces the old
+  key and immediately breaks every project still using it).
+- **Dev**: Test Mode key in `RAZORPAY_KEY_ID` / `RAZORPAY_KEY_SECRET`. **Main/live before launch**: the same Test Mode
+  pair. **Main/live at launch**: switch the dashboard to Live Mode, generate the Live pair, put it in the live project
+  only. Never put the Live key in dev.
+- After changing keys: redeploy `razorpay-payments` unchanged so it picks them up.
+- One webhook **per project** (Test Mode → Account & Settings → Webhooks), URL
+  `https://<project-ref>.supabase.co/functions/v1/razorpay-payments`, events **`refund.created`, `refund.processed`,
+  `refund.failed` only**, and a secret you make up (e.g. `select encode(extensions.gen_random_bytes(32), 'hex');`),
+  stored as `RAZORPAY_WEBHOOK_SECRET` in that project. Each project ignores the other's events. At launch, create the
+  live project's webhook again in **Live Mode**.
+- History (2026-12-01): dev's original keys belonged to a different, unknown Razorpay account; dev payments made
+  before the switch exist only there.
 
 ## 4b. Redeploy `razorpay-payments` and add the refund sync secret (migration 051 onwards)
 
@@ -129,6 +146,11 @@ select status, return_message, start_time from cron.job_run_details where jobid 
 select status_code, content, created from net._http_response order by created desc limit 5;
 ```
 
+## 6a. Supabase security notices (dashboard only)
+
+Authentication → Emails (or Notifications): enable the "password changed" and "email address changed" notifications
+if the dashboard offers them, and check they use the same sender name ("One Club").
+
 ## 6b. Planned, not yet done: sender logo next to emails
 
 Mail apps show a logo only via their own mechanisms. Order agreed on 2026-11-30:
@@ -158,3 +180,4 @@ Mail apps show a logo only via their own mechanisms. Order agreed on 2026-11-30:
 | `oneclub-email-purge` | `40 3 * * *` | Deletes sent/failed/skipped emails older than 90 days |
 | `oneclub-payment-window-reminders` | `20 * * * *` | Queues ~7-day and ~36-hour payment-window reminders |
 | `oneclub-refund-sync` | `*/5 * * * *` | Calls `razorpay-payments` to update processing refunds (only when any exist) |
+| `oneclub-membership-renewal-reminders` | `25 * * * *` | Queues ~30-day, ~7-day and ~36-hour renewal reminders |

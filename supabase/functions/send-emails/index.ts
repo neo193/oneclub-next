@@ -143,6 +143,41 @@ const templates: Record<string, (p: Payload, site: string) => Email> = {
     details: bookingDetails(p),
     cta: { label: "View upcoming events", url: `${site}/portal/events` },
   }),
+  membership_renewal_reminder: (p, site) => {
+    const stage = text(p, "stage"), expires = dateOnly(text(p, "expires_at")), tier = text(p, "tier_name") || "One Club";
+    return {
+      subject: stage === "final" ? "Your One Club membership expires tomorrow" : stage === "week" ? "Your One Club membership expires in a week" : `Your One Club membership expires on ${expires}`,
+      heading: `A note about your membership, ${firstName(text(p, "full_name"))}.`,
+      paragraphs: [
+        `Your ${tier} membership is valid until ${expires}.`,
+        "Renewal opens on that date. You will then have 30 days to renew in the member portal and keep your member number and privileges.",
+        "We will email you again as soon as renewal is open.",
+      ],
+      details: [["Membership", tier], ["Member number", text(p, "member_number")], ["Valid until", expires]],
+      cta: { label: "Open member portal", url: `${site}/portal` },
+    };
+  },
+  membership_renewal_open: (p, site) => ({
+    subject: "Renew your One Club membership",
+    heading: `Renewal is open, ${firstName(text(p, "full_name"))}.`,
+    paragraphs: [
+      `Your ${text(p, "tier_name") || "One Club"} membership expired on ${dateOnly(text(p, "expired_at"))}.`,
+      `You can renew in the member portal until ${dateTime(text(p, "window_closes_at"))}. Renewing keeps your member number and restores your privileges straight away.`,
+      "If you do not renew by then, the renewal offer closes and you would need to contact us to reopen it.",
+    ],
+    details: [["Member number", text(p, "member_number")], ["Renew by", dateTime(text(p, "window_closes_at"))]],
+    cta: { label: "Renew membership", url: `${site}/portal` },
+  }),
+  account_deleted: (p) => ({
+    subject: "Your One Club account has been deleted",
+    heading: text(p, "full_name") ? `Goodbye, ${firstName(text(p, "full_name"))}.` : "Your account has been deleted.",
+    paragraphs: [
+      "As requested, your One Club account has been deleted. You can no longer sign in, and your personal details have been removed.",
+      "Payment and booking records that we are required to keep have been retained in anonymised form.",
+      "If you did not request this, please contact us straight away using the address below.",
+    ],
+    details: [["Deletion reference", text(p, "deletion_reference")]],
+  }),
   event_payment_not_completed: (p, site) => ({
     subject: `Booking not completed: ${text(p, "event_title")}`,
     heading: "We could not complete your booking.",
