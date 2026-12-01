@@ -29,6 +29,21 @@ const bookingDetails = (p: Payload): [string, string][] => {
   details.push(["Booking reference", text(p, "reference")]);
   return details;
 };
+// Partner property reservations (migration 053).
+const reservationWhen = (p: Payload, start = "starts_at", end = "ends_at") => text(p, "kind") === "stay"
+  ? `${eventWhen(text(p, start))} to ${eventWhen(text(p, end))}` : eventWhen(text(p, start));
+const reservationDetails = (p: Payload, forProperty = false): [string, string][] => {
+  const guests = Array.isArray(p.guests) ? p.guests.map(String).filter(Boolean) : [];
+  const details: [string, string][] = [["Reference", text(p, "reference")], ["Property", `${text(p, "property_name")} (${text(p, "partner_name")})`]];
+  if (forProperty) details.push(["Member", `${text(p, "member_name")}${text(p, "member_number") ? ` · ${text(p, "member_number")}` : ""}`]);
+  details.push([text(p, "kind") === "stay" ? "Stay" : "Visit", reservationWhen(p)]);
+  if (text(p, "kind") === "stay") details.push(["Rooms", String(p.rooms ?? 1)]);
+  if (text(p, "service")) details.push(["Service", text(p, "service")]);
+  details.push(["Guests with the member", guests.length ? guests.join(", ") : "None"]);
+  if (forProperty && text(p, "note")) details.push(["Member’s note", text(p, "note")]);
+  return details;
+};
+const arrivalRules = "At arrival, the member must attend in person with photo ID matching the reservation name and their One Club membership card (or the digital card in the member portal). Guests are admitted only with the member, and payment is settled directly with the property.";
 const dateTime = (value: string) => new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" }).format(new Date(value)) + " IST";
 
 // Template name → content. Paragraph text is escaped when rendered.
@@ -177,6 +192,106 @@ const templates: Record<string, (p: Payload, site: string) => Email> = {
       "If you did not request this, please contact us straight away using the address below.",
     ],
     details: [["Deletion reference", text(p, "deletion_reference")]],
+  }),
+  property_reservation_request: (p, site) => ({
+    subject: `Reservation request ${text(p, "reference")}: ${text(p, "member_name")}`,
+    heading: "A One Club member would like to visit.",
+    paragraphs: [
+      `Please confirm, suggest another time or decline using the button below by ${dateTime(text(p, "response_due_at"))}. If we have not heard from you by then, our concierge will call you.`,
+      arrivalRules,
+    ],
+    details: reservationDetails(p, true),
+    cta: { label: "Reply to this request", url: `${site}/reservation-response?token=${encodeURIComponent(text(p, "token"))}` },
+  }),
+  property_reservation_cancelled: (p) => ({
+    subject: `Reservation ${text(p, "reference")} cancelled`,
+    heading: "This reservation has been cancelled.",
+    paragraphs: [
+      p.alternative_declined ? "The member could not make the time you suggested, so the request has been withdrawn." : text(p, "cancelled_by") === "club" ? "One Club has cancelled this reservation on the member’s behalf." : "The member has cancelled this reservation.",
+      ...(text(p, "cancellation_reason") && !p.alternative_declined ? [`Reason: ${text(p, "cancellation_reason")}`] : []),
+      "There is nothing further you need to do. Thank you for accommodating our members.",
+    ],
+    details: reservationDetails(p, true),
+  }),
+  property_reservation_alternative_accepted: (p) => ({
+    subject: `Reservation ${text(p, "reference")} confirmed for your suggested time`,
+    heading: "The member accepted your suggested time.",
+    paragraphs: ["The reservation is now confirmed for the time below.", arrivalRules],
+    details: reservationDetails(p, true),
+  }),
+  reservation_requested: (p, site) => ({
+    subject: `Request sent: ${text(p, "property_name")}`,
+    heading: `Your request is on its way, ${firstName(text(p, "member_name"))}.`,
+    paragraphs: [
+      `We have sent your request to ${text(p, "property_name")}. We will email you as soon as they reply.`,
+      `If they have not replied by ${dateTime(text(p, "response_due_at"))}, our concierge will contact them for you.`,
+    ],
+    details: reservationDetails(p),
+    cta: { label: "View my reservations", url: `${site}/portal/reservations` },
+  }),
+  reservation_confirmed: (p, site) => ({
+    subject: `Confirmed: ${text(p, "property_name")}, ${reservationWhen(p)}`,
+    heading: "Your reservation is confirmed.",
+    paragraphs: [
+      `${text(p, "property_name")} has confirmed your reservation.`,
+      ...(text(p, "property_note") ? [`From the property: ${text(p, "property_note")}`] : []),
+      "Please bring photo ID and your One Club membership card (or open the digital card in your member portal). The reservation is in your name, so you need to attend in person; guests can only attend with you. Payment is made directly to the property.",
+    ],
+    details: reservationDetails(p),
+    cta: { label: "View my reservations", url: `${site}/portal/reservations` },
+  }),
+  reservation_alternative: (p, site) => ({
+    subject: `${text(p, "property_name")} suggested another time`,
+    heading: "The property has suggested another time.",
+    paragraphs: [
+      `${text(p, "property_name")} cannot accommodate your requested time, but suggested: ${reservationWhen(p, "proposed_starts_at", "proposed_ends_at")}.`,
+      ...(text(p, "property_note") ? [`From the property: ${text(p, "property_note")}`] : []),
+      "Please accept or decline the suggestion in your member portal.",
+    ],
+    details: reservationDetails(p),
+    cta: { label: "Answer in my portal", url: `${site}/portal/reservations` },
+  }),
+  reservation_declined: (p, site) => ({
+    subject: `${text(p, "property_name")} could not accommodate your request`,
+    heading: "Your request could not be accommodated.",
+    paragraphs: [
+      `${text(p, "property_name")} is unable to accommodate this request.`,
+      ...(text(p, "decline_reason") ? [`Reason: ${text(p, "decline_reason")}`] : []),
+      "You are welcome to request a different date or another property.",
+    ],
+    details: reservationDetails(p),
+    cta: { label: "Make another request", url: `${site}/portal/reservations` },
+  }),
+  reservation_cancelled_by_club: (p, site) => ({
+    subject: `Reservation ${text(p, "reference")} cancelled`,
+    heading: "Your reservation has been cancelled.",
+    paragraphs: [
+      `We have had to cancel your reservation at ${text(p, "property_name")}.`,
+      ...(text(p, "cancellation_reason") ? [`Reason: ${text(p, "cancellation_reason")}`] : []),
+      "We apologise for the inconvenience. Our concierge is happy to help you find an alternative.",
+    ],
+    details: reservationDetails(p),
+    cta: { label: "View my reservations", url: `${site}/portal/reservations` },
+  }),
+  reservation_expired: (p, site) => ({
+    subject: `No reply in time: ${text(p, "property_name")}`,
+    heading: "We could not confirm this reservation in time.",
+    paragraphs: [
+      `We did not receive a confirmation from ${text(p, "property_name")} before your requested time, so the request has been closed.`,
+      "We are sorry about this. If you would still like to go, please make a new request or contact our concierge through Support.",
+    ],
+    details: reservationDetails(p),
+    cta: { label: "Make another request", url: `${site}/portal/reservations` },
+  }),
+  staff_reservation_attention: (p, site) => ({
+    subject: `${text(p, "reason") === "no_email" ? "Call needed" : "Overdue"}: reservation ${text(p, "reference")} at ${text(p, "property_name")}`,
+    heading: text(p, "reason") === "no_email" ? "This property has no reservation email." : "A property has not replied in time.",
+    paragraphs: [
+      text(p, "reason") === "no_email" ? "Please call the property, then record their reply on the Reservations page." : `The reply was due by ${dateTime(text(p, "response_due_at"))}. Please call the property and record their reply.`,
+      `Property phone: ${text(p, "property_phone") || "not recorded"}`,
+    ],
+    details: reservationDetails(p, true),
+    cta: { label: "Open reservations", url: `${site}/staff/reservations` },
   }),
   event_payment_not_completed: (p, site) => ({
     subject: `Booking not completed: ${text(p, "event_title")}`,

@@ -1,0 +1,190 @@
+"use client";
+
+import { useMemo, useRef, useState, type FormEvent } from "react";
+import { ConfirmationDialog } from "@/components/ui/confirmation-dialog";
+import { useToast } from "@/components/ui/toast-provider";
+import { createClient } from "@/lib/supabase/client";
+import type { MyPropertyReservation, ReservableProperty, VisitType } from "@/types/database";
+
+const when = (value: string | null) => value ? new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" }).format(new Date(value)) : "—";
+// datetime-local value for "now + minutes" in the browser's time zone.
+const localInput = (minutesAhead: number) => { const date = new Date(Date.now() + minutesAhead * 60000); return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16); };
+const statusLabel: Record<MyPropertyReservation["status"], string> = {
+  requested: "Awaiting property", alternative_proposed: "New time suggested", confirmed: "Confirmed", declined: "Declined",
+  cancelled: "Cancelled", expired: "No response in time", completed: "Completed",
+};
+const openStatuses = ["requested", "alternative_proposed", "confirmed"];
+const PAGE_SIZE = 5;
+
+export function PropertyReservationsView({ properties, initialReservations, initialPropertyId, initialError }: {
+  properties: ReservableProperty[]; initialReservations: MyPropertyReservation[]; initialPropertyId?: string; initialError?: string;
+}) {
+  const { notify } = useToast();
+  const [reservations, setReservations] = useState(initialReservations);
+  const [propertyId, setPropertyId] = useState(properties.some((item) => item.property_id === initialPropertyId) ? initialPropertyId! : "");
+  const property = properties.find((item) => item.property_id === propertyId);
+  const [kindChoice, setKindChoice] = useState<VisitType>("visit");
+  const kind: VisitType = property ? (property.visit_types.includes(kindChoice) ? kindChoice : property.visit_types[0]) : kindChoice;
+  const [guests, setGuests] = useState<string[]>([]);
+  const [pending, setPending] = useState(false);
+  const [tab, setTab] = useState<"upcoming" | "past">("upcoming");
+  const [page, setPage] = useState(1);
+  const [cancelTarget, setCancelTarget] = useState<MyPropertyReservation | null>(null);
+  const [cancelReason, setCancelReason] = useState("");
+  const listRef = useRef<HTMLElement>(null);
+  const [formVersion, setFormVersion] = useState(0);
+
+  const upcoming = useMemo(() => reservations.filter((item) => openStatuses.includes(item.status)).sort((a, b) => a.starts_at.localeCompare(b.starts_at)), [reservations]);
+  const past = useMemo(() => reservations.filter((item) => !openStatuses.includes(item.status)), [reservations]);
+  const visible = tab === "upcoming" ? upcoming : past;
+  const pages = Math.max(1, Math.ceil(visible.length / PAGE_SIZE));
+  const current = Math.min(page, pages);
+  const paged = visible.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE);
+  const partners = useMemo(() => [...new Set(properties.map((item) => item.partner_name))], [properties]);
+
+  async function reload() {
+    const { data, error } = await createClient().rpc("list_my_property_reservations");
+    if (error) throw new Error(error.message);
+    setReservations(data || []);
+  }
+
+  function chooseProperty(id: string) {
+    setPropertyId(id);
+    const next = properties.find((item) => item.property_id === id);
+    setGuests((list) => list.slice(0, next?.max_guests ?? 0));
+  }
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!property) { notify("Choose a property first.", "error"); return; }
+    const values = new FormData(event.currentTarget);
+    const iso = (name: string) => { const value = String(values.get(name) || ""); return value ? new Date(value).toISOString() : null; };
+    setPending(true);
+    try {
+      const { data: reference, error } = await createClient().rpc("request_property_reservation", {
+        p_property_id: property.property_id, p_kind: kind,
+        p_starts_at: iso(kind === "stay" ? "check_in" : "visit_at") || "",
+        p_ends_at: kind === "stay" ? iso("check_out") : null,
+        p_rooms: kind === "stay" ? Number(values.get("rooms") || 1) : null,
+        p_service: kind === "visit" ? String(values.get("service") || "").trim() || null : null,
+        p_guest_names: guests.map((name) => name.trim()).filter(Boolean),
+        p_note: String(values.get("note") || "").trim() || null,
+      });
+      if (error) throw new Error(error.message);
+      notify(`Request ${reference} sent to ${property.property_name}. We will email you as soon as they reply.`, "success", 9000);
+      setGuests([]); setFormVersion((value) => value + 1); setTab("upcoming"); setPage(1);
+      await reload();
+      window.setTimeout(() => listRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 120);
+    } catch (error) { notify(error instanceof Error ? error.message : "The request could not be sent.", "error"); }
+    finally { setPending(false); }
+  }
+
+  async function answerAlternative(item: MyPropertyReservation, accept: boolean) {
+    setPending(true);
+    try {
+      const { error } = await createClient().rpc("answer_property_reservation_alternative", { p_id: item.id, p_accept: accept });
+      if (error) throw new Error(error.message);
+      notify(accept ? `Confirmed for ${when(item.proposed_starts_at)}.` : "Suggested time declined; the request has been cancelled.", accept ? "success" : "info");
+      await reload();
+    } catch (error) { notify(error instanceof Error ? error.message : "Your answer could not be saved.", "error"); }
+    finally { setPending(false); }
+  }
+
+  async function cancel() {
+    if (!cancelTarget) return;
+    setPending(true);
+    try {
+      const { error } = await createClient().rpc("cancel_my_property_reservation", { p_id: cancelTarget.id, p_reason: cancelReason.trim() || null });
+      if (error) throw new Error(error.message);
+      notify(`Reservation ${cancelTarget.reference} cancelled. ${cancelTarget.property_name} has been told.`, "success");
+      setCancelTarget(null); setCancelReason("");
+      await reload();
+    } catch (error) { notify(error instanceof Error ? error.message : "The reservation could not be cancelled.", "error"); }
+    finally { setPending(false); }
+  }
+
+  if (initialError) return <p className="access-message">{initialError}</p>;
+
+  return <div className="event-booking-layout">
+    <div className="member-event-list">
+      <article className="member-event-card">
+        <p className="eyebrow compact">New request</p>
+        <h2>Request a reservation</h2>
+        {properties.length === 0 ? <p>No partner properties are taking reservations through One Club yet. For anything else, contact concierge through Support.</p> :
+        <form className="event-reserve-form reservation-form-next" onSubmit={submit} key={formVersion}>
+          <label>Property
+            <select value={propertyId} onChange={(change) => chooseProperty(change.target.value)} required>
+              <option value="">Choose a property…</option>
+              {partners.map((partner) => <optgroup key={partner} label={partner}>{properties.filter((item) => item.partner_name === partner).map((item) => <option key={item.property_id} value={item.property_id}>{item.property_name}</option>)}</optgroup>)}
+            </select>
+          </label>
+          {property && <>
+            <p className="reservation-address-next">{property.address}</p>
+            {property.visit_types.length > 1 && <div className="booking-filters reservation-kind-next" role="group" aria-label="Reservation type">
+              <button className={`booking-filter ${kind === "stay" ? "active" : ""}`} type="button" onClick={() => setKindChoice("stay")}>Stay</button>
+              <button className={`booking-filter ${kind === "visit" ? "active" : ""}`} type="button" onClick={() => setKindChoice("visit")}>Day visit / appointment</button>
+            </div>}
+            {kind === "stay" ? <div className="reservation-fields-next">
+              <label>Check-in<input name="check_in" type="datetime-local" min={localInput(60)} required /></label>
+              <label>Check-out<input name="check_out" type="datetime-local" min={localInput(120)} required /></label>
+              <label>Rooms<select name="rooms" defaultValue="1">{Array.from({ length: 10 }, (_, index) => <option key={index + 1} value={index + 1}>{index + 1}</option>)}</select></label>
+            </div> : <div className="reservation-fields-next">
+              <label>Date and time<input name="visit_at" type="datetime-local" min={localInput(60)} required /></label>
+              <label>Service (optional)<input name="service" maxLength={120} placeholder="e.g. Deep-tissue massage, day pass" /></label>
+            </div>}
+            <div className="event-guest-control">
+              <div className="event-party-summary"><strong>{guests.length ? `Member + ${guests.length} ${guests.length === 1 ? "guest" : "guests"}` : "Member only"}</strong><span>{property.max_guests ? `Up to ${property.max_guests} ${property.max_guests === 1 ? "guest" : "guests"}` : "Guests not permitted here"}</span></div>
+              {guests.length > 0 && <div className="event-guest-list">{guests.map((name, index) => <div className="event-guest-row" key={index}>
+                <label>Guest {index + 1} name<input value={name} maxLength={100} required placeholder="Full name as on photo ID" onChange={(change) => setGuests((list) => list.map((item, position) => position === index ? change.target.value : item))} /></label>
+                <button className="text-button danger-text" type="button" onClick={() => setGuests((list) => list.filter((_, position) => position !== index))}>Remove</button>
+              </div>)}</div>}
+              {guests.length < property.max_guests && <button className="text-button guest-add" type="button" onClick={() => setGuests((list) => [...list, ""])}>+ Add guest</button>}
+            </div>
+            <label>Note to the property (optional)<textarea name="note" maxLength={500} placeholder="Preferences, occasion or questions" /></label>
+            <p className="reservation-rules-next">The reservation is in your name and you must attend in person; guests can only attend with you. Please bring photo ID and your membership card (or the digital card in My Portal). Payment is made directly to the property.</p>
+            <button className="button button-primary" type="submit" disabled={pending}>{pending ? "Sending…" : "Send request"}</button>
+          </>}
+        </form>}
+      </article>
+    </div>
+
+    <aside ref={listRef} className="my-bookings-panel">
+      <h2>My Reservations</h2>
+      <div className="booking-filters reservation-tabs-next">
+        <button className={`booking-filter ${tab === "upcoming" ? "active" : ""}`} type="button" onClick={() => { setTab("upcoming"); setPage(1); }}>Upcoming ({upcoming.length})</button>
+        <button className={`booking-filter ${tab === "past" ? "active" : ""}`} type="button" onClick={() => { setTab("past"); setPage(1); }}>Past &amp; closed ({past.length})</button>
+      </div>
+      <div className="my-bookings">
+        {paged.length === 0 ? <p className="benefits-empty" style={{ margin: 0 }}>{tab === "upcoming" ? "No upcoming reservations." : "No past reservations."}</p> : paged.map((item) => <article className="my-booking-card" key={item.id}>
+          <span className="status-pill">{statusLabel[item.status]}{item.status === "cancelled" && item.cancelled_by === "club" ? " by One Club" : ""}</span>
+          <h3>{item.property_name}</h3>
+          <p>{item.partner_name} · {item.kind === "stay" ? `Stay · ${item.rooms} ${item.rooms === 1 ? "room" : "rooms"}` : item.service || "Visit"}</p>
+          <p>{item.kind === "stay" ? `${when(item.starts_at)} → ${when(item.ends_at)}` : when(item.starts_at)}</p>
+          {item.guest_names.length > 0 && <p>Guests: {item.guest_names.join(", ")}</p>}
+          <p>Reference {item.reference}</p>
+          {item.property_note && <p className="reservation-note-next">From the property: {item.property_note}</p>}
+          {item.status === "declined" && item.decline_reason && <p className="reservation-note-next">Reason: {item.decline_reason}</p>}
+          {item.status === "cancelled" && item.cancelled_by === "club" && item.cancellation_reason && <p className="reservation-note-next">Reason: {item.cancellation_reason}</p>}
+          {item.status === "alternative_proposed" && <div className="reservation-alternative-next">
+            <p>Suggested instead: <strong>{item.kind === "stay" ? `${when(item.proposed_starts_at)} → ${when(item.proposed_ends_at)}` : when(item.proposed_starts_at)}</strong></p>
+            <div className="booking-card-actions">
+              <button className="button button-primary" type="button" disabled={pending} onClick={() => answerAlternative(item, true)}>Accept</button>
+              <button className="text-button danger-text" type="button" disabled={pending} onClick={() => answerAlternative(item, false)}>Decline</button>
+            </div>
+          </div>}
+          {item.can_cancel && <div className="booking-card-footer"><span /><button className="text-button danger-text" type="button" disabled={pending} onClick={() => setCancelTarget(item)}>Cancel reservation</button></div>}
+        </article>)}
+      </div>
+      {pages > 1 && <nav className="booking-pagination" aria-label="Reservation pages">
+        <button className="text-button" type="button" disabled={current === 1} onClick={() => setPage(current - 1)}>Previous</button>
+        <span>Page {current} of {pages}</span>
+        <button className="text-button" type="button" disabled={current === pages} onClick={() => setPage(current + 1)}>Next</button>
+      </nav>}
+    </aside>
+
+    <ConfirmationDialog open={Boolean(cancelTarget)} title={`Cancel reservation ${cancelTarget?.reference || ""}?`} confirmLabel="Cancel reservation" cancelLabel="Keep reservation" pendingLabel="Cancelling…" pending={pending} onClose={() => setCancelTarget(null)} onConfirm={() => void cancel()}>
+      <p>{cancelTarget?.property_name} will be told straight away.</p>
+      <label className="event-cancel-field-next">Reason (optional, shared with the property)<textarea value={cancelReason} onChange={(change) => setCancelReason(change.target.value)} maxLength={300} /></label>
+    </ConfirmationDialog>
+  </div>;
+}

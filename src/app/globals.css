@@ -1138,3 +1138,16 @@ h1 {
     width: 100%;
   }
 }
+/* Partner property response page (/reservation-response). Booking-filter and field styles mirror the member portal. */
+.property-response-next .booking-filters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.property-response-next .booking-filter { min-height: 40px; padding: 6px; border: 1px solid var(--line); background: transparent; color: var(--muted); font: 600 10px var(--font-sans), sans-serif; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer; }
+.property-response-next .booking-filter.active { border-color: var(--gold); background: rgba(185, 154, 98, 0.1); color: var(--gold-light); }
+.property-response-form-next { display: grid; gap: 16px; margin-top: 8px; }
+.property-response-form-next label { display: grid; gap: 8px; color: var(--muted); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; }
+.property-response-form-next input, .property-response-form-next textarea { width: 100%; min-height: 46px; padding: 0 12px; border: 1px solid var(--line); background: #0b0a09; color: var(--cream); font: 400 14px var(--font-sans), sans-serif; letter-spacing: 0; text-transform: none; }
+.property-response-form-next textarea { min-height: 90px; padding: 12px; resize: vertical; }
+.property-response-next .reservation-fields-next { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+.property-response-rules-next { margin: 4px 0; padding: 12px 14px; border-left: 2px solid var(--gold); background: rgba(185, 154, 98, 0.06); color: var(--muted); font-size: 12px; line-height: 1.6; }
+.property-response-warning-next { margin: 0; padding: 12px 14px; border-left: 2px solid #e78b78; color: #e78b78; font-size: 12px; }
+.property-response-done-next { color: var(--muted); font-size: 13px; }
+@media (max-width: 700px) { .property-response-next .booking-filters { grid-template-columns: 1fr; } }

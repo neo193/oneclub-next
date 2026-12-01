@@ -324,6 +324,18 @@ export type Database = {
       save_benefit: { Args: { p_id: string | null; p_partner_id: string; p_title: string; p_description: string; p_redemption_instructions: string; p_terms: string; p_status: string }; Returns: string };
       save_partner_property: { Args: { p_id: string | null; p_partner_id: string; p_name: string; p_slug: string; p_address: string; p_status: string }; Returns: string };
       save_partner_property_contact: { Args: { p_property_id: string; p_email: string | null; p_phone: string | null }; Returns: void };
+      set_property_reservation_settings: { Args: { p_property_id: string; p_visit_types: VisitType[]; p_max_guests: number }; Returns: void };
+      get_reservable_properties: { Args: Record<string, never>; Returns: ReservableProperty[] };
+      request_property_reservation: { Args: { p_property_id: string; p_kind: VisitType; p_starts_at: string; p_ends_at: string | null; p_rooms: number | null; p_service: string | null; p_guest_names: string[]; p_note: string | null }; Returns: string };
+      list_my_property_reservations: { Args: Record<string, never>; Returns: MyPropertyReservation[] };
+      cancel_my_property_reservation: { Args: { p_id: string; p_reason?: string | null }; Returns: void };
+      answer_property_reservation_alternative: { Args: { p_id: string; p_accept: boolean }; Returns: void };
+      get_property_reservation_by_token: { Args: { p_token: string }; Returns: PropertyReservationView | null };
+      respond_property_reservation_by_token: { Args: { p_token: string; p_action: ReservationResponse; p_note?: string | null; p_reason?: string | null; p_proposed_starts_at?: string | null; p_proposed_ends_at?: string | null }; Returns: string };
+      list_property_reservations_for_concierge: { Args: Record<string, never>; Returns: ConciergeReservation[] };
+      concierge_respond_property_reservation: { Args: { p_id: string; p_action: ReservationResponse; p_note?: string | null; p_reason?: string | null; p_proposed_starts_at?: string | null; p_proposed_ends_at?: string | null }; Returns: void };
+      concierge_resend_property_link: { Args: { p_id: string }; Returns: void };
+      concierge_cancel_property_reservation: { Args: { p_id: string; p_reason: string }; Returns: void };
       check_partner_deletion: { Args: { p_id: string }; Returns: Json };
       delete_partner: { Args: { p_id: string }; Returns: void };
       delete_benefit: { Args: { p_id: string }; Returns: void };
@@ -359,10 +371,34 @@ export type ManagedPartnerContent = {
   benefit_id: string | null; benefit_title: string | null; benefit_description: string | null;
   redemption_instructions: string | null; terms: string | null; benefit_status: "draft" | "active" | "inactive" | null;
 };
+export type VisitType = "stay" | "visit";
+export type ReservationResponse = "confirm" | "propose" | "decline";
+export type PropertyReservationStatus = "requested" | "alternative_proposed" | "confirmed" | "declined" | "cancelled" | "expired" | "completed";
+export type ReservableProperty = { property_id: string; property_name: string; partner_name: string; category: string; address: string; visit_types: VisitType[]; max_guests: number };
+export type MyPropertyReservation = {
+  id: string; reference: string; status: PropertyReservationStatus; kind: VisitType; property_name: string; partner_name: string; address: string;
+  starts_at: string; ends_at: string | null; rooms: number | null; service: string | null; guest_names: string[]; note: string | null;
+  proposed_starts_at: string | null; proposed_ends_at: string | null; property_note: string | null; decline_reason: string | null;
+  cancelled_by: "member" | "club" | null; cancellation_reason: string | null; created_at: string; can_cancel: boolean;
+};
+export type PropertyReservationView = {
+  reference: string; kind: VisitType; property_name: string; partner_name: string; address: string; property_phone: string | null;
+  member_name: string; member_number: string | null; starts_at: string; ends_at: string | null; rooms: number | null; service: string | null;
+  guests: string[]; note: string | null; proposed_starts_at: string | null; proposed_ends_at: string | null; property_note: string | null;
+  decline_reason: string | null; cancellation_reason: string | null; response_due_at: string; status: PropertyReservationStatus; can_respond: boolean; member_active: boolean;
+};
+export type ConciergeReservation = {
+  id: string; reference: string; status: PropertyReservationStatus; kind: VisitType; property_name: string; partner_name: string;
+  property_email: string | null; property_phone: string | null; member_name: string; member_number: string | null; member_email: string | null; member_phone: string | null;
+  starts_at: string; ends_at: string | null; rooms: number | null; service: string | null; guest_names: string[]; note: string | null;
+  proposed_starts_at: string | null; proposed_ends_at: string | null; property_note: string | null; decline_reason: string | null;
+  response_due_at: string; escalated_at: string | null; responded_via: "link" | "concierge" | null; cancelled_by: "member" | "club" | null;
+  cancellation_reason: string | null; created_at: string; overdue: boolean;
+};
 export type ManagedPartnerProperty = {
   id: string; partner_id: string; partner_name: string; name: string; slug: string; address: string;
   status: "draft" | "active" | "inactive"; is_primary: boolean; reservation_email: string | null;
-  reservation_phone: string | null; created_at: string; updated_at: string;
+  reservation_phone: string | null; visit_types?: VisitType[]; max_guests?: number; created_at: string; updated_at: string;
 };
 
 export type MemberAdminRecord = {

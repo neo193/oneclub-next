@@ -23,7 +23,9 @@ straight to `develop`; Cloudflare deploys it to the dev subdomain for review. De
 before typecheck/lint — stale build output there makes both fail. New migrations are applied to Supabase by hand.
 **Manual Supabase/Resend/DNS steps (migrations to run, Edge Function deploys, secrets, Vault, cron) are recorded in
 `docs/live-setup-runbook.md`.** Whenever a change needs a manual step, add it there too, and tell the owner exactly
-what to run. Dev has run everything up to migration 051; 052 (Phase 4 emails) is pending as of 2026-12-01.
+what to run. Dev and live have both run every manual step up to migration 052; `main` was fast-forwarded to `develop` on 2026-12-01.
+Migration 053 (partner reservations) is on `develop` only and pending on dev as of 2026-12-01.
+When releasing to `main`, first give the owner the live checklist (new migrations, function redeploys, secrets) and push only once they confirm it is done.
 
 Env: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` (required);
 optional server-only `CLOUDFLARE_API_TOKEN/ACCOUNT_ID/WORKER_NAME/ZONE_ID` for the diagnostics page.
@@ -166,11 +168,31 @@ member (`event_payment_not_completed`). Members see "Cancelled by One Club" in t
 `get_active_member_benefit_catalogue` (falls back to older `get_active_member_benefits`).
 Managed at `/staff/partners` (general staff/admin), with `check_partner_deletion` prechecks.
 
-**Partner reservations / itineraries** (migration 024: `partner_itineraries`, stops, ranked property
-choices, change requests, `reservation_notifications` outbox, hourly cron) exist in the DB but are
-**intentionally parked**: the original design had too many edge cases, so all UI references were removed.
-Do not build on this schema — a new reservation design is to be agreed first. Members currently book
-stays by contacting concierge via support (topic "Partner property reservation").
+**Partner reservations (Phase A built, migration 053; design agreed 2026-12-01).** The old itinerary schema from
+migration 024 (`partner_itineraries`, `reservation_notifications`, functions like `create_partner_reservation`) is
+parked and unused — never build on it. The new system uses `property_reservations` and `*property_reservation*` RPCs:
+- A location accepts `visit_types` `stay` (check-in/out date+time, rooms) and/or `visit` (date+time, optional
+  service) plus `max_guests` (0–10), set in `/staff/partners` via `set_property_reservation_settings` (needs a
+  reservation email or phone). Resorts can take both.
+- Member `/portal/reservations`: `get_reservable_properties`, `request_property_reservation` (active members only;
+  limits: 2 upcoming stays, 4 upcoming visits, no overlapping stays, ≥1 h ahead, ≤180 days, stays ≤30 nights),
+  `list_my_property_reservations`, `cancel_my_property_reservation`, `answer_property_reservation_alternative`.
+  `?property=<id>` preselects a property. Reference codes look like `R-7K3M9Q`.
+- Property: emailed private link `/reservation-response?token=…` (token hash on the row, expires 3 days after the
+  visit; anon RPCs `get_property_reservation_by_token` / `respond_property_reservation_by_token`): confirm, suggest
+  another time, or decline. No partner accounts. Reply due in 4 h (visits) / 24 h (stays), capped before the visit.
+- Concierge `/staff/reservations` (general staff/admin): record a phoned-in reply, resend the link, cancel.
+  Overdue requests and properties without email alert `email_recipients` purpose **`staff_concierge`**.
+- pg_cron `oneclub-property-reservations` (every 15 min): escalate overdue, expire unanswered past their start,
+  complete confirmed ones a day after. Account deletion cancels open reservations and tells the property.
+- Statuses: requested → confirmed / alternative_proposed (member accepts → confirmed, declines → cancelled) /
+  declined; cancelled (member or club), expired, completed. **No money passes through One Club**; a small reservation
+  fee may be discussed later if no-shows become a problem.
+- **Phase B (next):** arrival verification (QR on the portal's digital card; property sees name, member number,
+  status and today's reservation), attended / no-show marking via the same link, strikes (2 → reservation access
+  paused pending concierge review), misuse flags. **Phase C:** physical card QR/NFC — deferred; the owner wants
+  cheap cards first.
+- The support topic "Partner property reservation" still exists for anything outside this flow.
 
 ## Transactional email (migration 047 + `supabase/functions/send-emails`)
 
@@ -253,7 +275,7 @@ src/components/ui/     Button, ConfirmationDialog (native <dialog>), PasswordInp
 src/lib/               supabase clients, auth helpers, staff nav/access, razorpay client, env
 src/types/database.ts  hand-written Supabase types for tables/RPCs used by the app
 supabase/migrations/   numbered SQL migrations (YYYYMMDD_NNN_name.sql); 030 is intentionally absent
-supabase/functions/    razorpay-payments, account-deletion (Deno edge functions)
+supabase/functions/    razorpay-payments, account-deletion, send-emails (Deno edge functions)
 ```
 
 ## Conventions
@@ -276,7 +298,7 @@ supabase/functions/    razorpay-payments, account-deletion (Deno edge functions)
 
 - `/terms` and `/privacy` are initial drafts. Before launch, rewrite with generic copy: no specific tier
   names or amounts.
-- Partner reservations: needs a fresh design before any implementation (see Partners & benefits).
+- Partner reservations Phase B and C (see Partners & benefits).
 - **Deferred until launch, or until someone other than the owner manages tiers** (today the owner alone
   edits `/staff/tiers`): make the tier short summary required in `save_membership_tier` when the description
   is longer than ~160 characters. Without it the home page card line-clamps the description at 4 lines and

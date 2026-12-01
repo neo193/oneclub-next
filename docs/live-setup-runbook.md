@@ -45,6 +45,7 @@ Paste each file from `supabase/migrations/` into **SQL Editor** and run it. Each
 | 050 | `20261130_050_event_cancellation_refunds.sql` | Cancel event flow, refund grouping, late-payment fix |
 | 051 | `20261201_051_refund_status_sync.sql` | Automatic refund status sync (cron) + failure reason in refund list |
 | 052 | `20261201_052_renewal_and_deletion_emails.sql` | Expiry fix for all tiers, renewal reminders, renewal-open and account-deleted emails |
+| 053 | `20261201_053_property_reservations.sql` | Partner property reservations (Phase A): tables, RPCs, 15-minute cron |
 
 Notes:
 - 046 will immediately mark any published event dated before today as **completed**.
@@ -125,6 +126,13 @@ insert into public.email_recipients (purpose, address) values ('staff_enquiries'
 on conflict (purpose) do update set address = excluded.address, updated_at = now();
 ```
 
+From migration 053, concierge alerts (overdue property replies, properties without email) need their own purpose:
+
+```sql
+insert into public.email_recipients (purpose, address) values ('staff_concierge', '<concierge-address>')
+on conflict (purpose) do update set address = excluded.address, updated_at = now();
+```
+
 - `staff_enquiries` currently points at the owner's personal address on dev (the admin inbox is kept for partnerships).
   Switch it to the relevant Google Workspace department address when those exist: re-run the `insert … on conflict` line.
 - To change a Vault value later: `select vault.update_secret((select id from vault.secrets where name = 'email_sender_url'), '<new value>');`
@@ -187,3 +195,4 @@ Mail apps show a logo only via their own mechanisms. Order agreed on 2026-11-30:
 | `oneclub-payment-window-reminders` | `20 * * * *` | Queues ~7-day and ~36-hour payment-window reminders |
 | `oneclub-refund-sync` | `*/5 * * * *` | Calls `razorpay-payments` to update processing refunds (only when any exist) |
 | `oneclub-membership-renewal-reminders` | `25 * * * *` | Queues ~30-day, ~7-day and ~36-hour renewal reminders |
+| `oneclub-property-reservations` | `*/15 * * * *` | Escalates overdue reservation replies, expires and completes reservations |

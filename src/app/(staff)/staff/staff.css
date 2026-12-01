@@ -571,3 +571,27 @@
 .refund-scope-next { margin-top: 14px; }
 .refund-scope-next button { padding: 7px 12px; font-size: 9px; }
 .refund-failure-next { margin-top: 8px !important; color: #e78b78 !important; }
+.reservation-settings-next { display: grid; gap: 10px; margin: 4px 0 0; padding: 16px; border: 1px solid var(--line); }
+.reservation-settings-next legend { padding: 0 6px; color: var(--gold-light); font-size: 10px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; }
+.reservation-settings-next label { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 12px; }
+.reservation-settings-next select { margin-left: auto; min-width: 140px; }
+.reservation-settings-next small { color: var(--muted-dark); font-size: 10px; line-height: 1.6; }
+.concierge-overdue-next { margin: 16px 0 0; padding: 12px 14px; border-left: 2px solid #e78b78; color: #e78b78; font-size: 12px; }
+.concierge-card-next { display: grid; grid-template-columns: minmax(220px,.9fr) minmax(0,1.5fr) auto; align-items: start; gap: 24px; padding: 26px; border: 1px solid var(--line); border-left: 3px solid var(--gold); background: rgba(255,255,255,.015); }
+.concierge-card-next.overdue { border-left-color: #e78b78; }
+.concierge-card-next h2 { margin: 9px 0 4px; font-size: 25px; }
+.concierge-card-next > div > p { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
+.concierge-card-next dl { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; margin: 0; }
+.concierge-card-next dl > div { padding: 10px 12px; border: 1px solid var(--line); }
+.concierge-card-next dl > div.wide { grid-column: 1 / -1; }
+.concierge-card-next dt { color: var(--muted-dark); font-size: 9px; letter-spacing: .12em; text-transform: uppercase; }
+.concierge-card-next dd { margin: 4px 0 0; color: var(--cream); font-size: 12px; line-height: 1.5; word-break: break-word; }
+.concierge-card-next dd a { color: var(--gold-light); }
+.concierge-card-next .refund-actions-next { display: grid; gap: 8px; }
+.concierge-reply-dialog-next { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 16px; border: 0; background: rgba(0,0,0,.82); }
+.concierge-reply-dialog-next .confirmation-dialog-panel { display: grid; gap: 14px; width: min(560px, 100%); }
+.concierge-reply-dialog-next label { display: grid; gap: 8px; color: var(--muted); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+.concierge-reply-dialog-next input, .concierge-reply-dialog-next textarea { width: 100%; min-height: 46px; padding: 0 12px; border: 1px solid var(--line); background: #0b0a09; color: var(--cream); font: 400 14px var(--font-sans), sans-serif; letter-spacing: 0; text-transform: none; }
+.concierge-reply-dialog-next textarea { min-height: 90px; padding: 12px; resize: vertical; }
+@media (max-width: 1100px) { .concierge-card-next { grid-template-columns: 1fr; } }
+@media (max-width: 700px) { .concierge-card-next dl { grid-template-columns: 1fr; } }
