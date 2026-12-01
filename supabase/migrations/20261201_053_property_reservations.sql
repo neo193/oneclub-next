@@ -164,7 +164,7 @@ begin
 
   -- Limits agreed 2026-12-01: 2 upcoming stays, 4 upcoming visits, no overlapping stays.
   if (select count(*) from public.property_reservations where member_id=auth.uid() and kind=p_kind
-      and status in ('requested','alternative_proposed','confirmed') and starts_at>now()) >= case when p_kind='stay' then 2 else 4 end then
+      and status in ('requested','alternative_proposed','confirmed') and starts_at>now()) >= (case when p_kind='stay' then 2 else 4 end) then
     raise exception 'You already have the maximum number of upcoming % (%)', case when p_kind='stay' then 'stays' else 'visits' end, case when p_kind='stay' then 2 else 4 end;
   end if;
   if p_kind='stay' and exists(select 1 from public.property_reservations where member_id=auth.uid() and kind='stay'
