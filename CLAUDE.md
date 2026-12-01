@@ -23,7 +23,7 @@ straight to `develop`; Cloudflare deploys it to the dev subdomain for review. De
 before typecheck/lint — stale build output there makes both fail. New migrations are applied to Supabase by hand.
 **Manual Supabase/Resend/DNS steps (migrations to run, Edge Function deploys, secrets, Vault, cron) are recorded in
 `docs/live-setup-runbook.md`.** Whenever a change needs a manual step, add it there too, and tell the owner exactly
-what to run. Dev has run everything up to migration 050 (050 may still be under test).
+what to run. Dev has run everything up to migration 050; 051 (refund status sync) is pending as of 2026-12-01.
 
 Env: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` (required);
 optional server-only `CLOUDFLARE_API_TOKEN/ACCOUNT_ID/WORKER_NAME/ZONE_ID` for the diagnostics page.
@@ -120,6 +120,12 @@ Browser never sees the secret. Flow for both `membership` and `event` purposes:
    captured but never verified (e.g. tab closed).
 5. Refunds (admin `/staff/refunds`): `refund_issue` / `refund_reconcile`, plus a Razorpay webhook
    (`x-razorpay-signature`) for `refund.*` events → RPC `record_razorpay_refund` → `refund_requests`.
+   A refund that already has a Razorpay refund id is never re-issued: both actions re-read it by id and record its
+   state; only `failed` refunds can be issued again. Statuses: requested → processing → processed / failed.
+   `processing` refunds are synced automatically: the open refunds page polls every 15 s, and pg_cron
+   `oneclub-refund-sync` (every 5 min, migration 051) calls the function with `x-refund-sync-secret`
+   (`REFUND_SYNC_SECRET`; Vault `refund_sync_url`/`refund_sync_secret`). The page shows Outstanding / Completed
+   views, an All / Individual / Events-cancelled-by-One-Club filter, grouped by event, always oldest first.
 Amounts are always integer **paise**. Edge Function secrets: `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`,
 `RAZORPAY_WEBHOOK_SECRET`, plus Supabase URL/anon/service keys.
 
@@ -127,6 +133,9 @@ Amounts are always integer **paise**. Edge Function secrets: `RAZORPAY_KEY_ID`, 
 
 `events` (capacity, price, `pricing_model` `per_person` | `fixed_booking`, `max_guests_per_member`,
 `booking_closes_at`, `refund_cutoff_at`, `audience` `all_members` | `founding_members`, status).
+Member `/portal/events`: event list with search (title/venue/description) and pagination (4 per page);
+"My Bookings" tabs with pagination (5 per page); after reserving, the page switches to the right tab and scrolls to
+My Bookings so the Pay button is visible.
 Member books → `create_event_booking` creates a `pending_payment` booking holding seats for 15 min
 (guests in `booking_guests`) → pays → `confirmed`. Free events / complimentary grants
 (`grant_complimentary_event_booking`, admin) are confirmed with `payment_status not_required`.
@@ -190,8 +199,8 @@ reset) already go through Resend via custom SMTP. Resend free plan: 100/day, 3,0
   `oneclub-payment-window-reminders` (~7 days and ~36 h before `payment_offer_expires_at`; first payment vs renewal).
   **Phase 3 done (049)** — deferred constraint trigger on `event_bookings` (status → confirmed: `event_booking_confirmed`;
   confirmed → cancelled by member: `event_booking_cancelled`), trigger on `refund_requests` (→ processed:
-  `event_refund_processed`), trigger on `events` (→ cancelled: `event_cancelled` to every confirmed booking). Phase 3: booking confirmed, booking cancelled,
-  refund issued, event cancelled by club. Phase 4: renewal reminders (30/7/1d + window opened), account deletion
+  `event_refund_processed`). `event_cancelled` is queued by `cancel_event()` (migration 050), and
+  `event_payment_not_completed` by `finalize_razorpay_payment`. **Next: Phase 4:** renewal reminders (30/7/1d + window opened), account deletion
   (queue before anonymisation; scrub member's outbox rows), Supabase security notices (dashboard).
   Good-to-have / if-needed emails come after the must-haves are tested.
 

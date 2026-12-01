@@ -43,6 +43,7 @@ Paste each file from `supabase/migrations/` into **SQL Editor** and run it. Each
 | 048 | `20261130_048_membership_emails.sql` | Invitation, welcome/receipt, payment-window reminders |
 | 049 | `20261130_049_event_emails.sql` | Booking confirmed/cancelled, refund issued emails |
 | 050 | `20261130_050_event_cancellation_refunds.sql` | Cancel event flow, refund grouping, late-payment fix |
+| 051 | `20261201_051_refund_status_sync.sql` | Automatic refund status sync (cron) + failure reason in refund list |
 
 Notes:
 - 046 will immediately mark any published event dated before today as **completed**.
@@ -80,6 +81,23 @@ select encode(extensions.gen_random_bytes(32), 'hex');
 
 `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` are provided automatically.
 
+## 4b. Redeploy `razorpay-payments` and add the refund sync secret (migration 051 onwards)
+
+1. Generate another secret in the SQL Editor (`select encode(extensions.gen_random_bytes(32), 'hex');`) and add it as
+   Edge Function secret **`REFUND_SYNC_SECRET`**.
+2. Paste the current `supabase/functions/razorpay-payments/index.ts` into the existing `razorpay-payments` function and
+   deploy. **"Verify JWT" must be OFF** for this function (Razorpay webhooks and the refund sync carry no Supabase JWT;
+   the function authenticates every request itself).
+3. Vault entries (SQL Editor):
+   ```sql
+   select vault.create_secret('https://<project-ref>.supabase.co/functions/v1/razorpay-payments', 'refund_sync_url');
+   select vault.create_secret('<same value as REFUND_SYNC_SECRET>', 'refund_sync_secret');
+   ```
+4. Recommended: Razorpay Dashboard → Settings → Webhooks → add
+   `https://<project-ref>.supabase.co/functions/v1/razorpay-payments` with events `refund.created`, `refund.processed`,
+   `refund.failed` and a secret, stored as Edge Function secret `RAZORPAY_WEBHOOK_SECRET`. With the webhook, refund
+   statuses update within seconds; without it, the 5-minute sync still catches them.
+
 ## 5. Vault entries and staff address (SQL Editor)
 
 ```sql
@@ -111,9 +129,19 @@ select status, return_message, start_time from cron.job_run_details where jobid 
 select status_code, content, created from net._http_response order by created desc limit 5;
 ```
 
+## 6b. Planned, not yet done: sender logo next to emails
+
+Mail apps show a logo only via their own mechanisms. Order agreed on 2026-11-30:
+1. Watch DMARC reports for 1–2 weeks with `p=none`, then tighten to `p=quarantine`.
+2. iCloud/Apple Mail: Apple Business Connect → Branded Mail (free; needs DMARC enforcement).
+3. Gmail: make the live sending address a Google account (Workspace user, or a free Google account verified via
+   temporary Cloudflare Email Routing forwarding) and give it the logo as profile picture.
+4. Optional later: BIMI DNS record + SVG Tiny PS logo + CMC/VMC certificate for consistent coverage.
+
 ## 7. Ongoing rules
 
-- **Every change to `send-emails/index.ts` must be redeployed by hand in both projects** (paste + deploy; leave JWT off).
+- **Every change to `send-emails/index.ts` or `razorpay-payments/index.ts` must be redeployed by hand in both projects**
+  (paste + deploy; JWT verification off for both).
 - **Every new migration must be run by hand in both projects**, in number order.
 - Changing an Edge Function secret normally applies within a minute; if not, redeploy the function unchanged.
 - Content now public via the admin screens: tier descriptions and short summaries (`/staff/tiers`), event short
@@ -129,3 +157,4 @@ select status_code, content, created from net._http_response order by created de
 | `oneclub-email-dispatch` | every minute | Calls `send-emails` only when mail is due |
 | `oneclub-email-purge` | `40 3 * * *` | Deletes sent/failed/skipped emails older than 90 days |
 | `oneclub-payment-window-reminders` | `20 * * * *` | Queues ~7-day and ~36-hour payment-window reminders |
+| `oneclub-refund-sync` | `*/5 * * * *` | Calls `razorpay-payments` to update processing refunds (only when any exist) |

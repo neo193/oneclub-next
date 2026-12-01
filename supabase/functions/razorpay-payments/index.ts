@@ -23,11 +23,31 @@ Deno.serve(async(req)=>{
   try{
     const raw=await req.text();const webhookSignature=req.headers.get("x-razorpay-signature");
     if(webhookSignature)return await handleWebhook(raw,webhookSignature);
+    // Scheduled refund status sync (pg_cron via dispatch_refund_sync), authorised by a shared secret.
+    const syncSecret=req.headers.get("x-refund-sync-secret");
+    if(syncSecret!==null){
+      if(!equal(syncSecret,env("REFUND_SYNC_SECRET")))return json({message:"Unauthorised"},401);
+      const pending=await rest("refund_requests?select=booking_id,razorpay_payment_id,razorpay_refund_id&status=eq.processing&razorpay_refund_id=not.is.null&order=updated_at.asc&limit=25");
+      let synced=0,failed=0;
+      for(const row of pending||[]){
+        try{const current=await razorpay(`payments/${encodeURIComponent(row.razorpay_payment_id)}/refunds/${encodeURIComponent(row.razorpay_refund_id)}`);await recordRefund(row.booking_id,current,"manual_reconciliation",null);synced++;}
+        catch(error){failed++;console.error("Refund sync failed",{booking_id:row.booking_id,message:error instanceof Error?error.message:"unknown"});}
+      }
+      return json({checked:(pending||[]).length,synced,failed});
+    }
     const user=await currentUser(req);const input=JSON.parse(raw||"{}");
     if(input.action==="refund_issue"||input.action==="refund_reconcile"){
       await requireAdmin(user.id);
       const context=await rest("rpc/get_refund_context",{method:"POST",body:JSON.stringify({p_booking_id:input.booking_id})});
       if(context.payment_status==="refunded"||context.refund_status==="processed")return json({reconciled:true,status:"processed",refund_id:context.razorpay_refund_id});
+      // A refund was already requested: read its current state instead of creating another one.
+      // Only a failed refund may be issued again.
+      if(context.razorpay_refund_id&&context.refund_status!=="failed"){
+        const current=await razorpay(`payments/${encodeURIComponent(context.razorpay_payment_id)}/refunds/${encodeURIComponent(context.razorpay_refund_id)}`);
+        await recordRefund(context.booking_id,current,"manual_reconciliation",user.id);
+        const state=refundState(current.status);
+        if(state!=="failed"||input.action==="refund_reconcile")return json({reconciled:true,status:state,refund_id:current.id});
+      }
       const existing=await razorpay(`payments/${encodeURIComponent(context.razorpay_payment_id)}/refunds`);
       const matched=existing.items?.find((refund:any)=>refund.amount===context.amount_paise&&["pending","processed"].includes(refund.status));
       if(matched){await recordRefund(context.booking_id,matched,"manual_reconciliation",user.id);return json({reconciled:true,status:refundState(matched.status),refund_id:matched.id});}

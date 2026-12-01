@@ -261,6 +261,7 @@ export type Database = {
           refund_status: "requested" | "processing" | "processed" | "failed";
           refund_source: string | null;
           refund_updated_at: string | null;
+          failure_reason: string | null;
         }[];
       };
       list_members_for_management: {

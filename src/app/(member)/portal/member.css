@@ -871,3 +871,7 @@
     overflow-wrap: anywhere;
   }
 }
+.member-event-search { display: grid; gap: 8px; color: var(--muted); font-size: 10px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; }
+.member-event-search input { width: 100%; min-height: 49px; padding: 0 14px; border: 1px solid var(--line); background: #0b0a09; color: var(--cream); font: 400 14px var(--font-sans), sans-serif; letter-spacing: 0; text-transform: none; }
+.member-event-search input:focus { border-color: var(--gold); outline: none; }
+.my-bookings-panel { scroll-margin-top: 24px; }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { ConfirmationDialog } from "@/components/ui/confirmation-dialog";
 import { useToast } from "@/components/ui/toast-provider";
@@ -44,8 +44,12 @@ export function EventBookingView({
   const [actionPending, setActionPending] = useState<boolean>(false);
   const [cancelTarget, setCancelTarget] = useState<MyEventBooking | null>(null);
   const [bookingPage, setBookingPage] = useState(1);
+  const [eventQuery, setEventQuery] = useState("");
+  const [eventPage, setEventPage] = useState(1);
+  const bookingsRef = useRef<HTMLElement>(null);
   const { notify } = useToast();
   const pageSize = 5;
+  const eventPageSize = 4;
 
   // Per-event guest state tracker: map of eventId -> array of guest names
   const [guestInputs, setGuestInputs] = useState<Record<string, string[]>>({});
@@ -61,6 +65,12 @@ export function EventBookingView({
     setEvents(eventsRes.data || []);
     setBookings(bookingsRes.data || []);
     router.refresh();
+    return bookingsRes.data || [];
+  }
+
+  // Brings "My Bookings" into view (beside the list on desktop, below it on mobile).
+  function showMyBookings() {
+    window.setTimeout(() => bookingsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 120);
   }
 
   function handleAddGuest(eventId: string, maxGuests: number, availableSeats: number) {
@@ -106,11 +116,15 @@ export function EventBookingView({
 
       if (error) throw new Error(error.message);
 
-      notify("Booking places reserved. You can review your booking below.", "success");
-      setActiveTab("pending_payment");
       // Clear inputs for this event
       setGuestInputs({ ...guestInputs, [eventItem.id]: [] });
-      await reloadData();
+      const latest = await reloadData();
+      const created = latest.find((booking) => booking.event_id === eventItem.id && (booking.status === "pending_payment" || booking.status === "confirmed"));
+      const confirmed = created?.status === "confirmed";
+      setActiveTab(confirmed ? "confirmed" : "pending_payment");
+      setBookingPage(1);
+      notify(confirmed ? "Booking confirmed. You can see it in My Bookings." : "Places reserved for 15 minutes. Complete payment in My Bookings to confirm your booking.", "success", 8000);
+      showMyBookings();
     } catch (err) {
       notify(err instanceof Error ? err.message : "We could not complete your booking.", "error");
     } finally {
@@ -212,6 +226,20 @@ export function EventBookingView({
     [visibleBookings, bookingPage]
   );
 
+  const eventSearch = eventQuery.trim().toLowerCase();
+  const matchingEvents = useMemo(
+    () => eventSearch ? events.filter((item) => [item.title, item.venue, item.description].some((value) => value?.toLowerCase().includes(eventSearch))) : events,
+    [events, eventSearch]
+  );
+  const eventPages = Math.max(1, Math.ceil(matchingEvents.length / eventPageSize));
+  const currentEventPage = Math.min(eventPage, eventPages);
+  const pagedEvents = matchingEvents.slice((currentEventPage - 1) * eventPageSize, currentEventPage * eventPageSize);
+
+  function changeEventPage(page: number) {
+    setEventPage(page);
+    document.querySelector(".member-event-list")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
   function selectTab(tab: "confirmed" | "pending_payment" | "cancelled") {
     setActiveTab(tab);
     setBookingPage(1);
@@ -223,10 +251,18 @@ export function EventBookingView({
       <div className="event-booking-layout">
         {/* Main Events Catalogue */}
         <div className="member-event-list">
+          {events.length > 1 && (
+            <label className="member-event-search">
+              <span>Search events</span>
+              <input type="search" placeholder="Search by event name, venue or description" value={eventQuery} onChange={(change) => { setEventQuery(change.target.value); setEventPage(1); }} />
+            </label>
+          )}
           {events.length === 0 ? (
             <p className="benefits-empty">No upcoming experiences are scheduled at this time.</p>
+          ) : matchingEvents.length === 0 ? (
+            <p className="benefits-empty">No upcoming events match “{eventQuery.trim()}”.</p>
           ) : (
-            events.map((eventItem) => {
+            pagedEvents.map((eventItem) => {
               const guests = guestInputs[eventItem.id] || [];
               const seats = 1 + guests.length;
               const totalAmount =
@@ -344,10 +380,17 @@ export function EventBookingView({
               );
             })
           )}
+          {eventPages > 1 && (
+            <nav className="booking-pagination" aria-label="Event pages">
+              <button className="text-button" type="button" disabled={currentEventPage === 1} onClick={() => changeEventPage(currentEventPage - 1)}>Previous</button>
+              <span>Page {currentEventPage} of {eventPages}</span>
+              <button className="text-button" type="button" disabled={currentEventPage === eventPages} onClick={() => changeEventPage(currentEventPage + 1)}>Next</button>
+            </nav>
+          )}
         </div>
 
         {/* My Bookings Sidebar */}
-        <aside>
+        <aside ref={bookingsRef} className="my-bookings-panel">
           <h2>My Bookings</h2>
 
           <div className="booking-filters">

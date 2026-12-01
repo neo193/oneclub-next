@@ -562,3 +562,12 @@
 .refund-group-head-next h2 { margin: 8px 0 4px; font-size: 27px; }
 .refund-group-head-next p:last-child { margin: 0; color: var(--muted); font-size: 11px; }
 @media (max-width: 700px) { .refund-group-head-next { align-items: stretch; flex-direction: column; } }
+.refund-view-next { display: flex; flex-wrap: wrap; gap: 8px; }
+.refund-view-next button { display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; border: 1px solid var(--line); background: transparent; color: var(--muted); font: 600 10px var(--font-sans), sans-serif; letter-spacing: .14em; text-transform: uppercase; cursor: pointer; transition: border-color .2s, color .2s, background .2s; }
+.refund-view-next button:hover { border-color: var(--line-strong); color: var(--cream); }
+.refund-view-next button[aria-pressed="true"] { border-color: var(--gold); background: rgba(185,154,98,.1); color: var(--gold-light); }
+.refund-view-next button span { color: var(--muted-dark); font-weight: 500; letter-spacing: 0; }
+.refund-view-next button[aria-pressed="true"] span { color: var(--gold-light); }
+.refund-scope-next { margin-top: 14px; }
+.refund-scope-next button { padding: 7px 12px; font-size: 9px; }
+.refund-failure-next { margin-top: 8px !important; color: #e78b78 !important; }
