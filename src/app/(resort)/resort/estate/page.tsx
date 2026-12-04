@@ -3,7 +3,7 @@ import { ResortPhoto, type ResortPhotoTone } from "@/components/resort/resort-ph
 
 export const metadata: Metadata = {
   title: "The estate",
-  description: "Eighteen acres of trees, lakes and quiet paths near Bangalore.",
+  description: "Eighteen acres of trees, a lake and quiet paths near Bangalore.",
 };
 
 const chapters: { tone: ResortPhotoTone; label: string; eyebrow: string; title: string; copy: string[] }[] = [
@@ -13,17 +13,17 @@ const chapters: { tone: ResortPhotoTone; label: string; eyebrow: string; title: 
     eyebrow: "01 · The canopy",
     title: "Left to the trees",
     copy: [
-      "Most of the estate is woodland. The trees here have had years to grow without interruption, and they now close overhead into a green roof that keeps the paths cool and shaded.",
-      "Step a few minutes in from the gate and it is easy to forget you are anywhere near a city.",
+      "Much of the estate is given over to trees. They have had years to grow undisturbed, and now close overhead into a green roof that keeps the paths cool and shaded.",
+      "A few minutes in from the gate, the city already feels a long way off.",
     ],
   },
   {
     tone: "lake",
     label: "Still water at the heart of the estate",
-    eyebrow: "02 · The lakes",
+    eyebrow: "02 · The lake",
     title: "Still water",
     copy: [
-      "Lakes lie at the heart of the estate. Early in the morning a fine mist sits on the water; by evening it holds the reflection of the trees.",
+      "The lake lies at the heart of the estate. Early in the morning a fine mist sits on the water; by evening it holds the reflection of the trees.",
     ],
   },
   {
@@ -39,9 +39,9 @@ const chapters: { tone: ResortPhotoTone; label: string; eyebrow: string; title: 
     tone: "night",
     label: "Moonlight through the trees at night",
     eyebrow: "04 · After dark",
-    title: "Night in the forest",
+    title: "Quiet nights",
     copy: [
-      "Away from the city's lights, the nights are dark and quiet, with moonlight through the branches and the sounds of the forest all around.",
+      "Away from the city's lights, the nights are dark and quiet, with moonlight through the branches and little to hear but the breeze.",
     ],
   },
 ];
@@ -51,7 +51,7 @@ export default function ResortEstatePage() {
     <section className="resort-page-hero">
       <p className="resort-eyebrow">The estate</p>
       <h1>Eighteen acres,<br /><em>left to the trees.</em></h1>
-      <p className="resort-lead">Woodland, lakes and quiet paths, a short way from Bangalore.</p>
+      <p className="resort-lead">Tall trees, a lake and quiet paths, a short way from Bangalore.</p>
     </section>
 
     {chapters.map((chapter, index) => (

@@ -4,12 +4,12 @@ import { ResortPhoto } from "@/components/resort/resort-photo";
 import { ONE_CLUB_HOME } from "@/lib/resort/site";
 
 export const metadata: Metadata = {
-  title: { absolute: "One Club Resort — a forest, kept quiet" },
+  title: { absolute: "One Club Resort — close to the city, a world apart" },
 };
 
 const estate = [
   { tone: "canopy", label: "The canopy at first light", title: "The canopy", copy: "Tall, old trees left to grow as they please, closing overhead into a green roof." },
-  { tone: "lake", label: "Morning mist on the lake", title: "The lakes", copy: "Still water in the heart of the estate, silvered with mist in the early morning." },
+  { tone: "lake", label: "Morning mist on the lake", title: "The lake", copy: "Still water at the heart of the estate, silvered with mist in the early morning." },
   { tone: "villa", label: "The villa at dusk", title: "The villa", copy: "A private villa among the trees, open to guests while the estate is restored." },
 ] as const;
 
@@ -19,8 +19,8 @@ export default function ResortHomePage() {
       <ResortPhoto className="resort-hero-photo" tone="canopy" label="Looking up through the canopy at first light" priority />
       <div className="resort-hero-copy">
         <p className="resort-eyebrow">One Club Resort · Bangalore</p>
-        <h1>A forest,<br /><em>kept quiet.</em></h1>
-        <p className="resort-lead">Eighteen acres of old trees and still water, close to the city and a world away from it.</p>
+        <h1>Close to the city.<br /><em>A world apart.</em></h1>
+        <p className="resort-lead">Eighteen acres of tall trees and still water, a short way from Bangalore — and far enough to leave it all behind.</p>
         <div className="resort-actions">
           <a className="resort-button" href="/enquire">Enquire now</a>
           <a className="resort-button resort-button-ghost" href="/estate">Explore the estate</a>
@@ -33,7 +33,7 @@ export default function ResortHomePage() {
       <div className="resort-split">
         <h2>Step through the gate and <em>the city falls away.</em></h2>
         <div className="resort-prose">
-          <p>One Club Resort sits on eighteen acres where the trees have been left to grow tall. Paths wind beneath them towards still lakes, and the noise of Bangalore is left at the gate.</p>
+          <p>One Club Resort sits on eighteen acres where the trees have been left to grow tall. Paths wind beneath them down to the lake, and the noise of Bangalore is left at the gate.</p>
           <p>It is a place to slow down: to walk under the canopy, sit by the water and let the day pass unhurried.</p>
         </div>
       </div>
@@ -65,7 +65,7 @@ export default function ResortHomePage() {
         <Image src="/assets/oneclub-logo-gold-transparent.png" alt="One Club" width={2113} height={1657} />
         <div>
           <p className="resort-eyebrow resort-eyebrow-gold">Part of One Club</p>
-          <h2>A private club, <em>with a forest of its own.</em></h2>
+          <h2>A private club, <em>with an estate of its own.</em></h2>
           <p>One Club Resort is the flagship property of One Club, an invitation-led membership club in Bangalore.</p>
           <a className="resort-button resort-button-gold" href={ONE_CLUB_HOME}>Discover One Club</a>
         </div>

@@ -19,14 +19,14 @@ export default function ResortStayPage() {
     <section className="resort-page-hero">
       <p className="resort-eyebrow">Stay</p>
       <h1>The villa,<br /><em>among the trees.</em></h1>
-      <p className="resort-lead">While the rest of the estate is restored, guests stay in the villa — a private house in the forest.</p>
+      <p className="resort-lead">While the rest of the estate is restored, guests stay in the villa — a private house among the trees.</p>
     </section>
 
     <section className="resort-section resort-chapter">
       <ResortPhoto tone="villa" label="The villa at dusk, framed by trees" />
       <div className="resort-chapter-copy">
         <p className="resort-eyebrow">The villa</p>
-        <h2>A private house in the forest</h2>
+        <h2>A house of your own on the estate</h2>
         <div className="resort-prose">
           <p>The villa has been kept open through the years and remains the heart of the estate today. Mornings begin with the canopy outside the window; evenings end in the quiet of the trees.</p>
         </div>

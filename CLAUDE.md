@@ -238,8 +238,11 @@ reset) already go through Resend via custom SMTP. Resend free plan: 100/day, 3,0
 
 ## One Club Resort website (resort.oneclub.net.in)
 
-The flagship resort (18 acres of woodland and lakes near Bangalore, being restored; guests currently stay in the
+The flagship resort (18 acres of trees and **one** lake near Bangalore, being restored; guests currently stay in the
 villa) has its own public site inside this app. Name is not final: "One Club Resort" for now.
+**Copy rules (owner, 2026-12-04):** the forest theme is visual only (colours, fonts, photos) — never write "forest"
+(or "woodland", "jungle") in the copy. Always "the lake", singular. Tone: nature, close to the city yet apart
+from it, relaxing, unhurried; feel premium without saying "premium" or "luxury".
 - Pages live in `src/app/(resort)/resort/` (home, `estate`, `stay`, `enquire`) with their own layout,
   header/footer (`src/components/resort/`) and stylesheet `resort.css` (all classes `resort-*`, scoped under `.resort`).
 - **Served only at `resort.oneclub.net.in` — no dev address (owner's decision 2026-12-04); it is tested on live.**

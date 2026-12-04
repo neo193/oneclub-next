@@ -10,7 +10,7 @@ export default function ResortEnquirePage() {
   return <>
     <section className="resort-page-hero">
       <p className="resort-eyebrow">Enquire now</p>
-      <h1>Come to<br /><em>the forest.</em></h1>
+      <h1>Come and<br /><em>unwind.</em></h1>
       <p className="resort-lead">Tell us when you would like to stay and who is coming. We will reply personally with availability and the details of your stay.</p>
     </section>
 
