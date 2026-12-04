@@ -1,5 +1,4 @@
 import Image from "next/image";
-import { mainSite, resortPage } from "@/lib/resort/site";
 
 export function ResortFooter() {
   return (
@@ -12,14 +11,12 @@ export function ResortFooter() {
         </div>
       </div>
       <nav className="resort-footer-links" aria-label="Footer">
-        <a href={resortPage("/estate")}>The estate</a>
-        <a href={resortPage("/stay")}>Stay</a>
-        <a href={resortPage("/enquire")}>Plan a stay</a>
-        <a className="resort-nav-gold" href={mainSite("/")}>One Club</a>
+        <a href="/estate">The estate</a>
+        <a href="/stay">Stay</a>
+        <a href="/enquire">Enquire now</a>
       </nav>
       <div className="resort-footer-legal">
-        <span>© {new Date().getFullYear()} One Club. One Club Resort is part of One Club.</span>
-        <span><a href={mainSite("/privacy")}>Privacy</a> · <a href={mainSite("/terms")}>Terms</a></span>
+        <span>© {new Date().getFullYear()} One Club Resort</span>
       </div>
     </footer>
   );

@@ -28,7 +28,8 @@ Migration 053 (partner reservations) is on `develop` only and pending on dev as 
 When releasing to `main`, first give the owner the live checklist (new migrations, function redeploys, secrets) and push only once they confirm it is done.
 
 Env: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` (required);
-optional server-only `CLOUDFLARE_API_TOKEN/ACCOUNT_ID/WORKER_NAME/ZONE_ID` for the diagnostics page.
+optional server-only `CLOUDFLARE_API_TOKEN/ACCOUNT_ID/WORKER_NAME/ZONE_ID` for the diagnostics page,
+`RESORT_ENQUIRY_SHEET_URL/SECRET` for resort enquiries (live worker only).
 
 ## The core architectural rule: all business logic lives in Postgres RPCs
 
@@ -245,17 +246,20 @@ villa) has its own public site inside this app. Name is not final: "One Club Res
   So resort changes reach users only via `main`. Routing: `src/proxy.ts` rewrites every path on that host to
   `/resort/...` (and redirects `/resort/...` there back to the root); `/resort/*` on any other host (dev included)
   308-redirects to the resort domain. The proxy matcher now covers all pages, but only `/portal` and `/staff` touch
-  Supabase. Links: `resortPage(path)` and `mainSite(path)` (absolute `https://oneclub.net.in`) in
-  `src/lib/resort/site.ts`. Resort pages use plain `<a>`.
+  Supabase. Resort pages link with plain `<a href="/stay">` (root paths on the resort domain).
+- **Stands on its own (owner's decision 2026-12-04): no Supabase, no member/portal flows — it's for anyone booking
+  a stay, not a membership funnel.** The only link to One Club is the gold "Membership" link / "Discover One Club"
+  button → `ONE_CLUB_HOME` (`https://oneclub.net.in/`). Never send resort visitors to other One Club pages.
 - Theme "Silver Forest" (moodboard agreed 2026-12-04): forest greens `#0d1411`/`#1a2520`/`#34433a`, silver
   `#bfc4c3` accent, Cormorant Garamond headings (`--font-resort-serif`) + DM Sans. **Silver logo
   (`oneclub-logo-silver-transparent.png`) for the resort; gold only for membership** (gold "Membership" link,
   membership panels).
 - Photos: `ResortPhoto` shows a toned placeholder until given `src`. Unconfirmed facts are shown in [brackets]
   (villa details on `/stay`). `noindex` until `RESORT_INDEXABLE` is flipped at launch.
-- Stays: members are sent to `MEMBER_STAY_REQUEST_PATH` — for now a support request on the "Partner property
-  reservation" topic; switch it to `/portal/reservations` once migration 053 is live and the resort is a partner
-  property. Non-members are sent to the One Club enquiry form.
+- Enquiries (the site's only backend): `/enquire` form → server action `enquire/actions.ts` (validation, honeypot)
+  → POST to a Google Apps Script web app (`docs/resort-enquiries-apps-script.js`) that appends to the "Enquiries"
+  tab of a Google Sheet. Worker secrets on `oneclub-next`: `RESORT_ENQUIRY_SHEET_URL`, `RESORT_ENQUIRY_SHEET_SECRET`
+  (runbook 6e). Results show in the shared toast banner, restyled silver on resort pages via `body:has(.resort)`.
 
 ## Other features
 

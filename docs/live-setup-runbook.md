@@ -184,6 +184,26 @@ other host (dev included) redirects there. Pages stay hidden from search engines
 - [ ] **Live only:** Workers & Pages → `oneclub-next` → Settings → Domains & Routes → Add → **Custom domain** →
       `resort.oneclub.net.in`. Cloudflare creates the DNS record and certificate. Nothing to add on `oneclub-next-dev`.
 
+## 6e. Resort enquiries → Google Sheet (no Supabase)
+
+The resort's "Enquire now" form is sent by the website's server to a Google Apps Script web app, which adds a row
+to a Google Sheet. Code: `docs/resort-enquiries-apps-script.js`. Live only.
+
+- [ ] Make a random secret (keep it out of the repo), e.g. in PowerShell:
+      `-join ((48..57)+(65..90)+(97..122) | Get-Random -Count 40 | ForEach-Object {[char]$_})`
+- [ ] Create the Google Sheet with the account that should own the enquiries (later: a Workspace account).
+      **Extensions → Apps Script** → replace the code with `docs/resort-enquiries-apps-script.js` → Save.
+- [ ] Apps Script → **Project Settings** → time zone `(GMT+05:30) India Standard Time`; **Script Properties** →
+      add `ENQUIRY_SECRET` = the secret.
+- [ ] **Deploy → New deployment** → type **Web app**; Execute as **Me**; Who has access **Anyone** → Deploy →
+      allow the permissions → copy the **Web app URL** (ends in `/exec`).
+- [ ] Cloudflare → Workers & Pages → `oneclub-next` → Settings → **Variables and Secrets** → add two **Secrets**:
+      `RESORT_ENQUIRY_SHEET_URL` = the `/exec` URL, `RESORT_ENQUIRY_SHEET_SECRET` = the secret. Deploy.
+- [ ] Test: send an enquiry at `resort.oneclub.net.in/enquire`; a row appears in the **Enquiries** tab (created on
+      the first enquiry, with a "Status" column for the team).
+- After editing the script: Deploy → Manage deployments → edit → Version **New version** (the URL stays the same;
+  a *new deployment* gets a new URL that must be copied into Cloudflare again).
+
 ## 7. Ongoing rules
 
 - **Every change to `send-emails/index.ts` or `razorpay-payments/index.ts` must be redeployed by hand in both projects**

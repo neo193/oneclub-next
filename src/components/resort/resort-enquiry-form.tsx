@@ -1,0 +1,69 @@
+"use client";
+
+import { useActionState, useEffect, useRef } from "react";
+import { submitResortEnquiry, type ResortEnquiryState } from "@/app/(resort)/resort/enquire/actions";
+import { useToast } from "@/components/ui/toast-provider";
+import { persistent } from "@/lib/utils/toast";
+
+const initialState: ResortEnquiryState = { status: "idle", message: "", id: 0 };
+
+export function ResortEnquiryForm() {
+  const [state, formAction, pending] = useActionState(submitResortEnquiry, initialState);
+  const { notify } = useToast();
+  const formRef = useRef<HTMLFormElement>(null);
+
+  useEffect(() => {
+    if (state.status === "success") {
+      notify(state.message, "success", persistent);
+      formRef.current?.reset();
+    } else if (state.status === "error") {
+      notify(state.message, "error");
+    }
+  }, [notify, state]);
+
+  return (
+    <form ref={formRef} className="resort-form" action={formAction}>
+      <div className="resort-form-grid">
+        <label className="resort-field resort-field-wide">
+          <span>Full name</span>
+          <input name="name" autoComplete="name" required minLength={2} maxLength={100} />
+        </label>
+        <label className="resort-field">
+          <span>Email</span>
+          <input name="email" type="email" autoComplete="email" required maxLength={200} />
+        </label>
+        <label className="resort-field">
+          <span>Phone</span>
+          <input name="phone" type="tel" autoComplete="tel" required maxLength={25} placeholder="+91" />
+        </label>
+        <label className="resort-field">
+          <span>Check-in</span>
+          <input name="checkIn" type="date" required />
+        </label>
+        <label className="resort-field">
+          <span>Check-out</span>
+          <input name="checkOut" type="date" required />
+        </label>
+        <label className="resort-field">
+          <span>Adults</span>
+          <input name="adults" type="number" inputMode="numeric" min={1} max={20} defaultValue={2} required />
+        </label>
+        <label className="resort-field">
+          <span>Children</span>
+          <input name="children" type="number" inputMode="numeric" min={0} max={20} defaultValue={0} />
+        </label>
+        <label className="resort-field resort-field-wide">
+          <span>Anything we should know <small>(optional)</small></span>
+          <textarea name="message" rows={5} maxLength={2000} />
+        </label>
+        {/* Honeypot for bots; hidden from people and screen readers. */}
+        <label className="resort-honeypot" aria-hidden="true">
+          Website
+          <input name="website" tabIndex={-1} autoComplete="off" />
+        </label>
+      </div>
+      <p className="resort-form-note">We use these details only to reply to your enquiry.</p>
+      <button className="resort-button" type="submit" disabled={pending}>{pending ? "Sending…" : "Send enquiry"}</button>
+    </form>
+  );
+}

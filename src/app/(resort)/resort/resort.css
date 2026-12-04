@@ -265,19 +265,47 @@
 .resort-details dd { margin: 6px 0 0; color: var(--r-mist); }
 
 /* Enquire */
-.resort-paths { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
-.resort-path {
+.resort-enquire { max-width: 980px; }
+.resort-form {
   display: grid;
-  gap: 20px;
-  align-content: start;
+  gap: 24px;
   justify-items: start;
-  padding: clamp(28px, 4vw, 52px);
+  padding: clamp(24px, 4vw, 52px);
   border: 1px solid var(--r-line);
   background: var(--r-canopy);
 }
-.resort-path p:not(.resort-eyebrow) { font-size: 17px; line-height: 1.7; color: var(--r-text); }
-.resort-path-gold { background: #120f0a; border-color: rgba(185, 154, 98, 0.28); }
-.resort-path-gold p:not(.resort-eyebrow) { color: #b3ab9c; }
+.resort-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 24px; width: 100%; }
+.resort-field { display: grid; gap: 8px; }
+.resort-field-wide { grid-column: 1 / -1; }
+.resort-field span { font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--r-silver); }
+.resort-field small { font-size: inherit; letter-spacing: inherit; text-transform: none; color: var(--r-muted); }
+.resort-field input,
+.resort-field textarea {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 14px;
+  border: 1px solid var(--r-moss);
+  border-radius: 0;
+  background: var(--r-night);
+  color: var(--r-mist);
+  font-size: 16px;
+  color-scheme: dark;
+}
+.resort-field textarea { resize: vertical; line-height: 1.6; }
+.resort-field input:focus-visible,
+.resort-field textarea:focus-visible { outline: 1px solid var(--r-silver); outline-offset: 0; border-color: var(--r-silver); }
+.resort-field input::placeholder { color: var(--r-lichen); }
+.resort-honeypot { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.resort-form-note { font-size: 14px; color: var(--r-muted); }
+.resort-form .resort-button { cursor: pointer; }
+.resort-form .resort-button:disabled { opacity: 0.6; cursor: progress; }
+
+/* The shared banner (ToastProvider), in silver on resort pages */
+body:has(.resort) .toast-banner { border-color: var(--r-moss, #34433a); background: rgba(13, 20, 17, 0.97); }
+body:has(.resort) .toast-indicator { background: #bfc4c3; }
+body:has(.resort) .toast-success .toast-indicator { background: #8fbd7c; }
+body:has(.resort) .toast-error .toast-indicator { background: #e78b78; }
+body:has(.resort) .toast-banner p { color: #e4e7e5; font-size: 13px; }
 
 /* Footer */
 .resort-footer {
@@ -326,7 +354,6 @@
 @media (max-width: 900px) {
   .resort-split,
   .resort-chapter,
-  .resort-paths,
   .resort-membership,
   .resort-footer { grid-template-columns: minmax(0, 1fr); }
   .resort-chapter-reverse .resort-photo { order: 0; }
@@ -337,5 +364,6 @@
 @media (max-width: 560px) {
   .resort-brand span { display: none; }
   .resort-nav { gap: 10px 20px; }
-  .resort-details { grid-template-columns: minmax(0, 1fr); }
+  .resort-details,
+  .resort-form-grid { grid-template-columns: minmax(0, 1fr); }
 }

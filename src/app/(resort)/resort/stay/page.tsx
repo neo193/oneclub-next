@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { ResortPhoto } from "@/components/resort/resort-photo";
-import { resortPage } from "@/lib/resort/site";
 
 export const metadata: Metadata = {
   title: "Stay",
@@ -44,7 +43,7 @@ export default function ResortStayPage() {
 
     <section className="resort-section resort-closing">
       <h2>Plan <em>your stay.</em></h2>
-      <a className="resort-button" href={resortPage("/enquire")}>Plan a stay</a>
+      <a className="resort-button" href="/enquire">Enquire now</a>
     </section>
   </>;
 }
