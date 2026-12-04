@@ -1,7 +1,7 @@
 import Image from "next/image";
-import type { ResortLinks } from "@/lib/resort/site";
+import { mainSite, resortPage } from "@/lib/resort/site";
 
-export function ResortFooter({ links }: { links: ResortLinks }) {
+export function ResortFooter() {
   return (
     <footer className="resort-footer">
       <div className="resort-footer-brand">
@@ -12,14 +12,14 @@ export function ResortFooter({ links }: { links: ResortLinks }) {
         </div>
       </div>
       <nav className="resort-footer-links" aria-label="Footer">
-        <a href={links.page("/estate")}>The estate</a>
-        <a href={links.page("/stay")}>Stay</a>
-        <a href={links.page("/enquire")}>Plan a stay</a>
-        <a className="resort-nav-gold" href={links.main("/")}>One Club</a>
+        <a href={resortPage("/estate")}>The estate</a>
+        <a href={resortPage("/stay")}>Stay</a>
+        <a href={resortPage("/enquire")}>Plan a stay</a>
+        <a className="resort-nav-gold" href={mainSite("/")}>One Club</a>
       </nav>
       <div className="resort-footer-legal">
         <span>© {new Date().getFullYear()} One Club. One Club Resort is part of One Club.</span>
-        <span><a href={links.main("/privacy")}>Privacy</a> · <a href={links.main("/terms")}>Terms</a></span>
+        <span><a href={mainSite("/privacy")}>Privacy</a> · <a href={mainSite("/terms")}>Terms</a></span>
       </div>
     </footer>
   );

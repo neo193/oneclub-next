@@ -176,17 +176,13 @@ Mail apps show a logo only via their own mechanisms. Order agreed on 2026-11-30:
 
 ## 6d. One Club Resort subdomain (Cloudflare → Workers & Pages)
 
-The resort website is part of this app. Any host starting with `resort.` or `resort-` shows the resort pages
-(`src/proxy.ts`); its links back to One Club go to the same host without that prefix. Pages stay hidden from
-search engines until `RESORT_INDEXABLE` in `src/lib/resort/site.ts` is set to `true` (at launch, once the
-name is final).
+The resort website is part of this app but is served **only** at `resort.oneclub.net.in` (owner's decision:
+no dev address; it is tested on live). `src/proxy.ts` serves the resort pages on that host; `/resort/*` on any
+other host (dev included) redirects there. Pages stay hidden from search engines until `RESORT_INDEXABLE` in
+`src/lib/resort/site.ts` is set to `true` (at launch, once the name is final).
 
-- [ ] **Dev:** `oneclub-next-dev` → Settings → Domains & Routes → Add → **Custom domain** →
-      `resort-<dev subdomain>.oneclub.net.in` (e.g. dev site `dev.oneclub.net.in` → `resort-dev.oneclub.net.in`).
-      Keep it one level deep: the free certificate does not cover `resort.dev.oneclub.net.in`.
-- [ ] **Live:** `oneclub-next` → Settings → Domains & Routes → Add → **Custom domain** → `resort.oneclub.net.in`.
-      Cloudflare creates the DNS record and certificate. Once live, `oneclub.net.in/resort/*` redirects there.
-- Before either domain exists, the pages can be previewed at `/resort` on the One Club site itself.
+- [ ] **Live only:** Workers & Pages → `oneclub-next` → Settings → Domains & Routes → Add → **Custom domain** →
+      `resort.oneclub.net.in`. Cloudflare creates the DNS record and certificate. Nothing to add on `oneclub-next-dev`.
 
 ## 7. Ongoing rules
 

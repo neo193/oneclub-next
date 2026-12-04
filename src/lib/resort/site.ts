@@ -1,58 +1,34 @@
-import { headers } from "next/headers";
-
 /**
- * One Club Resort is served from its own subdomain (resort.oneclub.net.in on live,
- * resort-<dev name>.oneclub.net.in on dev) by the same worker as the One Club site.
- * `src/proxy.ts` rewrites every request on a resort host to the `/resort` route
- * segment, so `resort.oneclub.net.in/stay` renders `src/app/(resort)/resort/stay`.
- * On any other host the pages stay reachable under `/resort` for previewing.
+ * One Club Resort is served only at https://resort.oneclub.net.in, by the same worker as the
+ * One Club site (there is deliberately no dev address). `src/proxy.ts` rewrites every request on
+ * that host to the `/resort` route segment, so `resort.oneclub.net.in/stay` renders
+ * `src/app/(resort)/resort/stay`. On any other host `/resort/*` redirects to the resort domain.
  */
 export const RESORT_PATH_PREFIX = "/resort";
-
-/** Live hosts of the main One Club site: `/resort/*` there redirects to the resort host. */
-export const LIVE_MAIN_HOSTS = new Set(["oneclub.net.in", "www.oneclub.net.in"]);
-export const LIVE_RESORT_ORIGIN = "https://resort.oneclub.net.in";
+export const RESORT_HOST = "resort.oneclub.net.in";
+export const RESORT_ORIGIN = `https://${RESORT_HOST}`;
+export const MAIN_ORIGIN = "https://oneclub.net.in";
 
 /** Flip to true at launch, once the resort's final name is decided. */
 export const RESORT_INDEXABLE = false;
 
-const RESORT_HOST_PATTERN = /^resort[.-]/i;
-
-function hostnameOf(host: string) {
-  return host.split(":")[0].toLowerCase();
-}
+/**
+ * Where members ask for a stay. Until partner reservations (migration 053) are live, this opens a
+ * support request on the "Partner property reservation" topic; switch to "/portal/reservations"
+ * once that page exists on live and the resort has been added as a partner property.
+ */
+export const MEMBER_STAY_REQUEST_PATH = "/portal/support?category=reservation_change";
 
 export function isResortHost(host: string | null | undefined) {
-  return Boolean(host) && RESORT_HOST_PATTERN.test(hostnameOf(host as string));
+  return Boolean(host) && (host as string).split(":")[0].toLowerCase() === RESORT_HOST;
 }
 
-/** resort.oneclub.net.in → oneclub.net.in; resort-dev.oneclub.net.in → dev.oneclub.net.in. */
-export function mainHostFor(resortHost: string) {
-  return resortHost.replace(RESORT_HOST_PATTERN, "");
+/** A link to a resort page; the site is always served at the root of the resort domain. */
+export function resortPage(path = "/") {
+  return path;
 }
 
-export type ResortLinks = {
-  /** Builds a link to a resort page, e.g. `page("/stay")`. */
-  page: (path?: string) => string;
-  /** Builds a link to the One Club site (absolute when on the resort host). */
-  main: (path: string) => string;
-};
-
-export async function getResortLinks(): Promise<ResortLinks> {
-  const requestHeaders = await headers();
-  const host = requestHeaders.get("host");
-
-  if (host && isResortHost(host)) {
-    const protocol = requestHeaders.get("x-forwarded-proto") ?? "https";
-    const mainOrigin = `${protocol}://${mainHostFor(host)}`;
-    return {
-      page: (path = "/") => path,
-      main: (path) => `${mainOrigin}${path}`,
-    };
-  }
-
-  return {
-    page: (path = "/") => (path === "/" ? RESORT_PATH_PREFIX : `${RESORT_PATH_PREFIX}${path}`),
-    main: (path) => path,
-  };
+/** A link to the One Club site. */
+export function mainSite(path: string) {
+  return `${MAIN_ORIGIN}${path}`;
 }

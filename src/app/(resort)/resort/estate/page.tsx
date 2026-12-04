@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { ResortPhoto, type ResortPhotoTone } from "@/components/resort/resort-photo";
-import { getResortLinks } from "@/lib/resort/site";
+import { resortPage } from "@/lib/resort/site";
 
 export const metadata: Metadata = {
   title: "The estate",
@@ -47,8 +47,7 @@ const chapters: { tone: ResortPhotoTone; label: string; eyebrow: string; title: 
   },
 ];
 
-export default async function ResortEstatePage() {
-  const links = await getResortLinks();
+export default function ResortEstatePage() {
   return <>
     <section className="resort-page-hero">
       <p className="resort-eyebrow">The estate</p>
@@ -70,7 +69,7 @@ export default async function ResortEstatePage() {
     <section className="resort-section resort-note">
       <p className="resort-eyebrow">Being restored</p>
       <p className="resort-note-text">The estate is being brought back to life one part at a time. For now, guests stay in the villa while work continues across the grounds.</p>
-      <a className="resort-text-link" href={links.page("/stay")}>About staying</a>
+      <a className="resort-text-link" href={resortPage("/stay")}>About staying</a>
     </section>
   </>;
 }

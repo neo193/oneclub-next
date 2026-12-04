@@ -241,19 +241,21 @@ The flagship resort (18 acres of woodland and lakes near Bangalore, being restor
 villa) has its own public site inside this app. Name is not final: "One Club Resort" for now.
 - Pages live in `src/app/(resort)/resort/` (home, `estate`, `stay`, `enquire`) with their own layout,
   header/footer (`src/components/resort/`) and stylesheet `resort.css` (all classes `resort-*`, scoped under `.resort`).
-- Routing: `src/proxy.ts` rewrites every path on a host starting `resort.`/`resort-` to `/resort/...` (and
-  redirects `/resort/...` there back to the root); on the live main host `/resort/*` 308-redirects to the
-  subdomain; elsewhere `/resort` works as a preview. The proxy matcher now covers all pages, but only `/portal` and
-  `/staff` touch Supabase. Helpers in `src/lib/resort/site.ts`: `getResortLinks()` → `page(path)` for resort links
-  (prefix-aware) and `main(path)` for One Club links (absolute on the resort host). Resort pages use plain `<a>`.
+- **Served only at `resort.oneclub.net.in` — no dev address (owner's decision 2026-12-04); it is tested on live.**
+  So resort changes reach users only via `main`. Routing: `src/proxy.ts` rewrites every path on that host to
+  `/resort/...` (and redirects `/resort/...` there back to the root); `/resort/*` on any other host (dev included)
+  308-redirects to the resort domain. The proxy matcher now covers all pages, but only `/portal` and `/staff` touch
+  Supabase. Links: `resortPage(path)` and `mainSite(path)` (absolute `https://oneclub.net.in`) in
+  `src/lib/resort/site.ts`. Resort pages use plain `<a>`.
 - Theme "Silver Forest" (moodboard agreed 2026-12-04): forest greens `#0d1411`/`#1a2520`/`#34433a`, silver
   `#bfc4c3` accent, Cormorant Garamond headings (`--font-resort-serif`) + DM Sans. **Silver logo
   (`oneclub-logo-silver-transparent.png`) for the resort; gold only for membership** (gold "Membership" link,
   membership panels).
 - Photos: `ResortPhoto` shows a toned placeholder until given `src`. Unconfirmed facts are shown in [brackets]
   (villa details on `/stay`). `noindex` until `RESORT_INDEXABLE` is flipped at launch.
-- Stays: members request via `/portal/reservations` (the resort still needs adding as a partner property);
-  non-members are sent to the One Club enquiry form.
+- Stays: members are sent to `MEMBER_STAY_REQUEST_PATH` — for now a support request on the "Partner property
+  reservation" topic; switch it to `/portal/reservations` once migration 053 is live and the resort is a partner
+  property. Non-members are sent to the One Club enquiry form.
 
 ## Other features
 

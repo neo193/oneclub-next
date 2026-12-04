@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { refreshSession } from "@/lib/supabase/proxy";
-import { isResortHost, LIVE_MAIN_HOSTS, LIVE_RESORT_ORIGIN, RESORT_PATH_PREFIX } from "@/lib/resort/site";
+import { isResortHost, RESORT_ORIGIN, RESORT_PATH_PREFIX } from "@/lib/resort/site";
 
 function isUnder(pathname: string, prefix: string) {
   return pathname === prefix || pathname.startsWith(`${prefix}/`);
@@ -12,10 +12,9 @@ function stripResortPrefix(pathname: string) {
 
 export async function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
-  const host = request.headers.get("host") ?? request.nextUrl.host;
 
-  // One Club Resort subdomain: serve the /resort route segment at the root.
-  if (isResortHost(host)) {
+  // resort.oneclub.net.in: serve the /resort route segment at the root.
+  if (isResortHost(request.headers.get("host"))) {
     if (isUnder(pathname, RESORT_PATH_PREFIX)) {
       const url = request.nextUrl.clone();
       url.pathname = stripResortPrefix(pathname);
@@ -26,13 +25,9 @@ export async function proxy(request: NextRequest) {
     return NextResponse.rewrite(url);
   }
 
-  // The live One Club site sends /resort/* to the resort subdomain; elsewhere it stays as a preview.
+  // The resort is only ever shown on its own domain.
   if (isUnder(pathname, RESORT_PATH_PREFIX)) {
-    const hostname = host.split(":")[0].toLowerCase();
-    if (LIVE_MAIN_HOSTS.has(hostname)) {
-      return NextResponse.redirect(`${LIVE_RESORT_ORIGIN}${stripResortPrefix(pathname)}${search}`, 308);
-    }
-    return NextResponse.next();
+    return NextResponse.redirect(`${RESORT_ORIGIN}${stripResortPrefix(pathname)}${search}`, 308);
   }
 
   // Session refresh is only needed before protected server-rendered routes.
@@ -46,6 +41,6 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Every page request, so the resort subdomain can be routed; build output and static files are skipped.
+  // Every page request, so the resort domain can be routed; build output and static files are skipped.
   matcher: ["/((?!_next/|__vinext/|assets/|favicon\\.ico).*)"],
 };

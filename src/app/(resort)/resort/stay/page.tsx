@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { ResortPhoto } from "@/components/resort/resort-photo";
-import { getResortLinks } from "@/lib/resort/site";
+import { resortPage } from "@/lib/resort/site";
 
 export const metadata: Metadata = {
   title: "Stay",
@@ -15,8 +15,7 @@ const details = [
   ["Meals", "[To be confirmed]"],
 ];
 
-export default async function ResortStayPage() {
-  const links = await getResortLinks();
+export default function ResortStayPage() {
   return <>
     <section className="resort-page-hero">
       <p className="resort-eyebrow">Stay</p>
@@ -45,7 +44,7 @@ export default async function ResortStayPage() {
 
     <section className="resort-section resort-closing">
       <h2>Plan <em>your stay.</em></h2>
-      <a className="resort-button" href={links.page("/enquire")}>Plan a stay</a>
+      <a className="resort-button" href={resortPage("/enquire")}>Plan a stay</a>
     </section>
   </>;
 }

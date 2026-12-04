@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { Cormorant_Garamond } from "next/font/google";
 import { ResortFooter } from "@/components/resort/resort-footer";
 import { ResortHeader } from "@/components/resort/resort-header";
-import { getResortLinks, RESORT_INDEXABLE } from "@/lib/resort/site";
+import { RESORT_INDEXABLE } from "@/lib/resort/site";
 import "./resort.css";
 
 const resortSerif = Cormorant_Garamond({
@@ -20,13 +20,12 @@ export const metadata: Metadata = {
   robots: RESORT_INDEXABLE ? undefined : { index: false, follow: false },
 };
 
-export default async function ResortLayout({ children }: { children: ReactNode }) {
-  const links = await getResortLinks();
+export default function ResortLayout({ children }: { children: ReactNode }) {
   return (
     <div className={`resort ${resortSerif.variable}`}>
-      <ResortHeader links={links} />
+      <ResortHeader />
       <main>{children}</main>
-      <ResortFooter links={links} />
+      <ResortFooter />
     </div>
   );
 }

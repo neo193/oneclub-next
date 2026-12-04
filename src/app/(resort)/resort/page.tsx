@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { ResortPhoto } from "@/components/resort/resort-photo";
-import { getResortLinks } from "@/lib/resort/site";
+import { mainSite, resortPage } from "@/lib/resort/site";
 
 export const metadata: Metadata = {
   title: { absolute: "One Club Resort — a forest, kept quiet" },
@@ -13,8 +13,7 @@ const estate = [
   { tone: "villa", label: "The villa at dusk", title: "The villa", copy: "A private villa among the trees, open to guests while the estate is restored." },
 ] as const;
 
-export default async function ResortHomePage() {
-  const links = await getResortLinks();
+export default function ResortHomePage() {
   return <>
     <section className="resort-hero">
       <ResortPhoto className="resort-hero-photo" tone="canopy" label="Looking up through the canopy at first light" priority />
@@ -23,8 +22,8 @@ export default async function ResortHomePage() {
         <h1>A forest,<br /><em>kept quiet.</em></h1>
         <p className="resort-lead">Eighteen acres of old trees and still water, close to the city and a world away from it.</p>
         <div className="resort-actions">
-          <a className="resort-button" href={links.page("/enquire")}>Plan a stay</a>
-          <a className="resort-button resort-button-ghost" href={links.page("/estate")}>Explore the estate</a>
+          <a className="resort-button" href={resortPage("/enquire")}>Plan a stay</a>
+          <a className="resort-button resort-button-ghost" href={resortPage("/estate")}>Explore the estate</a>
         </div>
       </div>
     </section>
@@ -43,7 +42,7 @@ export default async function ResortHomePage() {
     <section className="resort-section">
       <div className="resort-section-head">
         <p className="resort-eyebrow">The estate</p>
-        <a className="resort-text-link" href={links.page("/estate")}>See the estate</a>
+        <a className="resort-text-link" href={resortPage("/estate")}>See the estate</a>
       </div>
       <div className="resort-card-grid">
         {estate.map((item) => (
@@ -68,14 +67,14 @@ export default async function ResortHomePage() {
           <p className="resort-eyebrow resort-eyebrow-gold">Part of One Club</p>
           <h2>A private club, <em>with a forest of its own.</em></h2>
           <p>One Club Resort is the flagship property of One Club, an invitation-led membership club in Bangalore.</p>
-          <a className="resort-button resort-button-gold" href={links.main("/membership")}>About membership</a>
+          <a className="resort-button resort-button-gold" href={mainSite("/membership")}>About membership</a>
         </div>
       </div>
     </section>
 
     <section className="resort-section resort-closing">
       <h2>Come and <em>stay a while.</em></h2>
-      <a className="resort-button" href={links.page("/enquire")}>Plan a stay</a>
+      <a className="resort-button" href={resortPage("/enquire")}>Plan a stay</a>
     </section>
   </>;
 }
