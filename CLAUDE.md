@@ -235,6 +235,26 @@ reset) already go through Resend via custom SMTP. Resend free plan: 100/day, 3,0
   **Next:** good-to-have emails (see the list agreed on 2026-11-30: invitation expiring, new event announcement,
   event reminder, hold expired, support ticket emails, staff action alerts, admin membership changes, enquiry declined).
 
+## One Club Resort website (resort.oneclub.net.in)
+
+The flagship resort (18 acres of woodland and lakes near Bangalore, being restored; guests currently stay in the
+villa) has its own public site inside this app. Name is not final: "One Club Resort" for now.
+- Pages live in `src/app/(resort)/resort/` (home, `estate`, `stay`, `enquire`) with their own layout,
+  header/footer (`src/components/resort/`) and stylesheet `resort.css` (all classes `resort-*`, scoped under `.resort`).
+- Routing: `src/proxy.ts` rewrites every path on a host starting `resort.`/`resort-` to `/resort/...` (and
+  redirects `/resort/...` there back to the root); on the live main host `/resort/*` 308-redirects to the
+  subdomain; elsewhere `/resort` works as a preview. The proxy matcher now covers all pages, but only `/portal` and
+  `/staff` touch Supabase. Helpers in `src/lib/resort/site.ts`: `getResortLinks()` → `page(path)` for resort links
+  (prefix-aware) and `main(path)` for One Club links (absolute on the resort host). Resort pages use plain `<a>`.
+- Theme "Silver Forest" (moodboard agreed 2026-12-04): forest greens `#0d1411`/`#1a2520`/`#34433a`, silver
+  `#bfc4c3` accent, Cormorant Garamond headings (`--font-resort-serif`) + DM Sans. **Silver logo
+  (`oneclub-logo-silver-transparent.png`) for the resort; gold only for membership** (gold "Membership" link,
+  membership panels).
+- Photos: `ResortPhoto` shows a toned placeholder until given `src`. Unconfirmed facts are shown in [brackets]
+  (villa details on `/stay`). `noindex` until `RESORT_INDEXABLE` is flipped at launch.
+- Stays: members request via `/portal/reservations` (the resort still needs adding as a partner property);
+  non-members are sent to the One Club enquiry form.
+
 ## Other features
 
 - **Support**: members `/portal/support` (one open ticket per category, `list_my_support_requests`).
@@ -268,6 +288,7 @@ src/app/(public)/      marketing pages (static copy) — home, about, membership
 src/app/(auth)/        login (+server action), forgot/reset password, membership-invite
 src/app/(member)/portal/  member portal pages (server components; each calls requireProfile)
 src/app/(staff)/staff/    staff workspaces (server components; requireStaffWorkspace)
+src/app/(resort)/resort/  One Club Resort site, served on the resort subdomain via src/proxy.ts
 src/app/auth/          callback + signout route handlers
 src/app/api/           technical-diagnostics route
 src/components/{public,auth,member,staff,layout,ui}/  client components; *-workspace.tsx = staff UIs
