@@ -4,7 +4,7 @@ export function ResortFooter() {
   return (
     <footer className="resort-footer">
       <div className="resort-footer-brand">
-        <Image src="/assets/oneclub-logo-silver-transparent.png" alt="" width={578} height={482} />
+        <Image src="/assets/oneclub-logo-silver-transparent.png" alt="" width={128} height={107} />
         <div>
           <strong>One Club Resort</strong>
           <span>Bangalore</span>

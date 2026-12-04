@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { ResortNav } from "@/components/resort/resort-nav";
 import { ONE_CLUB_HOME } from "@/lib/resort/site";
 
 export function ResortHeader() {
@@ -7,17 +8,10 @@ export function ResortHeader() {
       {/* Plain links on purpose: on the resort domain "/" is the resort home, rewritten by src/proxy.ts. */}
       {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
       <a className="resort-brand" href="/" aria-label="One Club Resort, home">
-        <Image src="/assets/oneclub-logo-silver-transparent.png" alt="" width={578} height={482} priority />
+        <Image src="/assets/oneclub-logo-silver-transparent.png" alt="" width={116} height={97} priority />
         <span>One Club Resort</span>
       </a>
-      <nav className="resort-nav" aria-label="Main">
-        <a href="/estate">The estate</a>
-        <a href="/stay">Stay</a>
-        <a href="/celebrations">Celebrations</a>
-        <a href="/activities">Activities</a>
-        <a className="resort-nav-gold" href={ONE_CLUB_HOME}>Membership</a>
-        <a className="resort-button resort-button-small" href="/enquire">Enquire now</a>
-      </nav>
+      <ResortNav membershipHref={ONE_CLUB_HOME} />
     </header>
   );
 }

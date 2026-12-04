@@ -86,7 +86,7 @@ export default function ResortHomePage() {
 
     <section className="resort-section">
       <div className="resort-membership">
-        <Image src="/assets/oneclub-logo-gold-transparent.png" alt="One Club" width={2113} height={1657} />
+        <Image src="/assets/oneclub-logo-gold-transparent.png" alt="One Club" width={240} height={188} />
         <div>
           <p className="resort-eyebrow resort-eyebrow-gold">Part of One Club</p>
           <h2>A private club, <em>with an estate of its own.</em></h2>
