@@ -313,6 +313,24 @@
 .resort-field input::placeholder { color: var(--r-lichen); }
 .resort-honeypot { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
 .resort-form-note { font-size: 14px; color: var(--r-muted); }
+.resort-form-after { margin-top: 24px; font-size: 15px; color: var(--r-text); }
+.resort-checks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 24px; margin: 0; padding: 0; border: 0; }
+.resort-checks legend { margin-bottom: 14px; padding: 0; font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--r-silver); }
+.resort-checks label {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 52px;
+  padding: 10px 16px;
+  border: 1px solid var(--r-moss);
+  background: var(--r-night);
+  cursor: pointer;
+  transition: border-color 0.2s ease;
+}
+.resort-checks label:hover,
+.resort-checks label:has(input:checked) { border-color: var(--r-silver); }
+.resort-checks input { width: 18px; height: 18px; margin: 0; accent-color: #bfc4c3; flex: none; }
+.resort-checks span { font-size: 15px; color: var(--r-mist); }
 .resort-form .resort-button { cursor: pointer; }
 .resort-form .resort-button:disabled { opacity: 0.6; cursor: progress; }
 
@@ -382,5 +400,6 @@ body:has(.resort) .toast-banner p { color: #e4e7e5; font-size: 13px; }
   .resort-brand span { display: none; }
   .resort-nav { gap: 10px 20px; }
   .resort-details,
+  .resort-checks,
   .resort-form-grid { grid-template-columns: minmax(0, 1fr); }
 }

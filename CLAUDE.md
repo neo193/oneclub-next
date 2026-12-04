@@ -243,7 +243,7 @@ villa) has its own public site inside this app. Name is not final: "One Club Res
 **Copy rules (owner, 2026-12-04):** the forest theme is visual only (colours, fonts, photos) — never write "forest"
 (or "woodland", "jungle") in the copy. Always "the lake", singular. Tone: nature, close to the city yet apart
 from it, relaxing, unhurried; feel premium without saying "premium" or "luxury".
-- Pages live in `src/app/(resort)/resort/` (home, `estate`, `stay`, `celebrations`, `adventures`, `enquire`) with their own layout,
+- Pages live in `src/app/(resort)/resort/` (home, `estate`, `stay`, `celebrations`, `activities`, `enquire`) with their own layout,
   header/footer (`src/components/resort/`) and stylesheet `resort.css` (all classes `resort-*`, scoped under `.resort`).
 - **Served only at `resort.oneclub.net.in` — no dev address (owner's decision 2026-12-04); it is tested on live.**
   So resort changes reach users only via `main`. Routing: `src/proxy.ts` rewrites every path on that host to
@@ -259,19 +259,21 @@ from it, relaxing, unhurried; feel premium without saying "premium" or "luxury".
   membership panels).
 - Photos: `ResortPhoto` shows a toned placeholder until given `src`. Unconfirmed facts are shown in [brackets]
   (villa details on `/stay`). `noindex` until `RESORT_INDEXABLE` is flipped at launch.
-- Enquiries (the site's only backend): `/enquire` (stays) and `/celebrations` (venue: occasion from
-  `src/lib/resort/venue.ts`, dates, guests) → server actions in `enquire/actions.ts` / `celebrations/actions.ts`,
+- Enquiries (the site's only backend): `/enquire` (stays), `/celebrations` (venue: occasion from
+  `src/lib/resort/venue.ts`, dates, guests) and `/activities` (day visits: ticked options from
+  `src/lib/resort/activities.ts`) → server actions in `<page>/actions.ts`,
   sharing `src/lib/resort/enquiry-sheet.ts` (validation, honeypot, `sendToSheet(kind, …)`) → POST to a Google Apps
   Script web app (`docs/resort-enquiries-apps-script.js`) that appends to the "Enquiries" / "Venue enquiries" tab of
-  a Google Sheet. Worker secrets: `RESORT_ENQUIRY_SHEET_URL`, `RESORT_ENQUIRY_SHEET_SECRET` (runbook 6e). A changed
+  a Google Sheet ("Day visits" tab for day visits). Worker secrets: `RESORT_ENQUIRY_SHEET_URL`, `RESORT_ENQUIRY_SHEET_SECRET` (runbook 6e). A changed
   script must be redeployed as a new version by the owner. Results show in the shared toast banner, restyled silver
   on resort pages via `body:has(.resort)`.
 - Celebrations (owner's current focus, 2026-12-04): private lawn beside the lake for weddings, birthdays and other
   celebrations; venue details (guests, catering, décor, timings) are [To be confirmed].
-- Adventures (being revived, 2026-12-04): zipline (~300 m over the full length of the lake), a dedicated ATV track,
-  kayaking on the lake; more activities have sites assigned but are not built yet ("more on the way"). Age/height
-  limits, timings, pricing and who can take part are [To be confirmed]. Booking currently points to the stay
-  enquiry form.
+- Activities (`/activities`, renamed from "Adventures" 2026-12-04): zipline (~300 m over the full length of the
+  lake), a dedicated ATV track, kayaking on the lake and a game room (foosball, table tennis); more activities have
+  sites assigned but are not built yet ("more on the way"). Limits, timings, pricing and restaurant details are
+  [To be confirmed]. Day visitors book via the page's day-visit form (activities + "Meal at the restaurant" as
+  checkboxes); stay guests mention activities in their stay enquiry.
 
 ## Other features
 

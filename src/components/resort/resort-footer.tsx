@@ -14,7 +14,7 @@ export function ResortFooter() {
         <a href="/estate">The estate</a>
         <a href="/stay">Stay</a>
         <a href="/celebrations">Celebrations</a>
-        <a href="/adventures">Adventures</a>
+        <a href="/activities">Activities</a>
         <a href="/enquire">Enquire now</a>
       </nav>
       <div className="resort-footer-legal">

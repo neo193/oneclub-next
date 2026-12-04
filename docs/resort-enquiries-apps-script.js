@@ -5,6 +5,7 @@
  * appends one row per enquiry to a tab of the Google Sheet it is attached to:
  *   - stay enquiries (resort.oneclub.net.in/enquire)        → "Enquiries"
  *   - venue enquiries (resort.oneclub.net.in/celebrations)  → "Venue enquiries"
+ *   - day visits (resort.oneclub.net.in/activities)          → "Day visits"
  * Each tab is created, with its headings, on its first enquiry.
  *
  * Setup: docs/live-setup-runbook.md, section 6e. In short:
@@ -26,6 +27,11 @@ const TABS = {
     name: "Venue enquiries",
     headers: ["Received (IST)", "Name", "Email", "Phone", "Occasion", "Preferred date", "Alternative date", "Guests", "Message", "Status", "Notes"],
     row: (d) => [d.receivedAt, d.name, d.email, d.phone, d.occasion, d.eventDate, d.alternativeDate, d.guests, d.message, "New", ""],
+  },
+  day: {
+    name: "Day visits",
+    headers: ["Received (IST)", "Name", "Email", "Phone", "Visit date", "Alternative date", "Adults", "Children", "Package", "Message", "Status", "Notes"],
+    row: (d) => [d.receivedAt, d.name, d.email, d.phone, d.visitDate, d.alternativeDate, d.adults, d.children, d.activities, d.message, "New", ""],
   },
 };
 
