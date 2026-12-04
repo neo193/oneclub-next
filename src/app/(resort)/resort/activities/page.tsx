@@ -91,7 +91,7 @@ export default function ResortActivitiesPage() {
       <div className="resort-enquire-head">
         <p className="resort-eyebrow">Day visits</p>
         <h2>Spend the day, <em>be home by night.</em></h2>
-        <p className="resort-lead">Not staying over? Meals at our restaurant are included — tick the activities you would like to add, and we will put your day together.</p>
+        <p className="resort-lead">Not staying over? Pick a date, choose what you would like to do, and we will put your day together.</p>
       </div>
       <ResortDayVisitForm />
       <p className="resort-form-after">Staying with us? Mention the activities you would like in your <a className="resort-text-link" href="/enquire">stay enquiry</a>.</p>
