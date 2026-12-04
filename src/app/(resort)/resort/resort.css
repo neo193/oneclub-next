@@ -67,6 +67,7 @@
   font-size: 12px;
   font-weight: 500;
   letter-spacing: 0.22em;
+  text-align: center;
   text-transform: uppercase;
   transition: background 0.3s ease, color 0.3s ease, border-color 0.3s ease;
 }
@@ -461,8 +462,9 @@ body:has(.resort) .toast-banner p { color: #e4e7e5; font-size: 13px; }
   .resort-hero-photo .resort-photo-note { top: 108px; bottom: auto; left: var(--r-pad); right: var(--r-pad); }
 }
 @media (max-width: 560px) {
-  .resort-brand img { width: 48px; }
-  .resort-brand span { font-size: 19px; }
+  .resort-brand { gap: 10px; }
+  .resort-brand img { width: 44px; }
+  .resort-brand span { font-size: 18px; white-space: nowrap; }
   .resort-details,
   .resort-checks,
   .resort-form-grid { grid-template-columns: minmax(0, 1fr); }
