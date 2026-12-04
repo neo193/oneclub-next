@@ -4,7 +4,7 @@ import { ResortPhoto, type ResortPhotoTone } from "@/components/resort/resort-ph
 
 export const metadata: Metadata = {
   title: "Activities",
-  description: "A 300-metre zipline over the lake, a dedicated ATV track, kayaking and a game room — for day visits or a stay, a short way from Bangalore.",
+  description: "A 300-metre zipline over the lake, an ATV track, kayaking, a pool, rain dance, badminton, cricket and a game room — for day visits or a stay, a short way from Bangalore.",
 };
 
 const activities: { tone: ResortPhotoTone; label: string; eyebrow: string; title: string; figure?: string; figureLabel?: string; copy: string }[] = [
@@ -38,6 +38,34 @@ const activities: { tone: ResortPhotoTone; label: string; eyebrow: string; title
     title: "Foosball, table tennis and a rematch",
     copy: "Foosball tables and table tennis, for a lazy afternoon out of the sun or a friendly rivalry that runs on after dinner.",
   },
+  {
+    tone: "pool",
+    label: "The pool on a bright afternoon",
+    eyebrow: "05 · The pool",
+    title: "Cool water, warm afternoons",
+    copy: "Spend the hottest part of the day in the pool, with the trees all around and nowhere else you need to be.",
+  },
+  {
+    tone: "lake",
+    label: "Guests at the rain dance spot",
+    eyebrow: "06 · Rain dance",
+    title: "Rain, whenever you want it",
+    copy: "A dedicated rain dance spot for when the afternoon calls for something livelier — bring the whole group and let go.",
+  },
+  {
+    tone: "lawn",
+    label: "A game on the badminton court",
+    eyebrow: "07 · Badminton",
+    title: "A rally before breakfast",
+    copy: "The badminton court is there for a quick game first thing in the morning, or a longer one later in the day.",
+  },
+  {
+    tone: "path",
+    label: "A match on the cricket ground",
+    eyebrow: "08 · The cricket ground",
+    title: "Pick your teams",
+    copy: "A cricket ground with room to play properly — gather your friends, choose sides and settle it on the field.",
+  },
 ];
 
 // Facts still to be confirmed by the resort team are shown in [brackets].
@@ -53,7 +81,7 @@ export default function ResortActivitiesPage() {
     <section className="resort-page-hero">
       <p className="resort-eyebrow">Activities</p>
       <h1>Quiet, until<br /><em>it isn&apos;t.</em></h1>
-      <p className="resort-lead">Between slow mornings by the lake there is room for something more: a zipline across the water, a track built for ATVs, kayaks on the lake and a game room for the hours in between.</p>
+      <p className="resort-lead">Between slow mornings by the lake there is room for everything else: a zipline across the water, a track built for ATVs, kayaks, the pool and rain dance, badminton, cricket and a game room for the hours in between.</p>
       <div className="resort-actions">
         <a className="resort-button" href="#day-visit">Plan a day visit</a>
       </div>

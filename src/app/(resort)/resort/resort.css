@@ -127,6 +127,7 @@
 .resort-photo img { object-fit: cover; }
 .resort-photo-canopy { background: linear-gradient(180deg, #2c3b33 0%, #17211c 60%, #0f1713 100%); }
 .resort-photo-lake { background: linear-gradient(180deg, #6f7b76 0%, #3c4843 45%, #1a2520 100%); }
+.resort-photo-pool { background: linear-gradient(180deg, #5d7a78 0%, #2f4f4e 50%, #1a2b2a 100%); }
 .resort-photo-lawn { background: linear-gradient(180deg, #7a8780 0%, #4b5d4f 40%, #2b3a2f 75%, #1a2520 100%); }
 .resort-photo-villa { background: linear-gradient(180deg, #1a2520 0%, #2e2a22 70%, #3b3326 100%); }
 .resort-photo-path { background: linear-gradient(135deg, #34433a 0%, #24302a 50%, #1a2520 100%); }

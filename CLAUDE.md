@@ -270,10 +270,13 @@ from it, relaxing, unhurried; feel premium without saying "premium" or "luxury".
 - Celebrations (owner's current focus, 2026-12-04): private lawn beside the lake for weddings, birthdays and other
   celebrations; venue details (guests, catering, décor, timings) are [To be confirmed].
 - Activities (`/activities`, renamed from "Adventures" 2026-12-04): zipline (~300 m over the full length of the
-  lake), a dedicated ATV track, kayaking on the lake and a game room (foosball, table tennis); more activities have
+  lake), a dedicated ATV track, kayaking on the lake, a game room (foosball, table tennis), the pool, a rain dance spot,
+  a badminton court and a cricket ground; more activities have
   sites assigned but are not built yet ("more on the way"). Limits, timings and pricing are [To be confirmed].
-  **Meals at the restaurant are included for every guest (day visitors and stays) — never an option or extra.**
-  Day visitors enquire via the page's day-visit form (the four activities as optional checkboxes); stay guests
+  **Base package for every guest (day visitors and stays): meals, pool, rain dance, badminton, cricket. Add-ons are
+  only the adventure activities (zipline, ATV, kayaking) and the game room.** Say "included" only in the day-visit
+  form note (meals, pool, rain dance) and the "Meals" row of Good to know — nowhere else, and never "free".
+  Day visitors enquire via the page's day-visit form (the four add-ons as optional checkboxes); stay guests
   mention activities in their stay enquiry.
 
 ## Other features

@@ -1,6 +1,7 @@
 /**
  * Activities a day visitor can add in the day-visit enquiry form (shared by the form and its server action).
- * Meals at the restaurant are included for every guest, day visitor or staying, so they are not an option.
+ * Only the adventure activities and the game room are add-ons. Meals, the pool, rain dance, badminton and cricket
+ * are part of every visit (day visitor or staying), so they are not options.
  */
 export const DAY_VISIT_OPTIONS = [
   "Zipline",
