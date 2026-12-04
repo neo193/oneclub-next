@@ -67,6 +67,18 @@ export default function ResortHomePage() {
       </div>
     </section>
 
+    <section className="resort-section resort-chapter resort-chapter-reverse">
+      <ResortPhoto tone="lake" label="The zipline running above the lake" />
+      <div className="resort-chapter-copy">
+        <p className="resort-eyebrow">Adventures</p>
+        <h2>Quiet, until <em>it isn&apos;t.</em></h2>
+        <div className="resort-prose">
+          <p>Fly 300 metres over the lake on the zipline, take an ATV round a track built for it, or paddle out in a kayak — with more on the way.</p>
+        </div>
+        <a className="resort-text-link" href="/adventures">See the adventures</a>
+      </div>
+    </section>
+
     <section className="resort-section resort-note">
       <p className="resort-eyebrow">Being restored</p>
       <p className="resort-note-text">Work is under way across the grounds to bring the estate back to life — carefully, and without hurrying the trees. We will share more as each part opens.</p>

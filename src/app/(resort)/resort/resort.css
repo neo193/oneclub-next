@@ -262,6 +262,16 @@
   margin: 8px 0 0;
   border-top: 1px solid var(--r-line);
 }
+.resort-details-wide { grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 24px; }
+.resort-figure { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 16px; }
+.resort-figure strong {
+  font-family: var(--font-resort-serif), serif;
+  font-size: clamp(56px, 6vw, 84px);
+  font-weight: 300;
+  line-height: 1;
+  color: var(--r-silver);
+}
+.resort-figure span { font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--r-muted); }
 .resort-details > div { padding: 16px 0; border-bottom: 1px solid var(--r-line); }
 .resort-details dt { font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--r-muted); }
 .resort-details dd { margin: 6px 0 0; color: var(--r-mist); }
@@ -365,6 +375,7 @@ body:has(.resort) .toast-banner p { color: #e4e7e5; font-size: 13px; }
   .resort-chapter-reverse .resort-photo { order: 0; }
   .resort-card-grid { grid-template-columns: minmax(0, 1fr); }
   .resort-card .resort-photo { aspect-ratio: 4 / 3; }
+  .resort-details-wide { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .resort-membership img { width: 120px; }
 }
 @media (max-width: 560px) {

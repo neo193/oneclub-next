@@ -243,7 +243,7 @@ villa) has its own public site inside this app. Name is not final: "One Club Res
 **Copy rules (owner, 2026-12-04):** the forest theme is visual only (colours, fonts, photos) — never write "forest"
 (or "woodland", "jungle") in the copy. Always "the lake", singular. Tone: nature, close to the city yet apart
 from it, relaxing, unhurried; feel premium without saying "premium" or "luxury".
-- Pages live in `src/app/(resort)/resort/` (home, `estate`, `stay`, `celebrations`, `enquire`) with their own layout,
+- Pages live in `src/app/(resort)/resort/` (home, `estate`, `stay`, `celebrations`, `adventures`, `enquire`) with their own layout,
   header/footer (`src/components/resort/`) and stylesheet `resort.css` (all classes `resort-*`, scoped under `.resort`).
 - **Served only at `resort.oneclub.net.in` — no dev address (owner's decision 2026-12-04); it is tested on live.**
   So resort changes reach users only via `main`. Routing: `src/proxy.ts` rewrites every path on that host to
@@ -268,6 +268,10 @@ from it, relaxing, unhurried; feel premium without saying "premium" or "luxury".
   on resort pages via `body:has(.resort)`.
 - Celebrations (owner's current focus, 2026-12-04): private lawn beside the lake for weddings, birthdays and other
   celebrations; venue details (guests, catering, décor, timings) are [To be confirmed].
+- Adventures (being revived, 2026-12-04): zipline (~300 m over the full length of the lake), a dedicated ATV track,
+  kayaking on the lake; more activities have sites assigned but are not built yet ("more on the way"). Age/height
+  limits, timings, pricing and who can take part are [To be confirmed]. Booking currently points to the stay
+  enquiry form.
 
 ## Other features
 

@@ -32,7 +32,7 @@ const chapters: { tone: ResortPhotoTone; label: string; eyebrow: string; title: 
     eyebrow: "03 · The paths",
     title: "Paths through the estate",
     copy: [
-      "Old tracks wind through the grounds, between the trees and down towards the water. They are being restored so that the whole estate can be explored on foot.",
+      "Paths wind through the grounds, between the trees and down towards the water — the easiest way to slow down and take in the whole estate on foot.",
     ],
   },
   {

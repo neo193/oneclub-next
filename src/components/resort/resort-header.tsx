@@ -14,6 +14,7 @@ export function ResortHeader() {
         <a href="/estate">The estate</a>
         <a href="/stay">Stay</a>
         <a href="/celebrations">Celebrations</a>
+        <a href="/adventures">Adventures</a>
         <a className="resort-nav-gold" href={ONE_CLUB_HOME}>Membership</a>
         <a className="resort-button resort-button-small" href="/enquire">Enquire now</a>
       </nav>
