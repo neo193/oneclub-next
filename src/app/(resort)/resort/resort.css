@@ -329,6 +329,8 @@
 }
 .resort-checks label:hover,
 .resort-checks label:has(input:checked) { border-color: var(--r-silver); }
+.resort-checks legend small { font-size: inherit; letter-spacing: inherit; text-transform: none; color: var(--r-muted); }
+.resort-checks-note { grid-column: 1 / -1; margin: -4px 0 4px; font-size: 15px; color: var(--r-text); }
 .resort-checks input { width: 18px; height: 18px; margin: 0; accent-color: #bfc4c3; flex: none; }
 .resort-checks span { font-size: 15px; color: var(--r-mist); }
 .resort-form .resort-button { cursor: pointer; }

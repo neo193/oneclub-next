@@ -41,12 +41,11 @@ export async function submitDayVisitEnquiry(_state: ResortEnquiryState, formData
 
   const chosen = formData.getAll("activities").map(String);
   const activities = DAY_VISIT_OPTIONS.filter((option) => chosen.includes(option));
-  if (activities.length === 0) return failed("Please tick at least one activity for your visit.");
 
   const message = text(formData, "message");
   if (message.length > 2000) return failed("Please keep your message under 2,000 characters.");
 
-  const saved = await sendToSheet("day", { ...contact, visitDate, alternativeDate, adults, children, activities: activities.join(", "), message });
+  const saved = await sendToSheet("day", { ...contact, visitDate, alternativeDate, adults, children, activities: activities.join(", ") || "None chosen yet", message });
   if (!saved) return failed("Your enquiry could not be sent. Please try again in a moment.");
   return succeeded(`Thank you, ${firstName(contact.name)}. We have your day-visit enquiry and will be in touch shortly.`);
 }

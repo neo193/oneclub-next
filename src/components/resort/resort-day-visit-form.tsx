@@ -27,7 +27,8 @@ export function ResortDayVisitForm() {
     <form ref={formRef} className="resort-form" action={formAction}>
       <div className="resort-form-grid">
         <fieldset className="resort-checks resort-field-wide">
-          <legend>Choose your day</legend>
+          <legend>Add activities <small>(optional)</small></legend>
+          <p className="resort-checks-note">Meals at our restaurant are included with every visit.</p>
           {DAY_VISIT_OPTIONS.map((option) => (
             <label key={option}>
               <input type="checkbox" name="activities" value={option} />

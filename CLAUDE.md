@@ -271,9 +271,10 @@ from it, relaxing, unhurried; feel premium without saying "premium" or "luxury".
   celebrations; venue details (guests, catering, décor, timings) are [To be confirmed].
 - Activities (`/activities`, renamed from "Adventures" 2026-12-04): zipline (~300 m over the full length of the
   lake), a dedicated ATV track, kayaking on the lake and a game room (foosball, table tennis); more activities have
-  sites assigned but are not built yet ("more on the way"). Limits, timings, pricing and restaurant details are
-  [To be confirmed]. Day visitors book via the page's day-visit form (activities + "Meal at the restaurant" as
-  checkboxes); stay guests mention activities in their stay enquiry.
+  sites assigned but are not built yet ("more on the way"). Limits, timings and pricing are [To be confirmed].
+  **Meals at the restaurant are included for every guest (day visitors and stays) — never an option or extra.**
+  Day visitors enquire via the page's day-visit form (the four activities as optional checkboxes); stay guests
+  mention activities in their stay enquiry.
 
 ## Other features
 

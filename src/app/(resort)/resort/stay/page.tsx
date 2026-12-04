@@ -11,7 +11,7 @@ const details = [
   ["Bedrooms", "[To be confirmed]"],
   ["Guests", "[To be confirmed]"],
   ["Check-in and check-out", "[To be confirmed]"],
-  ["Meals", "[To be confirmed]"],
+  ["Meals", "Included"],
 ];
 
 export default function ResortStayPage() {

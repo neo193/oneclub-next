@@ -30,7 +30,7 @@ const TABS = {
   },
   day: {
     name: "Day visits",
-    headers: ["Received (IST)", "Name", "Email", "Phone", "Visit date", "Alternative date", "Adults", "Children", "Package", "Message", "Status", "Notes"],
+    headers: ["Received (IST)", "Name", "Email", "Phone", "Visit date", "Alternative date", "Adults", "Children", "Activities", "Message", "Status", "Notes"],
     row: (d) => [d.receivedAt, d.name, d.email, d.phone, d.visitDate, d.alternativeDate, d.adults, d.children, d.activities, d.message, "New", ""],
   },
 };
