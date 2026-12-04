@@ -1,8 +1,11 @@
 /**
  * One Club Resort — enquiries web app (Google Apps Script).
  *
- * Receives enquiries from resort.oneclub.net.in/enquire (sent by the website's server, never the
- * browser) and appends one row per enquiry to the "Enquiries" tab of the Google Sheet it is attached to.
+ * Receives enquiries from the resort website (sent by the website's server, never the browser) and
+ * appends one row per enquiry to a tab of the Google Sheet it is attached to:
+ *   - stay enquiries (resort.oneclub.net.in/enquire)        → "Enquiries"
+ *   - venue enquiries (resort.oneclub.net.in/celebrations)  → "Venue enquiries"
+ * Each tab is created, with its headings, on its first enquiry.
  *
  * Setup: docs/live-setup-runbook.md, section 6e. In short:
  *   1. In the Google Sheet: Extensions → Apps Script, replace the code with this file, save.
@@ -13,8 +16,18 @@
  * After changing this code: Deploy → Manage deployments → edit → Version: New version (keeps the same URL).
  */
 
-const SHEET_NAME = "Enquiries";
-const HEADERS = ["Received (IST)", "Name", "Email", "Phone", "Check-in", "Check-out", "Nights", "Adults", "Children", "Message", "Status", "Notes"];
+const TABS = {
+  stay: {
+    name: "Enquiries",
+    headers: ["Received (IST)", "Name", "Email", "Phone", "Check-in", "Check-out", "Nights", "Adults", "Children", "Message", "Status", "Notes"],
+    row: (d) => [d.receivedAt, d.name, d.email, d.phone, d.checkIn, d.checkOut, d.nights, d.adults, d.children, d.message, "New", ""],
+  },
+  venue: {
+    name: "Venue enquiries",
+    headers: ["Received (IST)", "Name", "Email", "Phone", "Occasion", "Preferred date", "Alternative date", "Guests", "Message", "Status", "Notes"],
+    row: (d) => [d.receivedAt, d.name, d.email, d.phone, d.occasion, d.eventDate, d.alternativeDate, d.guests, d.message, "New", ""],
+  },
+};
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars -- called by Apps Script, not by this file
 function doPost(e) {
@@ -28,27 +41,27 @@ function doPost(e) {
   const expected = PropertiesService.getScriptProperties().getProperty("ENQUIRY_SECRET");
   if (!expected || data.secret !== expected) return respond({ ok: false, error: "unauthorised" });
 
+  const tab = TABS[data.kind || "stay"];
+  if (!tab) return respond({ ok: false, error: "unknown_kind" });
+
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
   try {
-    getSheet().appendRow([
-      data.receivedAt, data.name, data.email, data.phone, data.checkIn, data.checkOut,
-      data.nights, data.adults, data.children, data.message, "New", "",
-    ].map(cell));
+    getSheet(tab).appendRow(tab.row(data).map(cell));
   } finally {
     lock.releaseLock();
   }
   return respond({ ok: true });
 }
 
-function getSheet() {
+function getSheet(tab) {
   const spreadsheet = SpreadsheetApp.getActiveSpreadsheet();
-  let sheet = spreadsheet.getSheetByName(SHEET_NAME);
-  if (!sheet) sheet = spreadsheet.insertSheet(SHEET_NAME);
+  let sheet = spreadsheet.getSheetByName(tab.name);
+  if (!sheet) sheet = spreadsheet.insertSheet(tab.name);
   if (sheet.getLastRow() === 0) {
-    sheet.appendRow(HEADERS);
+    sheet.appendRow(tab.headers);
     sheet.setFrozenRows(1);
-    sheet.getRange(1, 1, 1, HEADERS.length).setFontWeight("bold");
+    sheet.getRange(1, 1, 1, tab.headers.length).setFontWeight("bold");
   }
   return sheet;
 }

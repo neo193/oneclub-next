@@ -127,6 +127,7 @@
 .resort-photo img { object-fit: cover; }
 .resort-photo-canopy { background: linear-gradient(180deg, #2c3b33 0%, #17211c 60%, #0f1713 100%); }
 .resort-photo-lake { background: linear-gradient(180deg, #6f7b76 0%, #3c4843 45%, #1a2520 100%); }
+.resort-photo-lawn { background: linear-gradient(180deg, #7a8780 0%, #4b5d4f 40%, #2b3a2f 75%, #1a2520 100%); }
 .resort-photo-villa { background: linear-gradient(180deg, #1a2520 0%, #2e2a22 70%, #3b3326 100%); }
 .resort-photo-path { background: linear-gradient(135deg, #34433a 0%, #24302a 50%, #1a2520 100%); }
 .resort-photo-night { background: linear-gradient(180deg, #0a0f0d 0%, #141c26 60%, #2a3340 100%); }
@@ -252,6 +253,7 @@
 .resort-chapter .resort-photo { min-height: 0; aspect-ratio: 5 / 4; }
 .resort-chapter-reverse .resort-photo { order: 2; }
 .resort-chapter-copy { display: grid; gap: 22px; align-content: center; }
+.resort-chapter-copy .resort-text-link { justify-self: start; }
 
 .resort-details {
   display: grid;
@@ -265,7 +267,9 @@
 .resort-details dd { margin: 6px 0 0; color: var(--r-mist); }
 
 /* Enquire */
-.resort-enquire { max-width: 980px; }
+.resort-enquire { max-width: 980px; scroll-margin-top: 24px; }
+.resort-enquire-head { display: grid; gap: 18px; margin-bottom: 32px; }
+.resort-field select { appearance: none; cursor: pointer; background-image: linear-gradient(45deg, transparent 50%, #bfc4c3 50%), linear-gradient(135deg, #bfc4c3 50%, transparent 50%); background-position: calc(100% - 20px) 50%, calc(100% - 15px) 50%; background-size: 5px 5px; background-repeat: no-repeat; padding-right: 40px; }
 .resort-form {
   display: grid;
   gap: 24px;
@@ -280,6 +284,7 @@
 .resort-field span { font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--r-silver); }
 .resort-field small { font-size: inherit; letter-spacing: inherit; text-transform: none; color: var(--r-muted); }
 .resort-field input,
+.resort-field select,
 .resort-field textarea {
   width: 100%;
   min-height: 48px;
@@ -293,6 +298,7 @@
 }
 .resort-field textarea { resize: vertical; line-height: 1.6; }
 .resort-field input:focus-visible,
+.resort-field select:focus-visible,
 .resort-field textarea:focus-visible { outline: 1px solid var(--r-silver); outline-offset: 0; border-color: var(--r-silver); }
 .resort-field input::placeholder { color: var(--r-lichen); }
 .resort-honeypot { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }

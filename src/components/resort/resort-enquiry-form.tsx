@@ -1,7 +1,8 @@
 "use client";
 
 import { useActionState, useEffect, useRef } from "react";
-import { submitResortEnquiry, type ResortEnquiryState } from "@/app/(resort)/resort/enquire/actions";
+import { submitResortEnquiry } from "@/app/(resort)/resort/enquire/actions";
+import type { ResortEnquiryState } from "@/lib/resort/enquiry-sheet";
 import { useToast } from "@/components/ui/toast-provider";
 import { persistent } from "@/lib/utils/toast";
 

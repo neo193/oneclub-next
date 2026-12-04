@@ -1,6 +1,6 @@
 import Image from "next/image";
 
-export type ResortPhotoTone = "canopy" | "lake" | "villa" | "path" | "night";
+export type ResortPhotoTone = "canopy" | "lake" | "lawn" | "villa" | "path" | "night";
 
 type ResortPhotoProps = {
   /** What the photograph shows; used as alt text and, until a photo exists, as the placeholder caption. */

@@ -55,6 +55,18 @@ export default function ResortHomePage() {
       </div>
     </section>
 
+    <section className="resort-section resort-chapter">
+      <ResortPhoto tone="lawn" label="The lawn beside the lake, set for a celebration" />
+      <div className="resort-chapter-copy">
+        <p className="resort-eyebrow">Celebrations</p>
+        <h2>A lawn by the lake, <em>for the days that matter.</em></h2>
+        <div className="resort-prose">
+          <p>Host a wedding, a birthday or any celebration on a private lawn at the water&apos;s edge, with tall trees all around and the city left far behind.</p>
+        </div>
+        <a className="resort-text-link" href="/celebrations">Discover the venue</a>
+      </div>
+    </section>
+
     <section className="resort-section resort-note">
       <p className="resort-eyebrow">Being restored</p>
       <p className="resort-note-text">Work is under way across the grounds to bring the estate back to life — carefully, and without hurrying the trees. We will share more as each part opens.</p>

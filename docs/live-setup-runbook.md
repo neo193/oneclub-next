@@ -199,8 +199,11 @@ to a Google Sheet. Code: `docs/resort-enquiries-apps-script.js`. Live only.
       allow the permissions → copy the **Web app URL** (ends in `/exec`).
 - [ ] Cloudflare → Workers & Pages → `oneclub-next` → Settings → **Variables and Secrets** → add two **Secrets**:
       `RESORT_ENQUIRY_SHEET_URL` = the `/exec` URL, `RESORT_ENQUIRY_SHEET_SECRET` = the secret. Deploy.
-- [ ] Test: send an enquiry at `resort.oneclub.net.in/enquire`; a row appears in the **Enquiries** tab (created on
-      the first enquiry, with a "Status" column for the team).
+- [ ] Test: send an enquiry at `resort.oneclub.net.in/enquire` (→ **Enquiries** tab) and one at
+      `resort.oneclub.net.in/celebrations` (→ **Venue enquiries** tab). Each tab is created on its first enquiry,
+      with "Status" and "Notes" columns for the team.
+- [ ] Already set the script up before the venue form existed? Paste the updated script, save, then
+      Deploy → Manage deployments → edit → Version **New version**. Until then venue enquiries land in the wrong tab.
 - After editing the script: Deploy → Manage deployments → edit → Version **New version** (the URL stays the same;
   a *new deployment* gets a new URL that must be copied into Cloudflare again).
 

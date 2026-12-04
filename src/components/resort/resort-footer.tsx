@@ -13,6 +13,7 @@ export function ResortFooter() {
       <nav className="resort-footer-links" aria-label="Footer">
         <a href="/estate">The estate</a>
         <a href="/stay">Stay</a>
+        <a href="/celebrations">Celebrations</a>
         <a href="/enquire">Enquire now</a>
       </nav>
       <div className="resort-footer-legal">
