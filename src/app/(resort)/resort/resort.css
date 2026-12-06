@@ -218,17 +218,19 @@
   min-height: 0;
   border: 0;
 }
-/* Wide screens: solid night behind the text on the left, fading out towards the middle so the right side of the
-   photo shows clearly; a soft fade at the top edge and into the next section at the bottom. The fade follows the
-   heading's width: the h1 is ~5.75em wide at min(8.5vw, 120px), so it ends at pad + min(49vw, 690px). */
-.resort-hero-photo::after {
+/* The photo itself is masked so it dissolves into the page's night background: no overlay, no visible edge.
+   Every fade follows a smootherstep curve (zero slope at both ends), so there is no line where it starts.
+   Wide screens: hidden behind the text on the left, fully visible from the right third; soft top and bottom edges.
+   The horizontal fade follows the heading's width: the h1 is ~5.75em at min(8.5vw, 120px), so the text ends at
+   pad + min(49vw, 690px). Stops are generated from the curve; regenerate rather than hand-edit. */
+.resort-hero-photo {
   --hero-text-edge: calc(var(--r-pad) + min(49vw, 690px));
-  content: "";
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(90deg, var(--r-night) 0, var(--r-night) calc(var(--hero-text-edge) * 0.7), rgba(13, 20, 17, 0.82) var(--hero-text-edge), rgba(13, 20, 17, 0.35) calc(var(--hero-text-edge) + 12vw), rgba(13, 20, 17, 0) calc(var(--hero-text-edge) + 26vw)),
-    linear-gradient(180deg, rgba(13, 20, 17, 0.45) 0%, rgba(13, 20, 17, 0) 14%, rgba(13, 20, 17, 0) 72%, var(--r-night) 100%);
+  --hero-fade-start: calc(var(--hero-text-edge) * 0.72);
+  --hero-fade-end: calc(var(--hero-text-edge) + 30vw);
+  -webkit-mask-image: linear-gradient(90deg, rgb(0 0 0 / 0.000) var(--hero-fade-start), rgb(0 0 0 / 0.009) calc(var(--hero-fade-start) + (var(--hero-fade-end) - var(--hero-fade-start)) * 0.1), rgb(0 0 0 / 0.058) calc(var(--hero-fade-start) + (var(--hero-fade-end) - var(--hero-fade-start)) * 0.2), rgb(0 0 0 / 0.163) calc(var(--hero-fade-start) + (var(--hero-fade-end) - var(--hero-fade-start)) * 0.3), rgb(0 0 0 / 0.317) calc(var(--hero-fade-start) + (var(--hero-fade-end) - var(--hero-fade-start)) * 0.4), rgb(0 0 0 / 0.500) calc(var(--hero-fade-start) + (var(--hero-fade-end) - var(--hero-fade-start)) * 0.5), rgb(0 0 0 / 0.683) calc(var(--hero-fade-start) + (var(--hero-fade-end) - var(--hero-fade-start)) * 0.6), rgb(0 0 0 / 0.837) calc(var(--hero-fade-start) + (var(--hero-fade-end) - var(--hero-fade-start)) * 0.7), rgb(0 0 0 / 0.942) calc(var(--hero-fade-start) + (var(--hero-fade-end) - var(--hero-fade-start)) * 0.8), rgb(0 0 0 / 0.991) calc(var(--hero-fade-start) + (var(--hero-fade-end) - var(--hero-fade-start)) * 0.9), rgb(0 0 0 / 1.000) var(--hero-fade-end)), linear-gradient(180deg, rgb(0 0 0 / 0.000) 0.0%, rgb(0 0 0 / 0.009) 2.2%, rgb(0 0 0 / 0.058) 4.4%, rgb(0 0 0 / 0.163) 6.6%, rgb(0 0 0 / 0.317) 8.8%, rgb(0 0 0 / 0.500) 11.0%, rgb(0 0 0 / 0.683) 13.2%, rgb(0 0 0 / 0.837) 15.4%, rgb(0 0 0 / 0.942) 17.6%, rgb(0 0 0 / 0.991) 19.8%, rgb(0 0 0 / 1.000) 22.0%, rgb(0 0 0 / 1.000) 62.0%, rgb(0 0 0 / 0.991) 65.8%, rgb(0 0 0 / 0.942) 69.6%, rgb(0 0 0 / 0.837) 73.4%, rgb(0 0 0 / 0.683) 77.2%, rgb(0 0 0 / 0.500) 81.0%, rgb(0 0 0 / 0.317) 84.8%, rgb(0 0 0 / 0.163) 88.6%, rgb(0 0 0 / 0.058) 92.4%, rgb(0 0 0 / 0.009) 96.2%, rgb(0 0 0 / 0.000) 100.0%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(90deg, rgb(0 0 0 / 0.000) var(--hero-fade-start), rgb(0 0 0 / 0.009) calc(var(--hero-fade-start) + (var(--hero-fade-end) - var(--hero-fade-start)) * 0.1), rgb(0 0 0 / 0.058) calc(var(--hero-fade-start) + (var(--hero-fade-end) - var(--hero-fade-start)) * 0.2), rgb(0 0 0 / 0.163) calc(var(--hero-fade-start) + (var(--hero-fade-end) - var(--hero-fade-start)) * 0.3), rgb(0 0 0 / 0.317) calc(var(--hero-fade-start) + (var(--hero-fade-end) - var(--hero-fade-start)) * 0.4), rgb(0 0 0 / 0.500) calc(var(--hero-fade-start) + (var(--hero-fade-end) - var(--hero-fade-start)) * 0.5), rgb(0 0 0 / 0.683) calc(var(--hero-fade-start) + (var(--hero-fade-end) - var(--hero-fade-start)) * 0.6), rgb(0 0 0 / 0.837) calc(var(--hero-fade-start) + (var(--hero-fade-end) - var(--hero-fade-start)) * 0.7), rgb(0 0 0 / 0.942) calc(var(--hero-fade-start) + (var(--hero-fade-end) - var(--hero-fade-start)) * 0.8), rgb(0 0 0 / 0.991) calc(var(--hero-fade-start) + (var(--hero-fade-end) - var(--hero-fade-start)) * 0.9), rgb(0 0 0 / 1.000) var(--hero-fade-end)), linear-gradient(180deg, rgb(0 0 0 / 0.000) 0.0%, rgb(0 0 0 / 0.009) 2.2%, rgb(0 0 0 / 0.058) 4.4%, rgb(0 0 0 / 0.163) 6.6%, rgb(0 0 0 / 0.317) 8.8%, rgb(0 0 0 / 0.500) 11.0%, rgb(0 0 0 / 0.683) 13.2%, rgb(0 0 0 / 0.837) 15.4%, rgb(0 0 0 / 0.942) 17.6%, rgb(0 0 0 / 0.991) 19.8%, rgb(0 0 0 / 1.000) 22.0%, rgb(0 0 0 / 1.000) 62.0%, rgb(0 0 0 / 0.991) 65.8%, rgb(0 0 0 / 0.942) 69.6%, rgb(0 0 0 / 0.837) 73.4%, rgb(0 0 0 / 0.683) 77.2%, rgb(0 0 0 / 0.500) 81.0%, rgb(0 0 0 / 0.317) 84.8%, rgb(0 0 0 / 0.163) 88.6%, rgb(0 0 0 / 0.058) 92.4%, rgb(0 0 0 / 0.009) 96.2%, rgb(0 0 0 / 0.000) 100.0%);
+  mask-composite: intersect;
 }
 .resort-hero-photo .resort-photo-note { left: auto; right: var(--r-pad); bottom: 24px; width: auto; z-index: 1; }
 .resort-hero-copy {
@@ -472,8 +474,9 @@ body:has(.resort) .toast-banner p { color: #e4e7e5; font-size: 13px; }
      into solid night behind the text. */
   .resort-hero-photo { inset: var(--r-header-h) 0 auto; height: 50%; }
   .resort-hero-photo img { object-position: 70% center; }
-  .resort-hero-photo::after {
-    background: linear-gradient(180deg, rgba(13, 20, 17, 0.1) 0%, rgba(13, 20, 17, 0) 35%, rgba(13, 20, 17, 0.75) 80%, var(--r-night) 100%);
+  .resort-hero-photo {
+    -webkit-mask-image: linear-gradient(180deg, rgb(0 0 0 / 0.000) 0.0%, rgb(0 0 0 / 0.009) 3.2%, rgb(0 0 0 / 0.058) 6.4%, rgb(0 0 0 / 0.163) 9.6%, rgb(0 0 0 / 0.317) 12.8%, rgb(0 0 0 / 0.500) 16.0%, rgb(0 0 0 / 0.683) 19.2%, rgb(0 0 0 / 0.837) 22.4%, rgb(0 0 0 / 0.942) 25.6%, rgb(0 0 0 / 0.991) 28.8%, rgb(0 0 0 / 1.000) 32.0%, rgb(0 0 0 / 1.000) 38.0%, rgb(0 0 0 / 0.991) 44.2%, rgb(0 0 0 / 0.942) 50.4%, rgb(0 0 0 / 0.837) 56.6%, rgb(0 0 0 / 0.683) 62.8%, rgb(0 0 0 / 0.500) 69.0%, rgb(0 0 0 / 0.317) 75.2%, rgb(0 0 0 / 0.163) 81.4%, rgb(0 0 0 / 0.058) 87.6%, rgb(0 0 0 / 0.009) 93.8%, rgb(0 0 0 / 0.000) 100.0%);
+    mask-image: linear-gradient(180deg, rgb(0 0 0 / 0.000) 0.0%, rgb(0 0 0 / 0.009) 3.2%, rgb(0 0 0 / 0.058) 6.4%, rgb(0 0 0 / 0.163) 9.6%, rgb(0 0 0 / 0.317) 12.8%, rgb(0 0 0 / 0.500) 16.0%, rgb(0 0 0 / 0.683) 19.2%, rgb(0 0 0 / 0.837) 22.4%, rgb(0 0 0 / 0.942) 25.6%, rgb(0 0 0 / 0.991) 28.8%, rgb(0 0 0 / 1.000) 32.0%, rgb(0 0 0 / 1.000) 38.0%, rgb(0 0 0 / 0.991) 44.2%, rgb(0 0 0 / 0.942) 50.4%, rgb(0 0 0 / 0.837) 56.6%, rgb(0 0 0 / 0.683) 62.8%, rgb(0 0 0 / 0.500) 69.0%, rgb(0 0 0 / 0.317) 75.2%, rgb(0 0 0 / 0.163) 81.4%, rgb(0 0 0 / 0.058) 87.6%, rgb(0 0 0 / 0.009) 93.8%, rgb(0 0 0 / 0.000) 100.0%);
   }
 }
 @media (max-width: 560px) {
