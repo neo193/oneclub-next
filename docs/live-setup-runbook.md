@@ -177,12 +177,13 @@ Mail apps show a logo only via their own mechanisms. Order agreed on 2026-11-30:
 ## 6d. One Club Resort subdomain (Cloudflare → Workers & Pages)
 
 The resort website is part of this app but is served **only** at `resort.oneclub.net.in` (owner's decision:
-no dev address; it is tested on live). `src/proxy.ts` serves the resort pages on that host; `/resort/*` on any
+no separate dev address). The subdomain is attached to both Workers, so a push to `develop` already updates the
+live resort site. `src/proxy.ts` serves the resort pages on that host; `/resort/*` on any
 other host (dev included) redirects there. Pages stay hidden from search engines until `RESORT_INDEXABLE` in
 `src/lib/resort/site.ts` is set to `true` (at launch, once the name is final).
 
 - [ ] **Live only:** Workers & Pages → `oneclub-next` → Settings → Domains & Routes → Add → **Custom domain** →
-      `resort.oneclub.net.in`. Cloudflare creates the DNS record and certificate. Nothing to add on `oneclub-next-dev`.
+      `resort.oneclub.net.in`. Cloudflare creates the DNS record and certificate. Done on both `oneclub-next` and `oneclub-next-dev` (2026-12-06).
 
 ## 6e. Resort enquiries → Google Sheet (no Supabase)
 

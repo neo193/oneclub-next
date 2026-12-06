@@ -25,6 +25,8 @@ before typecheck/lint — stale build output there makes both fail. New migratio
 `docs/live-setup-runbook.md`.** Whenever a change needs a manual step, add it there too, and tell the owner exactly
 what to run. Dev and live have both run every manual step up to migration 052; `main` was fast-forwarded to `develop` on 2026-12-01.
 Migration 053 (partner reservations) is on `develop` only and pending on dev as of 2026-12-01.
+Release plan (owner, 2026-12-06): keep building the membership side on `develop`; when satisfied, fast-forward `main`
+in one release containing both membership and resort changes.
 When releasing to `main`, first give the owner the live checklist (new migrations, function redeploys, secrets) and push only once they confirm it is done.
 
 Env: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` (required);
@@ -245,8 +247,9 @@ villa) has its own public site inside this app. Name is not final: "One Club Res
 from it, relaxing, unhurried; feel premium without saying "premium" or "luxury".
 - Pages live in `src/app/(resort)/resort/` (home, `estate`, `stay`, `celebrations`, `activities`, `enquire`) with their own layout,
   header/footer (`src/components/resort/`) and stylesheet `resort.css` (all classes `resort-*`, scoped under `.resort`).
-- **Served only at `resort.oneclub.net.in` — no dev address (owner's decision 2026-12-04); it is tested on live.**
-  So resort changes reach users only via `main`. Routing: `src/proxy.ts` rewrites every path on that host to
+- **Served only at `resort.oneclub.net.in` — no separate dev address (owner's decision 2026-12-04).** The subdomain is
+  attached to both the `develop` and `main` Workers, so **a push to `develop` updates the live resort site immediately**
+  (corrected by the owner 2026-12-06). Treat resort commits to `develop` as live releases. Routing: `src/proxy.ts` rewrites every path on that host to
   `/resort/...` (and redirects `/resort/...` there back to the root); `/resort/*` on any other host (dev included)
   308-redirects to the resort domain. The proxy matcher now covers all pages, but only `/portal` and `/staff` touch
   Supabase. Resort pages link with plain `<a href="/stay">` (root paths on the resort domain).
