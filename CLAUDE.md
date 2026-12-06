@@ -260,7 +260,11 @@ from it, relaxing, unhurried; feel premium without saying "premium" or "luxury".
   `#bfc4c3` accent, Cormorant Garamond headings (`--font-resort-serif`) + DM Sans. **Silver logo
   (`oneclub-logo-silver-transparent.png`) for the resort; gold only for membership** (gold "Membership" link,
   membership panels).
-- Photos: `ResortPhoto` shows a toned placeholder until given `src`. Unconfirmed facts are shown in [brackets]
+- Photos: `ResortPhoto` shows a toned placeholder until given `src`. Originals (60 MP) live outside the repo in
+  `D:\One Club\Lake Shore` (owner's picks from `Resort Images`); web copies go in `public/assets/resort/` at
+  1800 px wide (hero 2560), JPEG q78, **metadata stripped** (no GPS). Only place a photo where it shows that thing;
+  slots with no matching photo stay placeholders until the next shoot (2026-12-06: zipline, ATV, game room, rain dance,
+  badminton, cricket, the lakeside lawn and wedding setup, villa interiors). Alt text (`label`) must describe the actual photo. Unconfirmed facts are shown in [brackets]
   (villa details on `/stay`). `noindex` until `RESORT_INDEXABLE` is flipped at launch.
 - Enquiries (the site's only backend): `/enquire` (stays), `/celebrations` (venue: occasion from
   `src/lib/resort/venue.ts`, dates, guests) and `/activities` (day visits: ticked options from

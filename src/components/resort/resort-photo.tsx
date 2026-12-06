@@ -10,13 +10,15 @@ type ResortPhotoProps = {
   src?: string;
   className?: string;
   priority?: boolean;
+  /** Responsive sizes hint; defaults to half the screen on wide layouts. */
+  sizes?: string;
 };
 
 /** A photograph of the estate, or a toned placeholder until the photo is available. */
-export function ResortPhoto({ label, tone, src, className, priority }: ResortPhotoProps) {
+export function ResortPhoto({ label, tone, src, className, priority, sizes = "(max-width: 900px) 100vw, 50vw" }: ResortPhotoProps) {
   const classes = ["resort-photo", `resort-photo-${tone}`, className].filter(Boolean).join(" ");
   if (src) {
-    return <div className={classes}><Image src={src} alt={label} fill sizes="(max-width: 900px) 100vw, 50vw" priority={priority} /></div>;
+    return <div className={classes}><Image src={src} alt={label} fill sizes={sizes} priority={priority} /></div>;
   }
   return <div className={classes} role="img" aria-label={label}><span className="resort-photo-note">Photograph to come · {label}</span></div>;
 }

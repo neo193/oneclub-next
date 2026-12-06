@@ -8,15 +8,15 @@ export const metadata: Metadata = {
 };
 
 const estate = [
-  { tone: "canopy", label: "The canopy at first light", title: "The canopy", copy: "Tall, old trees left to grow as they please, closing overhead into a green roof." },
-  { tone: "lake", label: "Morning mist on the lake", title: "The lake", copy: "Still water at the heart of the estate, silvered with mist in the early morning." },
-  { tone: "villa", label: "The villa at dusk", title: "The villa", copy: "A private villa among the trees, open to guests while the estate is restored." },
+  { tone: "canopy", label: "Tall trees on the estate", src: "/assets/resort/tall-trees.jpg", title: "The canopy", copy: "Tall, old trees left to grow as they please, closing overhead into a green roof." },
+  { tone: "lake", label: "Reeds at the edge of the lake", src: "/assets/resort/lake-reeds.jpg", title: "The lake", copy: "Still water at the heart of the estate, silvered with mist in the early morning." },
+  { tone: "villa", label: "The villa above the lawn", src: "/assets/resort/villa-lawn.jpg", title: "The villa", copy: "A private villa among the trees, open to guests while the estate is restored." },
 ] as const;
 
 export default function ResortHomePage() {
   return <>
     <section className="resort-hero">
-      <ResortPhoto className="resort-hero-photo" tone="canopy" label="Looking up through the canopy at first light" priority />
+      <ResortPhoto className="resort-hero-photo" tone="lake" label="The lake at dusk, framed by trees and tall grass" src="/assets/resort/lake-at-dusk.jpg" sizes="100vw" priority />
       <div className="resort-hero-copy">
         <p className="resort-eyebrow">One Club Resort · Bangalore</p>
         <h1>Close to the city.<br /><em>A world apart.</em></h1>
@@ -47,7 +47,7 @@ export default function ResortHomePage() {
       <div className="resort-card-grid">
         {estate.map((item) => (
           <article className="resort-card" key={item.title}>
-            <ResortPhoto tone={item.tone} label={item.label} />
+            <ResortPhoto tone={item.tone} label={item.label} src={item.src} />
             <h3>{item.title}</h3>
             <p>{item.copy}</p>
           </article>
@@ -68,7 +68,7 @@ export default function ResortHomePage() {
     </section>
 
     <section className="resort-section resort-chapter resort-chapter-reverse">
-      <ResortPhoto tone="lake" label="The zipline running above the lake" />
+      <ResortPhoto tone="lake" label="Kayaks drawn up at the edge of the lake" src="/assets/resort/kayaks-wide.jpg" />
       <div className="resort-chapter-copy">
         <p className="resort-eyebrow">Activities</p>
         <h2>Quiet, until <em>it isn&apos;t.</em></h2>

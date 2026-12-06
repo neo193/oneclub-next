@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   description: "A 300-metre zipline over the lake, an ATV track, kayaking, a pool, rain dance, badminton, cricket and a game room — for day visits or a stay, a short way from Bangalore.",
 };
 
-const activities: { tone: ResortPhotoTone; label: string; eyebrow: string; title: string; figure?: string; figureLabel?: string; copy: string }[] = [
+const activities: { tone: ResortPhotoTone; label: string; src?: string; eyebrow: string; title: string; figure?: string; figureLabel?: string; copy: string }[] = [
   {
     tone: "lake",
     label: "Riding the zipline above the lake",
@@ -26,7 +26,8 @@ const activities: { tone: ResortPhotoTone; label: string; eyebrow: string; title
   },
   {
     tone: "lake",
-    label: "A kayak on the lake in the early morning",
+    label: "Kayaks ready at the edge of the lake",
+    src: "/assets/resort/kayaks-close.jpg",
     eyebrow: "03 · Kayaking",
     title: "The lake at your own pace",
     copy: "Take a kayak out and paddle as far, or as little, as you like. Go early, while the mist still sits on the water and the estate is at its quietest.",
@@ -40,7 +41,8 @@ const activities: { tone: ResortPhotoTone; label: string; eyebrow: string; title
   },
   {
     tone: "pool",
-    label: "The pool on a bright afternoon",
+    label: "The pool, with the villa beyond the trees",
+    src: "/assets/resort/pool.jpg",
     eyebrow: "05 · The pool",
     title: "Cool water, warm afternoons",
     copy: "Spend the hottest part of the day in the pool, with the trees all around and nowhere else you need to be.",
@@ -89,7 +91,7 @@ export default function ResortActivitiesPage() {
 
     {activities.map((activity, index) => (
       <section className={`resort-section resort-chapter${index % 2 ? " resort-chapter-reverse" : ""}`} key={activity.title}>
-        <ResortPhoto tone={activity.tone} label={activity.label} />
+        <ResortPhoto tone={activity.tone} label={activity.label} src={activity.src} />
         <div className="resort-chapter-copy">
           <p className="resort-eyebrow">{activity.eyebrow}</p>
           <h2>{activity.title}</h2>

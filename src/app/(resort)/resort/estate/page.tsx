@@ -6,10 +6,11 @@ export const metadata: Metadata = {
   description: "Eighteen acres of trees, a lake and quiet paths near Bangalore.",
 };
 
-const chapters: { tone: ResortPhotoTone; label: string; eyebrow: string; title: string; copy: string[] }[] = [
+const chapters: { tone: ResortPhotoTone; label: string; src?: string; eyebrow: string; title: string; copy: string[] }[] = [
   {
     tone: "canopy",
-    label: "Tall trees closing overhead",
+    label: "Tall trees on the estate",
+    src: "/assets/resort/tall-trees.jpg",
     eyebrow: "01 · The canopy",
     title: "Left to the trees",
     copy: [
@@ -19,7 +20,8 @@ const chapters: { tone: ResortPhotoTone; label: string; eyebrow: string; title: 
   },
   {
     tone: "lake",
-    label: "Still water at the heart of the estate",
+    label: "A lone tree and kayaks at the edge of the lake in the evening",
+    src: "/assets/resort/lake-tree-kayaks.jpg",
     eyebrow: "02 · The lake",
     title: "Still water",
     copy: [
@@ -28,7 +30,8 @@ const chapters: { tone: ResortPhotoTone; label: string; eyebrow: string; title: 
   },
   {
     tone: "path",
-    label: "A path winding beneath the trees",
+    label: "A path running between tall trees",
+    src: "/assets/resort/tree-lined-path.jpg",
     eyebrow: "03 · The paths",
     title: "Paths through the estate",
     copy: [
@@ -37,7 +40,8 @@ const chapters: { tone: ResortPhotoTone; label: string; eyebrow: string; title: 
   },
   {
     tone: "night",
-    label: "Moonlight through the trees at night",
+    label: "Dusk settling over the lake",
+    src: "/assets/resort/sunset-lake.jpg",
     eyebrow: "04 · After dark",
     title: "Quiet nights",
     copy: [
@@ -56,7 +60,7 @@ export default function ResortEstatePage() {
 
     {chapters.map((chapter, index) => (
       <section className={`resort-section resort-chapter${index % 2 ? " resort-chapter-reverse" : ""}`} key={chapter.title}>
-        <ResortPhoto tone={chapter.tone} label={chapter.label} />
+        <ResortPhoto tone={chapter.tone} label={chapter.label} src={chapter.src} />
         <div className="resort-chapter-copy">
           <p className="resort-eyebrow">{chapter.eyebrow}</p>
           <h2>{chapter.title}</h2>

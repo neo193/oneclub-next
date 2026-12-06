@@ -23,7 +23,7 @@ export default function ResortStayPage() {
     </section>
 
     <section className="resort-section resort-chapter">
-      <ResortPhoto tone="villa" label="The villa at dusk, framed by trees" />
+      <ResortPhoto tone="villa" label="The villa behind its garden, framed by trees" src="/assets/resort/villa-garden.jpg" />
       <div className="resort-chapter-copy">
         <p className="resort-eyebrow">The villa</p>
         <h2>A house of your own on the estate</h2>

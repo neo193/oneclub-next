@@ -7,10 +7,10 @@ export const metadata: Metadata = {
   description: "A private lakeside lawn near Bangalore for weddings, birthdays and celebrations of every kind.",
 };
 
-const occasions: { tone: ResortPhotoTone; label: string; title: string; copy: string }[] = [
+const occasions: { tone: ResortPhotoTone; label: string; src?: string; title: string; copy: string }[] = [
   { tone: "lawn", label: "A wedding set up on the lawn beside the lake", title: "Weddings", copy: "Vows with the lake behind you, and a celebration that carries on beneath the trees long after the sun goes down." },
-  { tone: "villa", label: "A birthday dinner on the lawn at dusk", title: "Birthdays", copy: "From milestone birthdays to a long, lazy lunch with family — a setting that turns the day into an occasion." },
-  { tone: "night", label: "An evening gathering lit by lanterns", title: "Every other occasion", copy: "Engagements, anniversaries, reunions and gatherings of every kind, with the whole lawn to yourselves." },
+  { tone: "villa", label: "The gazebo beneath the trees", src: "/assets/resort/gazebo.jpg", title: "Birthdays", copy: "From milestone birthdays to a long, lazy lunch with family — a setting that turns the day into an occasion." },
+  { tone: "night", label: "Evening settling over the lake", src: "/assets/resort/sunset-clouds.jpg", title: "Every other occasion", copy: "Engagements, anniversaries, reunions and gatherings of every kind, with the whole lawn to yourselves." },
 ];
 
 // Facts still to be confirmed by the resort team are shown in [brackets].
@@ -54,7 +54,7 @@ export default function ResortCelebrationsPage() {
       <div className="resort-card-grid">
         {occasions.map((occasion) => (
           <article className="resort-card" key={occasion.title}>
-            <ResortPhoto tone={occasion.tone} label={occasion.label} />
+            <ResortPhoto tone={occasion.tone} label={occasion.label} src={occasion.src} />
             <h3>{occasion.title}</h3>
             <p>{occasion.copy}</p>
           </article>
