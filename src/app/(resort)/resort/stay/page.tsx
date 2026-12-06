@@ -3,7 +3,7 @@ import { ResortPhoto } from "@/components/resort/resort-photo";
 
 export const metadata: Metadata = {
   title: "Stay",
-  description: "Stay in the villa at One Club Resort, among the trees near Bangalore.",
+  description: "Stay in the villa at The Lake Shore, among the trees near Bangalore.",
 };
 
 // Facts still to be confirmed by the resort team are shown in [brackets].

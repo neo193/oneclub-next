@@ -238,10 +238,12 @@ reset) already go through Resend via custom SMTP. Resend free plan: 100/day, 3,0
   **Next:** good-to-have emails (see the list agreed on 2026-11-30: invitation expiring, new event announcement,
   event reminder, hold expired, support ticket emails, staff action alerts, admin membership changes, enquiry declined).
 
-## One Club Resort website (resort.oneclub.net.in)
+## The Lake Shore by One Club — resort website (resort.oneclub.net.in)
 
 The flagship resort (18 acres of trees and **one** lake near Bangalore, being restored; guests currently stay in the
-villa) has its own public site inside this app. Name is not final: "One Club Resort" for now.
+villa) has its own public site inside this app. **Name (decided 2026-12-06): "The Lake Shore by One Club".** Use the full
+name only in the home hero eyebrow, the home page title, the default title and the footer (brand block + copyright);
+everywhere else (header, page title template "%s | The Lake Shore", body copy) use "The Lake Shore".
 **Copy rules (owner, 2026-12-04):** the forest theme is visual only (colours, fonts, photos) — never write "forest"
 (or "woodland", "jungle") in the copy. Always "the lake", singular. Tone: nature, close to the city yet apart
 from it, relaxing, unhurried; feel premium without saying "premium" or "luxury".
@@ -319,7 +321,7 @@ src/app/(public)/      marketing pages (static copy) — home, about, membership
 src/app/(auth)/        login (+server action), forgot/reset password, membership-invite
 src/app/(member)/portal/  member portal pages (server components; each calls requireProfile)
 src/app/(staff)/staff/    staff workspaces (server components; requireStaffWorkspace)
-src/app/(resort)/resort/  One Club Resort site, served on the resort subdomain via src/proxy.ts
+src/app/(resort)/resort/  The Lake Shore (resort) site, served on the resort subdomain via src/proxy.ts
 src/app/auth/          callback + signout route handlers
 src/app/api/           technical-diagnostics route
 src/components/{public,auth,member,staff,layout,ui}/  client components; *-workspace.tsx = staff UIs

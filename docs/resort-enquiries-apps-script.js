@@ -1,5 +1,5 @@
 /**
- * One Club Resort — enquiries web app (Google Apps Script).
+ * The Lake Shore by One Club — enquiries web app (Google Apps Script).
  *
  * Receives enquiries from the resort website (sent by the website's server, never the browser) and
  * appends one row per enquiry to a tab of the Google Sheet it is attached to:

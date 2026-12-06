@@ -14,8 +14,8 @@ const resortSerif = Cormorant_Garamond({
 });
 
 export const metadata: Metadata = {
-  title: { default: "One Club Resort", template: "%s | One Club Resort" },
-  description: "Eighteen acres of old trees and still water near Bangalore. The flagship resort of One Club.",
+  title: { default: "The Lake Shore by One Club", template: "%s | The Lake Shore" },
+  description: "Eighteen acres of tall trees and still water near Bangalore. The Lake Shore is the flagship resort of One Club.",
   icons: { icon: "/assets/oneclub-logo-silver-transparent.png" },
   robots: RESORT_INDEXABLE ? undefined : { index: false, follow: false },
 };

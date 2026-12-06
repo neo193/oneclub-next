@@ -1,5 +1,5 @@
 /**
- * One Club Resort is served only at https://resort.oneclub.net.in, by the same worker as the
+ * The Lake Shore by One Club (the resort) is served only at https://resort.oneclub.net.in, by the same worker as the
  * One Club site (there is deliberately no dev address). `src/proxy.ts` rewrites every request on
  * that host to the `/resort` route segment, so `resort.oneclub.net.in/stay` renders
  * `src/app/(resort)/resort/stay`. On any other host `/resort/*` redirects to the resort domain.
@@ -15,7 +15,7 @@ export const RESORT_ORIGIN = `https://${RESORT_HOST}`;
 /** The only link from the resort site to One Club: its home page. */
 export const ONE_CLUB_HOME = "https://oneclub.net.in/";
 
-/** Flip to true at launch, once the resort's final name is decided. */
+/** Flip to true at launch (the name, "The Lake Shore by One Club", was decided on 2026-12-06). */
 export const RESORT_INDEXABLE = false;
 
 export function isResortHost(host: string | null | undefined) {

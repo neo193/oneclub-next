@@ -3,7 +3,7 @@ import { ResortEnquiryForm } from "@/components/resort/resort-enquiry-form";
 
 export const metadata: Metadata = {
   title: "Enquire now",
-  description: "Send an enquiry for a stay at One Club Resort.",
+  description: "Send an enquiry for a stay at The Lake Shore.",
 };
 
 export default function ResortEnquirePage() {

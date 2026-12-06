@@ -174,7 +174,7 @@ Mail apps show a logo only via their own mechanisms. Order agreed on 2026-11-30:
    temporary Cloudflare Email Routing forwarding) and give it the logo as profile picture.
 4. Optional later: BIMI DNS record + SVG Tiny PS logo + CMC/VMC certificate for consistent coverage.
 
-## 6d. One Club Resort subdomain (Cloudflare → Workers & Pages)
+## 6d. Resort subdomain (The Lake Shore by One Club) (Cloudflare → Workers & Pages)
 
 The resort website is part of this app but is served **only** at `resort.oneclub.net.in` (owner's decision:
 no separate dev address). The subdomain is attached to both Workers, so a push to `develop` already updates the

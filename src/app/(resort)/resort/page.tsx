@@ -4,7 +4,7 @@ import { ResortPhoto } from "@/components/resort/resort-photo";
 import { ONE_CLUB_HOME } from "@/lib/resort/site";
 
 export const metadata: Metadata = {
-  title: { absolute: "One Club Resort — close to the city, a world apart" },
+  title: { absolute: "The Lake Shore by One Club — close to the city, a world apart" },
 };
 
 const estate = [
@@ -18,7 +18,7 @@ export default function ResortHomePage() {
     <section className="resort-hero">
       <ResortPhoto className="resort-hero-photo" tone="lake" label="The lake at dusk, framed by trees and tall grass" src="/assets/resort/lake-at-dusk.jpg" sizes="100vw" priority />
       <div className="resort-hero-copy">
-        <p className="resort-eyebrow">One Club Resort · Bangalore</p>
+        <p className="resort-eyebrow">The Lake Shore by One Club · Bangalore</p>
         <h1>Close to the city.<br /><em>A world apart.</em></h1>
         <p className="resort-lead">Eighteen acres of tall trees and still water, a short way from Bangalore — and far enough to leave it all behind.</p>
         <div className="resort-actions">
@@ -33,7 +33,7 @@ export default function ResortHomePage() {
       <div className="resort-split">
         <h2>Step through the gate and <em>the city falls away.</em></h2>
         <div className="resort-prose">
-          <p>One Club Resort sits on eighteen acres where the trees have been left to grow tall. Paths wind beneath them down to the lake, and the noise of Bangalore is left at the gate.</p>
+          <p>The Lake Shore sits on eighteen acres where the trees have been left to grow tall. Paths wind beneath them down to the lake, and the noise of Bangalore is left at the gate.</p>
           <p>It is a place to slow down: to walk under the canopy, sit by the water and let the day pass unhurried.</p>
         </div>
       </div>
@@ -90,7 +90,7 @@ export default function ResortHomePage() {
         <div>
           <p className="resort-eyebrow resort-eyebrow-gold">Part of One Club</p>
           <h2>A private club, <em>with an estate of its own.</em></h2>
-          <p>One Club Resort is the flagship property of One Club, an invitation-led membership club in Bangalore.</p>
+          <p>The Lake Shore is the flagship property of One Club, an invitation-led membership club in Bangalore.</p>
           <a className="resort-button resort-button-gold" href={ONE_CLUB_HOME}>Discover One Club</a>
         </div>
       </div>
