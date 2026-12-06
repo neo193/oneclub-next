@@ -10,6 +10,8 @@
   --r-muted: #8e9893;
   --r-line: #2a3630;
   --r-pad: clamp(20px, 6vw, 88px);
+  /* Height of the floating header; the home hero photo starts below it. */
+  --r-header-h: 100px;
   position: relative;
   min-height: 100vh;
   background: var(--r-night);
@@ -212,15 +214,21 @@
 }
 .resort-hero-photo {
   position: absolute;
-  inset: 0;
+  inset: var(--r-header-h) 0 0;
   min-height: 0;
   border: 0;
 }
+/* Wide screens: solid night behind the text on the left, fading out towards the middle so the right side of the
+   photo shows clearly; a soft fade at the top edge and into the next section at the bottom. The fade follows the
+   heading's width: the h1 is ~5.75em wide at min(8.5vw, 120px), so it ends at pad + min(49vw, 690px). */
 .resort-hero-photo::after {
+  --hero-text-edge: calc(var(--r-pad) + min(49vw, 690px));
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(13, 20, 17, 0.6) 0%, rgba(13, 20, 17, 0.1) 35%, rgba(13, 20, 17, 0.92) 100%);
+  background:
+    linear-gradient(90deg, var(--r-night) 0, var(--r-night) calc(var(--hero-text-edge) * 0.7), rgba(13, 20, 17, 0.82) var(--hero-text-edge), rgba(13, 20, 17, 0.35) calc(var(--hero-text-edge) + 12vw), rgba(13, 20, 17, 0) calc(var(--hero-text-edge) + 26vw)),
+    linear-gradient(180deg, rgba(13, 20, 17, 0.45) 0%, rgba(13, 20, 17, 0) 14%, rgba(13, 20, 17, 0) 72%, var(--r-night) 100%);
 }
 .resort-hero-photo .resort-photo-note { left: auto; right: var(--r-pad); bottom: 24px; width: auto; z-index: 1; }
 .resort-hero-copy {
@@ -460,6 +468,13 @@ body:has(.resort) .toast-banner p { color: #e4e7e5; font-size: 13px; }
   .resort-membership img { width: 120px; }
   .resort-page-hero { padding-top: 140px; }
   .resort-hero-photo .resort-photo-note { top: 108px; bottom: auto; left: var(--r-pad); right: var(--r-pad); }
+  /* The text spans the full width here, so the photo becomes a band across the top half of the hero, fading down
+     into solid night behind the text. */
+  .resort-hero-photo { inset: var(--r-header-h) 0 auto; height: 50%; }
+  .resort-hero-photo img { object-position: 70% center; }
+  .resort-hero-photo::after {
+    background: linear-gradient(180deg, rgba(13, 20, 17, 0.1) 0%, rgba(13, 20, 17, 0) 35%, rgba(13, 20, 17, 0.75) 80%, var(--r-night) 100%);
+  }
 }
 @media (max-width: 560px) {
   .resort-brand { gap: 10px; }
