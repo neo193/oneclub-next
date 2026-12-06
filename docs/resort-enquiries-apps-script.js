@@ -3,9 +3,10 @@
  *
  * Receives enquiries from the resort website (sent by the website's server, never the browser) and
  * appends one row per enquiry to a tab of the Google Sheet it is attached to:
- *   - stay enquiries (resort.oneclub.net.in/enquire)        → "Enquiries"
- *   - venue enquiries (resort.oneclub.net.in/celebrations)  → "Venue enquiries"
- *   - day visits (resort.oneclub.net.in/activities)          → "Day visits"
+ *   - stay enquiries (/stay, and /enquire?type=stay)          → "Enquiries"
+ *   - venue enquiries (/celebrations, and /enquire?type=venue) → "Venue enquiries"
+ *   - day visits (/activities, and /enquire?type=day)          → "Day visits"
+ * The tab is chosen by the enquiry's `kind`, not by the page, so a form can appear on any page.
  * Each tab is created, with its headings, on its first enquiry.
  *
  * Setup: docs/live-setup-runbook.md, section 6e. In short:

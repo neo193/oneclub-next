@@ -278,7 +278,11 @@ from it, relaxing, unhurried; feel premium without saying "premium" or "luxury".
   slots with no matching photo stay placeholders until the next shoot (2026-12-06: zipline, ATV, game room, rain dance,
   badminton, cricket, the lakeside lawn and wedding setup, villa interiors). Alt text (`label`) must describe the actual photo. Unconfirmed facts are shown in [brackets]
   (villa details on `/stay`). `noindex` until `RESORT_INDEXABLE` is flipped at launch.
-- Enquiries (the site's only backend): `/enquire` (stays), `/celebrations` (venue: occasion from
+- Enquiries (the site's only backend): three self-contained forms, each bound to its own server action:
+  stay (`ResortEnquiryForm`, action in `enquire/actions.ts`, on `/stay#stay-enquiry`), venue and day visit. `/enquire`
+  is a chooser (`ResortEnquiryChooser`, options in `src/lib/resort/enquiry-types.ts`, `?type=stay|venue|day`) that
+  shows the same forms. The sheet tab follows the form's `kind`, not the page, so moving a form needs no script change.
+  Original description: `/enquire` (stays), `/celebrations` (venue: occasion from
   `src/lib/resort/venue.ts`, dates, guests) and `/activities` (day visits: ticked options from
   `src/lib/resort/activities.ts`) → server actions in `<page>/actions.ts`,
   sharing `src/lib/resort/enquiry-sheet.ts` (validation, honeypot, `sendToSheet(kind, …)`) → POST to a Google Apps

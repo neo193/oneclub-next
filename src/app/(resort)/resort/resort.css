@@ -411,6 +411,49 @@
 .resort-form .resort-button { cursor: pointer; }
 .resort-form .resort-button:disabled { opacity: 0.6; cursor: progress; }
 
+/* "Enquire now": choose stay, celebration or day visit; the matching form appears below */
+.resort-choice { margin: 0 0 48px; padding: 0; border: 0; min-width: 0; }
+.resort-choice legend {
+  margin-bottom: 24px;
+  padding: 0;
+  font-family: var(--font-resort-serif), serif;
+  font-size: clamp(28px, 3vw, 36px);
+  font-weight: 300;
+  color: var(--r-mist);
+}
+.resort-choice-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.resort-choice-option {
+  position: relative;
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  padding: 26px 56px 26px 24px;
+  border: 1px solid var(--r-moss);
+  background: var(--r-canopy);
+  cursor: pointer;
+  transition: border-color 0.3s ease, background 0.3s ease;
+}
+.resort-choice-option input { position: absolute; opacity: 0; pointer-events: none; }
+.resort-choice-option strong { font-family: var(--font-resort-serif), serif; font-size: 26px; font-weight: 400; color: var(--r-mist); }
+.resort-choice-option span { font-size: 15px; line-height: 1.6; color: var(--r-text); }
+.resort-choice-option::after {
+  content: "";
+  position: absolute;
+  top: 26px;
+  right: 22px;
+  width: 16px;
+  height: 16px;
+  border: 1px solid var(--r-lichen);
+  border-radius: 50%;
+  transition: background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+}
+.resort-choice-option:hover { border-color: var(--r-lichen); }
+.resort-choice-option:has(input:checked) { border-color: var(--r-silver); background: #212e28; }
+.resort-choice-option:has(input:checked)::after { border-color: var(--r-silver); background: var(--r-silver); box-shadow: inset 0 0 0 3px #212e28; }
+.resort-choice-option:has(input:focus-visible) { outline: 1px solid var(--r-silver); outline-offset: 3px; }
+.resort-choice-hint { font-size: 15px; color: var(--r-muted); }
+.resort-choice-form { scroll-margin-top: 24px; animation: resort-rise 0.7s var(--r-ease) both; }
+
 /* The shared banner (ToastProvider), in silver on resort pages */
 body:has(.resort) .toast-banner { border-color: var(--r-moss, #34433a); background: rgba(13, 20, 17, 0.97); }
 body:has(.resort) .toast-indicator { background: #bfc4c3; }
@@ -566,6 +609,7 @@ body:has(.resort) .toast-banner p { color: #e4e7e5; font-size: 13px; }
   .resort-footer { grid-template-columns: minmax(0, 1fr); }
   .resort-chapter-reverse .resort-photo { order: 0; }
   .resort-card-grid { grid-template-columns: minmax(0, 1fr); }
+  .resort-choice-grid { grid-template-columns: minmax(0, 1fr); }
   .resort-card .resort-photo { aspect-ratio: 4 / 3; }
   .resort-details-wide { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .resort-membership img { width: 120px; }

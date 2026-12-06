@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ResortEnquiryForm } from "@/components/resort/resort-enquiry-form";
 import { ResortPhoto } from "@/components/resort/resort-photo";
 
 export const metadata: Metadata = {
@@ -20,6 +21,9 @@ export default function ResortStayPage() {
       <p className="resort-eyebrow">Stay</p>
       <h1>The villa,<br /><em>among the trees.</em></h1>
       <p className="resort-lead">While the rest of the estate is restored, guests stay in the villa — a private house among the trees.</p>
+      <div className="resort-actions">
+        <a className="resort-button" href="#stay-enquiry">Enquire about a stay</a>
+      </div>
     </section>
 
     <section className="resort-section resort-chapter">
@@ -41,9 +45,13 @@ export default function ResortStayPage() {
       <p className="resort-note-text">New places to stay are planned as the estate is restored. We will share them here as they open.</p>
     </section>
 
-    <section className="resort-section resort-closing">
-      <h2>Plan <em>your stay.</em></h2>
-      <a className="resort-button" href="/enquire">Enquire now</a>
+    <section className="resort-section resort-enquire" id="stay-enquiry">
+      <div className="resort-enquire-head">
+        <p className="resort-eyebrow">Enquire about a stay</p>
+        <h2>Plan <em>your stay.</em></h2>
+        <p className="resort-lead">Tell us when you would like to stay and who is coming. We will reply personally with availability and the details of your stay.</p>
+      </div>
+      <ResortEnquiryForm />
     </section>
   </>;
 }
