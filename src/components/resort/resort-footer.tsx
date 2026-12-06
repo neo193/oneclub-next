@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { ResortFooterLinks } from "@/components/resort/resort-footer-links";
 
 export function ResortFooter() {
   return (
@@ -10,13 +11,7 @@ export function ResortFooter() {
           <span>by One Club · Bangalore</span>
         </div>
       </div>
-      <nav className="resort-footer-links" aria-label="Footer">
-        <a href="/estate">The estate</a>
-        <a href="/stay">Stay</a>
-        <a href="/celebrations">Celebrations</a>
-        <a href="/activities">Activities</a>
-        <a href="/enquire">Enquire now</a>
-      </nav>
+      <ResortFooterLinks />
       <div className="resort-footer-legal">
         <span>© {new Date().getFullYear()} The Lake Shore by One Club</span>
       </div>

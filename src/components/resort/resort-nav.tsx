@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { currentFor, useResortPath } from "@/components/resort/use-resort-path";
 
 type ResortNavProps = { membershipHref: string };
 
@@ -14,6 +15,7 @@ const pages = [
 /** Full menu on wide screens; a menu button with a full-screen panel below 1280px. */
 export function ResortNav({ membershipHref }: ResortNavProps) {
   const [open, setOpen] = useState(false);
+  const path = useResortPath();
   const toggleRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
 
@@ -39,9 +41,9 @@ export function ResortNav({ membershipHref }: ResortNavProps) {
 
   return <>
     <nav className="resort-nav" aria-label="Main">
-      {pages.map((page) => <a key={page.href} href={page.href}>{page.label}</a>)}
+      {pages.map((page) => <a key={page.href} href={page.href} aria-current={currentFor(path, page.href)}>{page.label}</a>)}
       <a className="resort-nav-gold" href={membershipHref}>Membership</a>
-      <a className="resort-button resort-button-small" href="/enquire">Enquire now</a>
+      <a className="resort-button resort-button-small" href="/enquire" aria-current={currentFor(path, "/enquire")}>Enquire now</a>
     </nav>
 
     <button
@@ -60,10 +62,10 @@ export function ResortNav({ membershipHref }: ResortNavProps) {
 
     <div id="resort-menu" ref={panelRef} className="resort-menu" hidden={!open}>
       <nav aria-label="Main">
-        {pages.map((page) => <a key={page.href} href={page.href}>{page.label}</a>)}
+        {pages.map((page) => <a key={page.href} href={page.href} aria-current={currentFor(path, page.href)}>{page.label}</a>)}
         <a className="resort-nav-gold" href={membershipHref}>Membership</a>
       </nav>
-      <a className="resort-button" href="/enquire">Enquire now</a>
+      <a className="resort-button" href="/enquire" aria-current={currentFor(path, "/enquire")}>Enquire now</a>
     </div>
   </>;
 }

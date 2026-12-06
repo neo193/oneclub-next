@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { Cormorant_Garamond } from "next/font/google";
 import { ResortFooter } from "@/components/resort/resort-footer";
 import { ResortHeader } from "@/components/resort/resort-header";
+import { ResortMotion } from "@/components/resort/resort-motion";
 import { RESORT_INDEXABLE } from "@/lib/resort/site";
 import "./resort.css";
 
@@ -26,6 +27,7 @@ export default function ResortLayout({ children }: { children: ReactNode }) {
       <ResortHeader />
       <main>{children}</main>
       <ResortFooter />
+      <ResortMotion />
     </div>
   );
 }

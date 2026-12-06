@@ -262,6 +262,16 @@ from it, relaxing, unhurried; feel premium without saying "premium" or "luxury".
   `#bfc4c3` accent, Cormorant Garamond headings (`--font-resort-serif`) + DM Sans. **Silver logo
   (`oneclub-logo-silver-transparent.png`) for the resort; gold only for membership** (gold "Membership" link,
   membership panels).
+- Navigation marks the current page with `aria-current="page"` (header, full-screen menu, footer) via
+  `useResortPath()` (`src/components/resort/use-resort-path.ts`, strips the `/resort` rewrite prefix). Styled in the
+  "Motion" section of `resort.css`: underline + brighter text on desktop, silver italics with a rule in the menu.
+- Motion (2026-12-06): CSS load-in for the header, hero photo (settle from 1.06) and hero lines (staggered);
+  scroll reveals via `ResortMotion` (`src/components/resort/resort-motion.tsx`, `TARGETS` list; only hides
+  elements that start below the fold; nothing without JS); hover underlines and a slight card photo zoom.
+  All of it is off under `prefers-reduced-motion`. Keep new motion subtle and slow (`--r-ease`).
+- Local testing: the resort only renders for host `resort.oneclub.net.in`. Run a production build (`next build` +
+  `next start`; the dev server blocks its JS for that host) and use Chrome with
+  `--host-resolver-rules="MAP resort.oneclub.net.in 127.0.0.1"` → `http://resort.oneclub.net.in:<port>/`.
 - Photos: `ResortPhoto` shows a toned placeholder until given `src`. Originals (60 MP) live outside the repo in
   `D:\One Club\Lake Shore` (owner's picks from `Resort Images`); web copies go in `public/assets/resort/` at
   1800 px wide (hero 2560), JPEG q78, **metadata stripped** (no GPS). Only place a photo where it shows that thing;
@@ -357,3 +367,13 @@ supabase/functions/    razorpay-payments, account-deletion, send-emails (Deno ed
   edits `/staff/tiers`): make the tier short summary required in `save_membership_tier` when the description
   is longer than ~160 characters. Without it the home page card line-clamps the description at 4 lines and
   can cut mid-sentence. Enforce it in the DB (new migration), not just the form.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+# This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
