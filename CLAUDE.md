@@ -180,7 +180,10 @@ parked and unused — never build on it. The new system uses `property_reservati
 - Member `/portal/reservations`: `get_reservable_properties`, `request_property_reservation` (active members only;
   limits: 2 upcoming stays, 4 upcoming visits, no overlapping stays, ≥1 h ahead, ≤180 days, stays ≤30 nights),
   `list_my_property_reservations`, `cancel_my_property_reservation`, `answer_property_reservation_alternative`.
-  `?property=<id>` preselects a property. Reference codes look like `R-7K3M9Q`.
+  `?property=<id>` preselects a property; `?partner=<name>` pre-fills the picker search. The picker (`PropertyPicker`) is a
+  search + category chips + Stays/Visits filter over a compact scrolling list, built for 25+ properties. Benefits cards
+  show "Request reservation" when the partner has reservable locations (matched by partner name, since the catalogue
+  has no partner id) and "Reserve" on each reservable location. Reference codes look like `R-7K3M9Q`.
 - Property: emailed private link `/reservation-response?token=…` (token hash on the row, expires 3 days after the
   visit; anon RPCs `get_property_reservation_by_token` / `respond_property_reservation_by_token`): confirm, suggest
   another time, or decline. No partner accounts. Reply due in 4 h (visits) / 24 h (stays), capped before the visit.

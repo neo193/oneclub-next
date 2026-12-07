@@ -31,8 +31,64 @@ function ReservationTimes({ kind, start, end, muted = false }: { kind: VisitType
 }
 const PAGE_SIZE = 5;
 
-export function PropertyReservationsView({ properties, initialReservations, initialPropertyId, initialError, access }: {
-  properties: ReservableProperty[]; initialReservations: MyPropertyReservation[]; initialPropertyId?: string; initialError?: string; access?: MyReservationAccess | null;
+const visitBadges = (types: VisitType[]) => types.map((type) => <span className="property-picker-badge-next" key={type}>{type === "stay" ? "Stay" : "Visit"}</span>);
+
+// Searchable property chooser for many properties: text search across name, partner, category and
+// address, category chips, and a stay/visit filter. Collapses to the chosen property once selected.
+function PropertyPicker({ properties, selected, onSelect, initialQuery }: { properties: ReservableProperty[]; selected?: ReservableProperty; onSelect: (id: string) => void; initialQuery?: string }) {
+  const [query, setQuery] = useState(initialQuery || "");
+  const [category, setCategory] = useState("");
+  const [kind, setKind] = useState<VisitType | "">("");
+  const [browsing, setBrowsing] = useState(!selected);
+  const categories = useMemo(() => [...new Set(properties.map((item) => item.category.trim()))].sort((a, b) => a.localeCompare(b, "en-IN")), [properties]);
+  const offersBoth = properties.some((item) => item.visit_types.includes("stay")) && properties.some((item) => item.visit_types.includes("visit"));
+  const matches = useMemo(() => {
+    const search = query.trim().toLowerCase();
+    return properties.filter((item) => (!category || item.category.trim() === category) && (!kind || item.visit_types.includes(kind))
+      && (!search || [item.property_name, item.partner_name, item.category, item.address].some((value) => value.toLowerCase().includes(search))));
+  }, [properties, query, category, kind]);
+
+  if (selected && !browsing) return <div className="property-picker-selected-next">
+    <div>
+      <p className="eyebrow compact">Property</p>
+      <strong>{selected.property_name}</strong>
+      <small>{selected.partner_name !== selected.property_name ? `${selected.partner_name} · ` : ""}{selected.category}</small>
+      <small>{selected.address}</small>
+      <div className="property-picker-badges-next">{visitBadges(selected.visit_types)}</div>
+    </div>
+    <button className="text-button" type="button" onClick={() => setBrowsing(true)}>Change</button>
+  </div>;
+
+  return <div className="property-picker-next">
+    <label>Find a property<input type="search" value={query} onChange={(change) => setQuery(change.target.value)} placeholder="Search by name, partner, area or category" /></label>
+    {(categories.length > 1 || offersBoth) && <div className="property-picker-chips-next" role="group" aria-label="Filter properties">
+      {categories.length > 1 && <>
+        <button type="button" aria-pressed={!category} onClick={() => setCategory("")}>All</button>
+        {categories.map((item) => <button type="button" key={item} aria-pressed={category === item} onClick={() => setCategory(category === item ? "" : item)}>{item}</button>)}
+      </>}
+      {offersBoth && <span className="property-picker-kind-next">
+        <button type="button" aria-pressed={kind === "stay"} onClick={() => setKind(kind === "stay" ? "" : "stay")}>Stays</button>
+        <button type="button" aria-pressed={kind === "visit"} onClick={() => setKind(kind === "visit" ? "" : "visit")}>Visits</button>
+      </span>}
+    </div>}
+    <p className="property-picker-count-next" aria-live="polite">{matches.length} {matches.length === 1 ? "property" : "properties"}</p>
+    <ul className="property-picker-list-next">
+      {matches.length === 0 ? <li className="property-picker-empty-next">No properties match. Try another search or category.</li> : matches.map((item) => <li key={item.property_id}>
+        <button type="button" aria-pressed={selected?.property_id === item.property_id} onClick={() => { onSelect(item.property_id); setBrowsing(false); }}>
+          <span className="property-picker-text-next">
+            <strong>{item.property_name}</strong>
+            <small>{[item.partner_name !== item.property_name ? item.partner_name : null, item.category, item.address].filter(Boolean).join(" · ")}</small>
+          </span>
+          <span className="property-picker-badges-next">{visitBadges(item.visit_types)}</span>
+        </button>
+      </li>)}
+    </ul>
+    {selected && <button className="text-button" type="button" onClick={() => setBrowsing(false)}>Keep {selected.property_name}</button>}
+  </div>;
+}
+
+export function PropertyReservationsView({ properties, initialReservations, initialPropertyId, initialQuery, initialError, access }: {
+  properties: ReservableProperty[]; initialReservations: MyPropertyReservation[]; initialPropertyId?: string; initialQuery?: string; initialError?: string; access?: MyReservationAccess | null;
 }) {
   const { notify } = useToast();
   const [reservations, setReservations] = useState(initialReservations);
@@ -55,7 +111,6 @@ export function PropertyReservationsView({ properties, initialReservations, init
   const pages = Math.max(1, Math.ceil(visible.length / PAGE_SIZE));
   const current = Math.min(page, pages);
   const paged = visible.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE);
-  const partners = useMemo(() => [...new Set(properties.map((item) => item.partner_name))], [properties]);
 
   async function reload() {
     const { data, error } = await createClient().rpc("list_my_property_reservations");
@@ -128,14 +183,8 @@ export function PropertyReservationsView({ properties, initialReservations, init
         {access?.paused ? <p className="reservation-paused-next">Your reservation access is paused after two missed or misused reservations. Please contact our concierge through <a href="/portal/support?category=reservation_change">Support</a> to have it reviewed.</p> : access?.strikes ? <p className="reservation-strike-next">A missed reservation is on your record from the last 180 days. A second one pauses reservation access until concierge reviews it.</p> : null}
         {access?.paused ? null : properties.length === 0 ? <p>No partner properties are taking reservations through One Club yet. For anything else, contact concierge through Support.</p> :
         <form className="event-reserve-form reservation-form-next" onSubmit={submit} key={formVersion}>
-          <label>Property
-            <select value={propertyId} onChange={(change) => chooseProperty(change.target.value)} required>
-              <option value="">Choose a property…</option>
-              {partners.map((partner) => <optgroup key={partner} label={partner}>{properties.filter((item) => item.partner_name === partner).map((item) => <option key={item.property_id} value={item.property_id}>{item.property_name}</option>)}</optgroup>)}
-            </select>
-          </label>
+          <PropertyPicker properties={properties} selected={property} onSelect={chooseProperty} initialQuery={initialQuery} />
           {property && <>
-            <p className="reservation-address-next">{property.address}</p>
             {property.visit_types.length > 1 && <div className="booking-filters reservation-kind-next" role="group" aria-label="Reservation type">
               <button className={`booking-filter ${kind === "stay" ? "active" : ""}`} type="button" onClick={() => setKindChoice("stay")}>Stay</button>
               <button className={`booking-filter ${kind === "visit" ? "active" : ""}`} type="button" onClick={() => setKindChoice("visit")}>Day visit / appointment</button>

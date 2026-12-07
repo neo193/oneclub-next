@@ -933,3 +933,35 @@
 .reservation-card-next.status-attended { border-left-color: #8fbd7c; }
 .reservation-card-next.status-no_show { border-left-color: #e78b78; }
 .reservation-card-next.status-no_show .reservation-status-next { color: #e78b78; }
+/* Property picker on /portal/reservations. */
+.property-picker-next { display: grid; gap: 10px; }
+.property-picker-next input[type="search"] { display: block; width: 100%; height: 46px; margin-top: 6px; padding: 0 12px; border: 1px solid var(--line); background: #0b0a09; color: var(--cream); font: 400 14px var(--font-sans), sans-serif; letter-spacing: 0; text-transform: none; }
+.property-picker-next input[type="search"]:focus { border-color: var(--gold); outline: none; }
+.property-picker-chips-next { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.property-picker-chips-next button { padding: 6px 11px; border: 1px solid var(--line); background: transparent; color: var(--muted); font: 600 9px var(--font-sans), sans-serif; letter-spacing: 0.12em; text-transform: uppercase; cursor: pointer; }
+.property-picker-chips-next button[aria-pressed="true"] { border-color: var(--gold); background: rgba(185, 154, 98, 0.1); color: var(--gold-light); }
+.property-picker-kind-next { display: inline-flex; gap: 6px; margin-left: auto; }
+.property-picker-count-next { margin: 0; color: var(--muted-dark); font-size: 10px; letter-spacing: 0.08em; }
+.property-picker-list-next { display: grid; gap: 6px; max-height: 380px; margin: 0; padding: 0 4px 0 0; overflow-y: auto; list-style: none; }
+.property-picker-list-next button { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; width: 100%; padding: 10px 14px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.015); color: var(--cream); text-align: left; cursor: pointer; transition: border-color 0.2s, background 0.2s; }
+.property-picker-list-next button:hover,
+.property-picker-list-next button[aria-pressed="true"] { border-color: var(--gold); background: rgba(185, 154, 98, 0.07); }
+.property-picker-list-next strong { font: 16px/1.25 var(--font-serif), serif; }
+.property-picker-selected-next strong { font: 18px/1.25 var(--font-serif), serif; }
+.property-picker-list-next small,
+.property-picker-selected-next small { display: block; color: var(--muted); font-size: 11px; letter-spacing: 0; text-transform: none; }
+.property-picker-empty-next { padding: 14px; border: 1px dashed var(--line); color: var(--muted); font-size: 12px; }
+.property-picker-badges-next { display: flex; gap: 6px; margin-top: 4px; }
+.property-picker-list-next .property-picker-badges-next { margin-top: 0; }
+.property-picker-text-next { display: grid; gap: 2px; min-width: 0; }
+.property-picker-text-next small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.property-picker-badge-next { padding: 2px 7px; border: 1px solid var(--line-strong); color: var(--gold-light); font-size: 8px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; }
+.property-picker-selected-next { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; padding: 14px; border: 1px solid var(--gold); background: rgba(185, 154, 98, 0.06); }
+.property-picker-selected-next > div { display: grid; gap: 3px; }
+/* Benefits page: reservation entry points. */
+.benefit-reserve-next { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 14px 0 4px; }
+.benefit-reserve-next .button { min-height: 40px; padding: 0 16px; font-size: 10px; }
+.benefit-reserve-next small { color: var(--muted); font-size: 11px; }
+.benefit-location-reserve-next { display: inline-block; margin-top: 6px; color: var(--gold-light); font-size: 9px; font-weight: 600; letter-spacing: 0.14em; text-decoration: underline; text-underline-offset: 3px; text-transform: uppercase; }
+.benefits-guidance-actions-next { display: flex; flex-wrap: wrap; gap: 10px; }
+@media (max-width: 700px) { .property-picker-kind-next { margin-left: 0; } }

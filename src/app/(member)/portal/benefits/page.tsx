@@ -23,7 +23,10 @@ export default async function MemberBenefitsPage() {
   }
   const supabase = await createClient();
 
-  const catalogue = await supabase.rpc("get_active_member_benefit_catalogue");
+  const [catalogue, reservable] = await Promise.all([
+    supabase.rpc("get_active_member_benefit_catalogue"),
+    supabase.rpc("get_reservable_properties"),
+  ]);
   const fallback = catalogue.error ? await supabase.rpc("get_active_member_benefits") : null;
   const error = catalogue.error && fallback?.error ? fallback.error : null;
   const benefits: MemberBenefitCatalogueItem[] = catalogue.error
@@ -44,7 +47,7 @@ export default async function MemberBenefitsPage() {
       {error ? (
         <p className="access-message" role="alert">We could not load member benefits. Please refresh the page or contact Member Support if the problem continues. Technical detail: {error.message}</p>
       ) : (
-        <BenefitsCatalogue benefits={benefits} />
+        <BenefitsCatalogue benefits={benefits} reservable={reservable.data || []} />
       )}
     </section>
   );

@@ -9,9 +9,9 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default async function MemberReservationsPage({ searchParams }: { searchParams: Promise<{ property?: string }> }) {
+export default async function MemberReservationsPage({ searchParams }: { searchParams: Promise<{ property?: string; partner?: string }> }) {
   const profile = await requireProfile("/portal/reservations");
-  const { property } = await searchParams;
+  const { property, partner } = await searchParams;
   if (profile.membership_state !== "active") {
     return <section className="section member-page">
       <p className="eyebrow"><span />PARTNER RESERVATIONS</p>
@@ -30,6 +30,6 @@ export default async function MemberReservationsPage({ searchParams }: { searchP
     <p className="eyebrow"><span />PARTNER RESERVATIONS</p>
     <h1>Reservations</h1>
     <p className="page-intro">Request a stay, day visit or appointment at a partner property. The property confirms directly, usually within a few hours, and our concierge follows up if they have not replied.</p>
-    <PropertyReservationsView properties={propertiesRes.data || []} initialReservations={reservationsRes.data || []} initialPropertyId={property} access={accessRes.data ?? null} initialError={error ? `Reservations could not be loaded: ${error}` : ""} />
+    <PropertyReservationsView properties={propertiesRes.data || []} initialReservations={reservationsRes.data || []} initialPropertyId={property} initialQuery={partner} access={accessRes.data ?? null} initialError={error ? `Reservations could not be loaded: ${error}` : ""} />
   </section>;
 }
