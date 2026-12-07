@@ -573,8 +573,12 @@
 .refund-failure-next { margin-top: 8px !important; color: #e78b78 !important; }
 .reservation-settings-next { display: grid; gap: 10px; margin: 4px 0 0; padding: 16px; border: 1px solid var(--line); }
 .reservation-settings-next legend { padding: 0 6px; color: var(--gold-light); font-size: 10px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; }
-.reservation-settings-next label { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 12px; }
-.reservation-settings-next select { margin-left: auto; min-width: 140px; }
+/* "fieldset." raises specificity above the generic .partner-form-next label/input rules, which would
+   otherwise stretch the tick-boxes to full width. */
+fieldset.reservation-settings-next label { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 10px; color: var(--cream); font-size: 12px; letter-spacing: normal; text-transform: none; cursor: pointer; }
+fieldset.reservation-settings-next input[type="checkbox"] { width: 16px; height: 16px; min-width: 0; min-height: 0; margin: 0; padding: 0; accent-color: var(--gold); cursor: pointer; }
+fieldset.reservation-settings-next label.reservation-guests-next { grid-template-columns: minmax(0, 1fr) minmax(160px, 220px); margin-top: 4px; color: var(--muted); cursor: default; }
+@media (max-width: 700px) { fieldset.reservation-settings-next label.reservation-guests-next { grid-template-columns: 1fr; } }
 .reservation-settings-next small { color: var(--muted-dark); font-size: 10px; line-height: 1.6; }
 .concierge-overdue-next { margin: 16px 0 0; padding: 12px 14px; border-left: 2px solid #e78b78; color: #e78b78; font-size: 12px; }
 .concierge-card-next { display: grid; grid-template-columns: minmax(220px,.9fr) minmax(0,1.5fr) auto; align-items: start; gap: 24px; padding: 26px; border: 1px solid var(--line); border-left: 3px solid var(--gold); background: rgba(255,255,255,.015); }

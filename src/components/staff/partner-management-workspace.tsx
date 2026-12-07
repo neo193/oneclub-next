@@ -66,7 +66,7 @@ function ReservationSettingsFields({ property }: { property?: Pick<ManagedPartne
     <legend>Member reservations</legend>
     <label><input type="checkbox" name="visit_types" value="stay" defaultChecked={types.includes("stay")} /> Stays (check-in and check-out)</label>
     <label><input type="checkbox" name="visit_types" value="visit" defaultChecked={types.includes("visit")} /> Visits and appointments (date and time)</label>
-    <label>Guests allowed with the member<select name="max_guests" defaultValue={String(property?.max_guests ?? 0)}>{Array.from({ length: 11 }, (_, count) => <option key={count} value={count}>{count === 0 ? "Member only" : count}</option>)}</select></label>
+    <label className="reservation-guests-next">Guests allowed with the member<select name="max_guests" defaultValue={String(property?.max_guests ?? 0)}>{Array.from({ length: 11 }, (_, count) => <option key={count} value={count}>{count === 0 ? "Member only" : count}</option>)}</select></label>
     <small>Leave both unticked if this location does not take reservations through One Club. A reservation email or phone is required to accept them.</small>
   </fieldset>;
 }
