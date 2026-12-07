@@ -889,3 +889,32 @@
 .reservation-alternative-next .booking-card-actions { display: flex; align-items: center; gap: 14px; margin-top: 10px; }
 .event-cancel-field-next { display: grid; gap: 8px; color: var(--muted); font-size: 12px; }
 .event-cancel-field-next textarea { min-height: 84px; padding: 11px 12px; border: 1px solid var(--line); background: #0b0a09; color: var(--cream); font: inherit; resize: vertical; }
+/* Reservation cards in My Reservations (/portal/reservations). */
+.reservation-card-next { display: grid; gap: 12px; padding: 18px; border: 1px solid var(--line); border-left: 2px solid var(--line-strong); background: rgba(255, 255, 255, 0.015); }
+.reservation-card-next.status-confirmed { border-left-color: #8fbd7c; }
+.reservation-card-next.status-alternative_proposed { border-left-color: var(--gold); }
+.reservation-card-next.status-declined,
+.reservation-card-next.status-expired,
+.reservation-card-next.status-cancelled { border-left-color: var(--muted-dark); }
+.reservation-card-head-next { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.reservation-status-next { color: var(--gold-light); font-size: 9px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; }
+.reservation-card-next.status-confirmed .reservation-status-next { color: #a9d39a; }
+.reservation-ref-next { color: var(--muted-dark); font-size: 10px; letter-spacing: 0.08em; }
+.reservation-card-next h3 { margin: 0; font: 21px/1.2 var(--font-serif), serif; }
+.reservation-meta-next { margin: -6px 0 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
+.reservation-times-next { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; margin: 0; border: 1px solid var(--line); background: var(--line); }
+.reservation-times-next.single { grid-template-columns: 1fr; }
+.reservation-times-next > div { padding: 10px 12px; background: #11100d; }
+.reservation-times-next dt { color: var(--muted-dark); font-size: 8px; letter-spacing: 0.14em; text-transform: uppercase; }
+.reservation-times-next dd { margin: 4px 0 0; color: var(--cream); font-size: 13px; }
+.reservation-times-next dd small { display: block; margin-top: 2px; color: var(--muted); font-size: 11px; }
+.reservation-times-next.muted dd { color: var(--muted-dark); text-decoration: line-through; text-decoration-color: rgba(170, 162, 152, 0.5); }
+.reservation-times-next.muted dd small { color: var(--muted-dark); }
+.reservation-quote-next { margin: 0; color: var(--cream); font-size: 12px; line-height: 1.6; }
+.reservation-quote-next span { display: block; color: var(--muted-dark); font-size: 8px; letter-spacing: 0.14em; text-transform: uppercase; }
+.reservation-suggestion-next { display: grid; gap: 10px; padding: 14px; border: 1px solid rgba(185, 154, 98, 0.35); background: rgba(185, 154, 98, 0.06); }
+.reservation-suggestion-label-next { margin: 0; color: var(--gold-light); font-size: 9px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; }
+.reservation-suggestion-next .reservation-times-next > div { background: #15130f; }
+.reservation-suggestion-actions-next { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.reservation-suggestion-actions-next .button { min-height: 40px; padding: 0 12px; font-size: 10px; }
+.reservation-card-foot-next { display: flex; justify-content: flex-end; padding-top: 10px; border-top: 1px solid var(--line); }

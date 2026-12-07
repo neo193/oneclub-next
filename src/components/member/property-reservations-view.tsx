@@ -14,6 +14,21 @@ const statusLabel: Record<MyPropertyReservation["status"], string> = {
   cancelled: "Cancelled", expired: "No response in time", completed: "Completed",
 };
 const openStatuses = ["requested", "alternative_proposed", "confirmed"];
+// Compact card times: "Mon 21 Dec" over "12:00 pm"; the year only when it is not this year.
+function cardDate(value: string | null) {
+  if (!value) return { day: "—", time: "" };
+  const date = new Date(value);
+  const year = (d: Date) => new Intl.DateTimeFormat("en-GB", { year: "numeric", timeZone: "Asia/Kolkata" }).format(d);
+  const day = new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", ...(year(date) !== year(new Date()) ? { year: "numeric" } : {}), timeZone: "Asia/Kolkata" }).format(date).replace(",", "");
+  const time = new Intl.DateTimeFormat("en-IN", { hour: "numeric", minute: "2-digit", hour12: true, timeZone: "Asia/Kolkata" }).format(date);
+  return { day, time };
+}
+function ReservationTimes({ kind, start, end, muted = false }: { kind: VisitType; start: string | null; end: string | null; muted?: boolean }) {
+  const slots = kind === "stay" ? [["Check-in", start], ["Check-out", end]] as const : [["When", start]] as const;
+  return <dl className={`reservation-times-next${muted ? " muted" : ""}${slots.length === 1 ? " single" : ""}`}>
+    {slots.map(([label, value]) => { const { day, time } = cardDate(value); return <div key={label}><dt>{label}</dt><dd>{day}<small>{time}</small></dd></div>; })}
+  </dl>;
+}
 const PAGE_SIZE = 5;
 
 export function PropertyReservationsView({ properties, initialReservations, initialPropertyId, initialError }: {
@@ -155,25 +170,30 @@ export function PropertyReservationsView({ properties, initialReservations, init
         <button className={`booking-filter ${tab === "past" ? "active" : ""}`} type="button" onClick={() => { setTab("past"); setPage(1); }}>Past &amp; closed ({past.length})</button>
       </div>
       <div className="my-bookings">
-        {paged.length === 0 ? <p className="benefits-empty" style={{ margin: 0 }}>{tab === "upcoming" ? "No upcoming reservations." : "No past reservations."}</p> : paged.map((item) => <article className="my-booking-card" key={item.id}>
-          <span className="status-pill">{statusLabel[item.status]}{item.status === "cancelled" && item.cancelled_by === "club" ? " by One Club" : ""}</span>
-          <h3>{item.property_name}</h3>
-          <p>{item.partner_name} · {item.kind === "stay" ? `Stay · ${item.rooms} ${item.rooms === 1 ? "room" : "rooms"}` : item.service || "Visit"}</p>
-          <p>{item.kind === "stay" ? `${when(item.starts_at)} → ${when(item.ends_at)}` : when(item.starts_at)}</p>
-          {item.guest_names.length > 0 && <p>Guests: {item.guest_names.join(", ")}</p>}
-          <p>Reference {item.reference}</p>
-          {item.property_note && <p className="reservation-note-next">From the property: {item.property_note}</p>}
-          {item.status === "declined" && item.decline_reason && <p className="reservation-note-next">Reason: {item.decline_reason}</p>}
-          {item.status === "cancelled" && item.cancelled_by === "club" && item.cancellation_reason && <p className="reservation-note-next">Reason: {item.cancellation_reason}</p>}
-          {item.status === "alternative_proposed" && <div className="reservation-alternative-next">
-            <p>Suggested instead: <strong>{item.kind === "stay" ? `${when(item.proposed_starts_at)} → ${when(item.proposed_ends_at)}` : when(item.proposed_starts_at)}</strong></p>
-            <div className="booking-card-actions">
-              <button className="button button-primary" type="button" disabled={pending} onClick={() => answerAlternative(item, true)}>Accept</button>
-              <button className="text-button danger-text" type="button" disabled={pending} onClick={() => answerAlternative(item, false)}>Decline</button>
-            </div>
-          </div>}
-          {item.can_cancel && <div className="booking-card-footer"><span /><button className="text-button danger-text" type="button" disabled={pending} onClick={() => setCancelTarget(item)}>Cancel reservation</button></div>}
-        </article>)}
+        {paged.length === 0 ? <p className="benefits-empty" style={{ margin: 0 }}>{tab === "upcoming" ? "No upcoming reservations." : "No past reservations."}</p> : paged.map((item) => {
+          const reason = item.status === "declined" ? item.decline_reason : item.status === "cancelled" && item.cancelled_by === "club" ? item.cancellation_reason : null;
+          const suggested = item.status === "alternative_proposed";
+          return <article className={`reservation-card-next status-${item.status}`} key={item.id}>
+            <header className="reservation-card-head-next">
+              <span className="reservation-status-next">{statusLabel[item.status]}{item.status === "cancelled" && item.cancelled_by === "club" ? " by One Club" : ""}</span>
+              <span className="reservation-ref-next">{item.reference}</span>
+            </header>
+            <h3>{item.property_name}</h3>
+            <p className="reservation-meta-next">{[item.partner_name !== item.property_name ? item.partner_name : null, item.kind === "stay" ? `Stay · ${item.rooms} ${item.rooms === 1 ? "room" : "rooms"}` : item.service || "Visit", item.guest_names.length ? `with ${item.guest_names.join(", ")}` : "Member only"].filter(Boolean).join(" · ")}</p>
+            <ReservationTimes kind={item.kind} start={item.starts_at} end={item.ends_at} muted={suggested} />
+            {item.property_note && <p className="reservation-quote-next"><span>From the property</span>{item.property_note}</p>}
+            {reason && <p className="reservation-quote-next"><span>Reason</span>{reason}</p>}
+            {suggested && <div className="reservation-suggestion-next">
+              <p className="reservation-suggestion-label-next">The property suggested instead</p>
+              <ReservationTimes kind={item.kind} start={item.proposed_starts_at} end={item.proposed_ends_at} />
+              <div className="reservation-suggestion-actions-next">
+                <button className="button button-primary" type="button" disabled={pending} onClick={() => answerAlternative(item, true)}>Accept new time</button>
+                <button className="button button-secondary" type="button" disabled={pending} onClick={() => answerAlternative(item, false)}>Decline</button>
+              </div>
+            </div>}
+            {item.can_cancel && <footer className="reservation-card-foot-next"><button className="text-button danger-text" type="button" disabled={pending} onClick={() => setCancelTarget(item)}>Cancel reservation</button></footer>}
+          </article>;
+        })}
       </div>
       {pages > 1 && <nav className="booking-pagination" aria-label="Reservation pages">
         <button className="text-button" type="button" disabled={current === 1} onClick={() => setPage(current - 1)}>Previous</button>
