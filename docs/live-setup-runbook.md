@@ -47,6 +47,7 @@ Paste each file from `supabase/migrations/` into **SQL Editor** and run it. Each
 | 052 | `20261201_052_renewal_and_deletion_emails.sql` | Expiry fix for all tiers, renewal reminders, renewal-open and account-deleted emails |
 | 053 | `20261201_053_property_reservations.sql` | Partner property reservations (Phase A): tables, RPCs, 15-minute cron |
 | 054 | `20261207_054_reservation_verification_strikes.sql` | Reservations Phase B: digital card passes, /verify, attendance, strikes, flags |
+| 055 | `20261207_055_attendance_window_auto_no_show.sql` | Attendance opens 10 min before; automatic no-show; reservations cron every 5 min |
 
 Notes:
 - 046 will immediately mark any published event dated before today as **completed**.
@@ -230,4 +231,4 @@ to a Google Sheet. Code: `docs/resort-enquiries-apps-script.js`. Live only.
 | `oneclub-payment-window-reminders` | `20 * * * *` | Queues ~7-day and ~36-hour payment-window reminders |
 | `oneclub-refund-sync` | `*/5 * * * *` | Calls `razorpay-payments` to update processing refunds (only when any exist) |
 | `oneclub-membership-renewal-reminders` | `25 * * * *` | Queues ~30-day, ~7-day and ~36-hour renewal reminders |
-| `oneclub-property-reservations` | `*/15 * * * *` | Escalates overdue reservation replies, expires and completes reservations |
+| `oneclub-property-reservations` | `*/5 * * * *` (from 055) | Escalates overdue replies, expires unanswered requests, marks unrecorded attendance as no-show |

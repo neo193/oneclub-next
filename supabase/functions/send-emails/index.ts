@@ -199,6 +199,7 @@ const templates: Record<string, (p: Payload, site: string) => Email> = {
     paragraphs: [
       `Please confirm, suggest another time or decline using the button below by ${dateTime(text(p, "response_due_at"))}. If we have not heard from you by then, our concierge will call you.`,
       arrivalRules,
+      `Please keep this email: the same button is used to record whether the member attended, from 10 minutes before the reservation. If nothing is recorded, it is marked as “did not arrive” automatically ${text(p, "kind") === "stay" ? "at the end of the check-in day" : "one hour after the reservation time"}.`,
     ],
     details: reservationDetails(p, true),
     cta: { label: "Reply to this request", url: `${site}/reservation-response?token=${encodeURIComponent(text(p, "token"))}` },
@@ -301,12 +302,14 @@ const templates: Record<string, (p: Payload, site: string) => Email> = {
     };
   },
   reservation_strike: (p, site) => {
-    const misuse = text(p, "outcome") === "misuse", strikes = Number(p.strikes || 1);
+    const misuse = text(p, "outcome") === "misuse", auto = text(p, "via") === "auto", strikes = Number(p.strikes || 1);
     return {
       subject: misuse ? `Reservation ${text(p, "reference")}: reported by the property` : `Missed reservation at ${text(p, "property_name")}`,
       heading: misuse ? "The property reported a problem with your reservation." : "We were sorry to miss you.",
       paragraphs: [
-        misuse ? `${text(p, "property_name")} reported that the reservation was used without you being present. Reservations are personal and guests may only attend with you.` : `${text(p, "property_name")} recorded that you did not arrive for this reservation.`,
+        misuse ? `${text(p, "property_name")} reported that the reservation was used without you being present. Reservations are personal and guests may only attend with you.`
+          : auto ? `${text(p, "property_name")} did not record your arrival for this reservation, so it has been marked as missed. If you did attend, please let our concierge know and we will check with the property.`
+          : `${text(p, "property_name")} recorded that you did not arrive for this reservation.`,
         strikes >= 2 ? "This is your second missed or misused reservation in 180 days, so reservation access is now paused until our concierge has reviewed it." : "This counts as one strike. A second within 180 days pauses reservation access until our concierge reviews it. If you need to change plans, please cancel in the portal beforehand.",
         "If you believe this is a mistake, please contact our concierge through Support.",
       ],

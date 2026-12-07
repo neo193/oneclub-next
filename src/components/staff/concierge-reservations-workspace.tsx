@@ -20,7 +20,7 @@ const views: { value: View; label: string; statuses: ConciergeReservation["statu
 ];
 const flagLabel: Record<ReservationFlag["type"], string> = { paused: "Reservation access paused", strike: "Strike on record", late_cancellations: "Late cancellations", repeated_guest: "Repeated guest name" };
 const attendanceLabel = (row: ConciergeReservation) => row.status === "attended" ? "Attended" : row.misuse_reported ? "Not the member (misuse)" : "Did not arrive";
-const canMarkAttendance = (row: ConciergeReservation) => ["confirmed", "completed", "attended", "no_show"].includes(row.status) && Date.now() >= time(row.starts_at) - 2 * 3600 * 1000;
+const canMarkAttendance = (row: ConciergeReservation) => ["confirmed", "completed", "attended", "no_show"].includes(row.status) && Date.now() >= time(row.starts_at) - 10 * 60 * 1000;
 
 export function ConciergeReservationsWorkspace({ initialReservations, initialError }: { initialReservations: ConciergeReservation[]; initialError: string }) {
   const { notify } = useToast();
@@ -168,7 +168,7 @@ export function ConciergeReservationsWorkspace({ initialReservations, initialErr
           <h2>{row.property_name}</h2>
           <p>{row.partner_name} · {row.kind === "stay" ? `Stay, ${row.rooms} ${row.rooms === 1 ? "room" : "rooms"}` : row.service || "Visit"}</p>
           <p><strong>{row.kind === "stay" ? `${when(row.starts_at)} → ${when(row.ends_at)}` : when(row.starts_at)}</strong></p>
-          {(row.status === "attended" || row.status === "no_show") && <p className={`concierge-attendance-next ${row.status}`}>{attendanceLabel(row)}{row.attendance_marked_via ? ` · recorded by ${row.attendance_marked_via === "link" ? "the property" : "concierge"}` : ""}{row.strike_waived ? " · strike waived" : ""}</p>}
+          {(row.status === "attended" || row.status === "no_show") && <p className={`concierge-attendance-next ${row.status}`}>{attendanceLabel(row)}{row.attendance_marked_via ? ` · ${row.attendance_marked_via === "auto" ? "marked automatically (nothing recorded in time)" : `recorded by ${row.attendance_marked_via === "link" ? "the property" : "concierge"}`}` : ""}{row.strike_waived ? " · strike waived" : ""}</p>}
           {row.attendance_note && <p>Note: {row.attendance_note}</p>}
           {row.status === "alternative_proposed" && <p>Suggested: {row.kind === "stay" ? `${when(row.proposed_starts_at)} → ${when(row.proposed_ends_at)}` : when(row.proposed_starts_at)}</p>}
         </div>

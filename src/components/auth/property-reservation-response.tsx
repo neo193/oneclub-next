@@ -89,15 +89,18 @@ export function PropertyReservationResponse({ token }: { token: string | null })
       {action === "decline" && <label>Reason (shared with the member)<input name="reason" minLength={3} maxLength={300} required placeholder="e.g. Fully booked on these dates" /></label>}
       <label>{action === "decline" ? "Anything else (optional)" : "Note to the member (optional)"}<textarea name="note" maxLength={500} placeholder={action === "confirm" ? "e.g. Room held under the member's name; pay at the front desk" : ""} /></label>
       <button className={`button ${action === "decline" ? "button-danger" : "button-primary"}`} type="submit" disabled={pending}>{pending ? "Sending…" : action === "confirm" ? "Confirm reservation" : action === "propose" ? "Send suggested time" : "Decline request"}</button>
-    </form> : r.can_mark_attendance ? <AttendanceForm token={token!} onDone={load} /> : <p className="property-response-done-next">
+    </form> : r.can_mark_attendance ? <>
+      {r.attendance_auto && <p className="property-response-warning-next">Nothing was recorded by {when(r.attendance_deadline)}, so this was marked automatically as &ldquo;did not arrive&rdquo;. If the member did come, please correct it below.</p>}
+      <AttendanceForm token={token!} canMarkNoShow={r.can_mark_no_show} reservationTime={r.starts_at} onDone={load} />
+    </> : <p className="property-response-done-next">
       {r.status === "attended" ? "Attendance recorded: the member attended." : r.status === "no_show" ? `Attendance recorded: ${r.misuse_reported ? "the member was not present / someone else came" : "the member did not arrive"}.${r.attendance_note ? ` Note: ${r.attendance_note}` : ""}`
-        : r.status === "confirmed" ? `From ${when(r.attendance_from)} you can record here whether the member attended.` : "No action is needed on this page."} If anything changes, please contact the One Club concierge.</p>}
+        : r.status === "confirmed" ? `Attendance can be recorded here from ${when(r.attendance_from)}. If nothing is recorded by ${when(r.attendance_deadline)}, the reservation is marked as "did not arrive" automatically.` : "No action is needed on this page."} If anything changes, please contact the One Club concierge.</p>}
   </section>;
 }
 
 // After arrival time: record whether the member came. "Not the member" covers anyone else
 // arriving with the reservation, or guests turning up without the member.
-function AttendanceForm({ token, onDone }: { token: string; onDone: () => Promise<void> }) {
+function AttendanceForm({ token, canMarkNoShow, reservationTime, onDone }: { token: string; canMarkNoShow: boolean; reservationTime: string; onDone: () => Promise<void> }) {
   const { notify } = useToast();
   const [outcome, setOutcome] = useState<AttendanceOutcome>("attended");
   const [pending, setPending] = useState(false);
@@ -117,9 +120,10 @@ function AttendanceForm({ token, onDone }: { token: string; onDone: () => Promis
     <h4 className="verify-subhead-next">Did the member attend?</h4>
     <div className="booking-filters property-response-actions-next" role="group" aria-label="Attendance">
       <button className={`booking-filter ${outcome === "attended" ? "active" : ""}`} type="button" onClick={() => setOutcome("attended")}>Attended</button>
-      <button className={`booking-filter ${outcome === "no_show" ? "active" : ""}`} type="button" onClick={() => setOutcome("no_show")}>Did not arrive</button>
+      <button className={`booking-filter ${outcome === "no_show" ? "active" : ""}`} type="button" disabled={!canMarkNoShow} title={canMarkNoShow ? undefined : "Available from the reservation time"} onClick={() => setOutcome("no_show")}>Did not arrive</button>
       <button className={`booking-filter ${outcome === "misuse" ? "active" : ""}`} type="button" onClick={() => setOutcome("misuse")}>Not the member</button>
     </div>
+    {!canMarkNoShow && <p className="property-response-done-next">&ldquo;Did not arrive&rdquo; becomes available at {when(reservationTime)}.</p>}
     {outcome === "misuse" && <p className="property-response-warning-next">Use this if someone other than the member used the reservation, or guests arrived without the member.</p>}
     <label>{outcome === "misuse" ? "What happened (required)" : "Note (optional)"}<textarea name="note" maxLength={500} required={outcome === "misuse"} minLength={outcome === "misuse" ? 3 : undefined} /></label>
     <button className="button button-primary" type="submit" disabled={pending}>{pending ? "Saving…" : "Record attendance"}</button>

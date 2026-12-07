@@ -24,7 +24,7 @@ before typecheck/lint — stale build output there makes both fail. New migratio
 **Manual Supabase/Resend/DNS steps (migrations to run, Edge Function deploys, secrets, Vault, cron) are recorded in
 `docs/live-setup-runbook.md`.** Whenever a change needs a manual step, add it there too, and tell the owner exactly
 what to run. Dev and live have both run every manual step up to migration 052; `main` was fast-forwarded to `develop` on 2026-12-01.
-Migrations 053–054 (partner reservations) are on `develop` only; dev has run 053, 054 pending as of 2026-12-07.
+Migrations 053–055 (partner reservations) are on `develop` only; dev has run 053–054, 055 pending as of 2026-12-07.
 Release plan (owner, 2026-12-06): keep building the membership side on `develop`; when satisfied, fast-forward `main`
 in one release containing both membership and resort changes.
 When releasing to `main`, first give the owner the live checklist (new migrations, function redeploys, secrets) and push only once they confirm it is done.
@@ -195,9 +195,13 @@ parked and unused — never build on it. The new system uses `property_reservati
   QR (npm `qrcode`) of `/verify?pass=…`; `issue_my_card_pass()` creates a 90-second pass (hash in `member_card_passes`),
   renewed every 60 s while open, so screenshots go stale. `/verify` (anon `verify_member_card`, audited) shows valid /
   not valid, name, member number, founding #, tier, member since and the member's reservations from a day before to a
-  day after now; the property checks photo ID against the name. Attendance: from 2 h before the start, the property's
-  link page records attended / did not arrive / not the member (`mark_reservation_attendance_by_token`, once; note
-  required for misuse) and concierge can record or correct (`concierge_mark_reservation_attendance`). Statuses add
+  day after now; the property checks photo ID against the name. Attendance (timing per migration 055): opens 10 min
+  before the start for "attended" / "not the member", "did not arrive" only from the start time; recorded on the property's
+  link page (`mark_reservation_attendance_by_token`, once, except correcting an automatic mark; note required for misuse)
+  or by concierge (`concierge_mark_reservation_attendance`). Unrecorded reservations become automatic no-shows
+  (`attendance_marked_via = 'auto'`, counts as a strike) 1 h after a visit or at midnight IST after a stay's check-in day
+  (`reservation_attendance_deadline`; cron now every 5 min). The member's QR never records attendance — only the
+  property's emailed link or concierge can, so members cannot mark themselves present. Statuses add
   `attended` and `no_show` (`misuse_reported` flag). Strikes = no-shows or misuse in the last 180 days not
   `strike_waived` (`member_reservation_strikes`); 2 strikes set `profiles.reservations_paused_at`, and a BEFORE INSERT
   trigger refuses new requests. Concierge: "Waive strike", Flags view (`list_reservation_flags`: paused, strike,

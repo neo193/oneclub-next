@@ -1158,3 +1158,4 @@ h1 {
 .verify-subhead-next { margin: 10px 0 0; color: var(--gold-light); font-size: 10px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; }
 .verify-reservation-next { display: grid; gap: 4px; padding: 12px 14px; border: 1px solid var(--line); color: var(--muted); font-size: 12px; }
 .verify-reservation-next strong { color: var(--cream); font-size: 13px; }
+.property-response-next .booking-filter:disabled { opacity: 0.4; cursor: not-allowed; }

@@ -400,7 +400,7 @@ export type PropertyReservationView = {
   member_name: string; member_number: string | null; starts_at: string; ends_at: string | null; rooms: number | null; service: string | null;
   guests: string[]; note: string | null; proposed_starts_at: string | null; proposed_ends_at: string | null; property_note: string | null;
   decline_reason: string | null; cancellation_reason: string | null; response_due_at: string; status: PropertyReservationStatus; can_respond: boolean; member_active: boolean;
-  can_mark_attendance: boolean; attendance_from: string; misuse_reported: boolean; attendance_note: string | null;
+  can_mark_attendance: boolean; can_mark_no_show: boolean; attendance_from: string; attendance_deadline: string; attendance_auto: boolean; misuse_reported: boolean; attendance_note: string | null;
 };
 export type ConciergeReservation = {
   id: string; reference: string; status: PropertyReservationStatus; kind: VisitType; property_name: string; partner_name: string;
@@ -409,7 +409,7 @@ export type ConciergeReservation = {
   proposed_starts_at: string | null; proposed_ends_at: string | null; property_note: string | null; decline_reason: string | null;
   response_due_at: string; escalated_at: string | null; responded_via: "link" | "concierge" | null; cancelled_by: "member" | "club" | null;
   cancellation_reason: string | null; created_at: string; overdue: boolean;
-  misuse_reported: boolean; attendance_note: string | null; attendance_marked_via: "link" | "concierge" | null; strike_waived: boolean; member_strikes: number; member_paused: boolean;
+  misuse_reported: boolean; attendance_note: string | null; attendance_marked_via: "link" | "concierge" | "auto" | null; strike_waived: boolean; member_strikes: number; member_paused: boolean;
 };
 export type ManagedPartnerProperty = {
   id: string; partner_id: string; partner_name: string; name: string; slug: string; address: string;
