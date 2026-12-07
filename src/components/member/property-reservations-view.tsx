@@ -4,14 +4,14 @@ import { useMemo, useRef, useState, type FormEvent } from "react";
 import { ConfirmationDialog } from "@/components/ui/confirmation-dialog";
 import { useToast } from "@/components/ui/toast-provider";
 import { createClient } from "@/lib/supabase/client";
-import type { MyPropertyReservation, ReservableProperty, VisitType } from "@/types/database";
+import type { MyPropertyReservation, MyReservationAccess, ReservableProperty, VisitType } from "@/types/database";
 
 const when = (value: string | null) => value ? new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" }).format(new Date(value)) : "—";
 // datetime-local value for "now + minutes" in the browser's time zone.
 const localInput = (minutesAhead: number) => { const date = new Date(Date.now() + minutesAhead * 60000); return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16); };
 const statusLabel: Record<MyPropertyReservation["status"], string> = {
   requested: "Awaiting property", alternative_proposed: "New time suggested", confirmed: "Confirmed", declined: "Declined",
-  cancelled: "Cancelled", expired: "No response in time", completed: "Completed",
+  cancelled: "Cancelled", expired: "No response in time", completed: "Completed", attended: "Attended", no_show: "Missed",
 };
 const openStatuses = ["requested", "alternative_proposed", "confirmed"];
 // Compact card times: "Mon 21 Dec" over "12:00 pm"; the year only when it is not this year.
@@ -31,8 +31,8 @@ function ReservationTimes({ kind, start, end, muted = false }: { kind: VisitType
 }
 const PAGE_SIZE = 5;
 
-export function PropertyReservationsView({ properties, initialReservations, initialPropertyId, initialError }: {
-  properties: ReservableProperty[]; initialReservations: MyPropertyReservation[]; initialPropertyId?: string; initialError?: string;
+export function PropertyReservationsView({ properties, initialReservations, initialPropertyId, initialError, access }: {
+  properties: ReservableProperty[]; initialReservations: MyPropertyReservation[]; initialPropertyId?: string; initialError?: string; access?: MyReservationAccess | null;
 }) {
   const { notify } = useToast();
   const [reservations, setReservations] = useState(initialReservations);
@@ -125,7 +125,8 @@ export function PropertyReservationsView({ properties, initialReservations, init
       <article className="member-event-card">
         <p className="eyebrow compact">New request</p>
         <h2>Request a reservation</h2>
-        {properties.length === 0 ? <p>No partner properties are taking reservations through One Club yet. For anything else, contact concierge through Support.</p> :
+        {access?.paused ? <p className="reservation-paused-next">Your reservation access is paused after two missed or misused reservations. Please contact our concierge through <a href="/portal/support?category=reservation_change">Support</a> to have it reviewed.</p> : access?.strikes ? <p className="reservation-strike-next">A missed reservation is on your record from the last 180 days. A second one pauses reservation access until concierge reviews it.</p> : null}
+        {access?.paused ? null : properties.length === 0 ? <p>No partner properties are taking reservations through One Club yet. For anything else, contact concierge through Support.</p> :
         <form className="event-reserve-form reservation-form-next" onSubmit={submit} key={formVersion}>
           <label>Property
             <select value={propertyId} onChange={(change) => chooseProperty(change.target.value)} required>

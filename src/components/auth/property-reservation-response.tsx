@@ -3,12 +3,13 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { useToast } from "@/components/ui/toast-provider";
-import type { PropertyReservationView, ReservationResponse } from "@/types/database";
+import type { AttendanceOutcome, PropertyReservationView, ReservationResponse } from "@/types/database";
 
 const when = (value: string | null) => value ? new Intl.DateTimeFormat("en-IN", { dateStyle: "full", timeStyle: "short", timeZone: "Asia/Kolkata" }).format(new Date(value)) : "—";
 const statusText: Record<PropertyReservationView["status"], string> = {
   requested: "Awaiting your reply", alternative_proposed: "You suggested another time; waiting for the member", confirmed: "Confirmed",
-  declined: "Declined", cancelled: "Cancelled", expired: "Expired without a reply", completed: "Completed",
+  declined: "Declined", cancelled: "Cancelled", expired: "Expired without a reply", completed: "Visit date passed",
+  attended: "Attended", no_show: "Did not attend",
 };
 
 // Page a partner property opens from its emailed private link. No sign-in: the
@@ -88,6 +89,39 @@ export function PropertyReservationResponse({ token }: { token: string | null })
       {action === "decline" && <label>Reason (shared with the member)<input name="reason" minLength={3} maxLength={300} required placeholder="e.g. Fully booked on these dates" /></label>}
       <label>{action === "decline" ? "Anything else (optional)" : "Note to the member (optional)"}<textarea name="note" maxLength={500} placeholder={action === "confirm" ? "e.g. Room held under the member's name; pay at the front desk" : ""} /></label>
       <button className={`button ${action === "decline" ? "button-danger" : "button-primary"}`} type="submit" disabled={pending}>{pending ? "Sending…" : action === "confirm" ? "Confirm reservation" : action === "propose" ? "Send suggested time" : "Decline request"}</button>
-    </form> : <p className="property-response-done-next">No action is needed on this page. If anything changes, please contact the One Club concierge.</p>}
+    </form> : r.can_mark_attendance ? <AttendanceForm token={token!} onDone={load} /> : <p className="property-response-done-next">
+      {r.status === "attended" ? "Attendance recorded: the member attended." : r.status === "no_show" ? `Attendance recorded: ${r.misuse_reported ? "the member was not present / someone else came" : "the member did not arrive"}.${r.attendance_note ? ` Note: ${r.attendance_note}` : ""}`
+        : r.status === "confirmed" ? `From ${when(r.attendance_from)} you can record here whether the member attended.` : "No action is needed on this page."} If anything changes, please contact the One Club concierge.</p>}
   </section>;
+}
+
+// After arrival time: record whether the member came. "Not the member" covers anyone else
+// arriving with the reservation, or guests turning up without the member.
+function AttendanceForm({ token, onDone }: { token: string; onDone: () => Promise<void> }) {
+  const { notify } = useToast();
+  const [outcome, setOutcome] = useState<AttendanceOutcome>("attended");
+  const [pending, setPending] = useState(false);
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const note = String(new FormData(event.currentTarget).get("note") || "").trim();
+    setPending(true);
+    try {
+      const { error } = await createClient().rpc("mark_reservation_attendance_by_token", { p_token: token, p_outcome: outcome, p_note: note || null });
+      if (error) throw new Error(error.message);
+      notify(outcome === "attended" ? "Thank you. Attendance recorded." : "Thank you. This has been recorded and the One Club concierge informed.", "success", 8000);
+      await onDone();
+    } catch (error) { notify(error instanceof Error ? error.message : "Attendance could not be recorded.", "error"); }
+    finally { setPending(false); }
+  }
+  return <form className="property-response-form-next" onSubmit={submit}>
+    <h4 className="verify-subhead-next">Did the member attend?</h4>
+    <div className="booking-filters property-response-actions-next" role="group" aria-label="Attendance">
+      <button className={`booking-filter ${outcome === "attended" ? "active" : ""}`} type="button" onClick={() => setOutcome("attended")}>Attended</button>
+      <button className={`booking-filter ${outcome === "no_show" ? "active" : ""}`} type="button" onClick={() => setOutcome("no_show")}>Did not arrive</button>
+      <button className={`booking-filter ${outcome === "misuse" ? "active" : ""}`} type="button" onClick={() => setOutcome("misuse")}>Not the member</button>
+    </div>
+    {outcome === "misuse" && <p className="property-response-warning-next">Use this if someone other than the member used the reservation, or guests arrived without the member.</p>}
+    <label>{outcome === "misuse" ? "What happened (required)" : "Note (optional)"}<textarea name="note" maxLength={500} required={outcome === "misuse"} minLength={outcome === "misuse" ? 3 : undefined} /></label>
+    <button className="button button-primary" type="submit" disabled={pending}>{pending ? "Saving…" : "Record attendance"}</button>
+  </form>;
 }

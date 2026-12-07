@@ -1151,3 +1151,10 @@ h1 {
 .property-response-warning-next { margin: 0; padding: 12px 14px; border-left: 2px solid #e78b78; color: #e78b78; font-size: 12px; }
 .property-response-done-next { color: var(--muted); font-size: 13px; }
 @media (max-width: 700px) { .property-response-next .booking-filters { grid-template-columns: 1fr; } }
+/* Partner member verification (/verify) and attendance on /reservation-response. */
+.verify-card-next .verify-verdict-next { margin: 0; padding: 10px 14px; font-size: 11px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; }
+.verify-card-next.valid .verify-verdict-next { border: 1px solid #5f8f53; background: rgba(143, 189, 124, 0.12); color: #a9d39a; }
+.verify-card-next.invalid .verify-verdict-next { border: 1px solid #8e5549; background: rgba(231, 139, 120, 0.1); color: #e78b78; }
+.verify-subhead-next { margin: 10px 0 0; color: var(--gold-light); font-size: 10px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; }
+.verify-reservation-next { display: grid; gap: 4px; padding: 12px 14px; border: 1px solid var(--line); color: var(--muted); font-size: 12px; }
+.verify-reservation-next strong { color: var(--cream); font-size: 13px; }

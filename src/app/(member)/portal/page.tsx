@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { DigitalCardPass } from "@/components/member/digital-card-pass";
 import { MemberCard } from "@/components/member/member-card";
 import { MembershipPayment } from "@/components/member/membership-payment";
 import { PaymentCompletionNotice } from "@/components/member/payment-completion-notice";
@@ -69,7 +70,10 @@ export default async function MemberPortalPage({ searchParams }: { searchParams:
         {isActive && (
           <section className="portal-view member-view">
             <div className="member-dashboard">
-              <MemberCard profile={profile} />
+              <div className="member-card-column-next">
+                <MemberCard profile={profile} />
+                <DigitalCardPass />
+              </div>
               <div>
                 <h2>Your membership is active</h2>
                 <p>

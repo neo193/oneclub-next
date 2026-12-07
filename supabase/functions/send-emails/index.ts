@@ -283,15 +283,54 @@ const templates: Record<string, (p: Payload, site: string) => Email> = {
     details: reservationDetails(p),
     cta: { label: "Make another request", url: `${site}/portal/reservations` },
   }),
-  staff_reservation_attention: (p, site) => ({
-    subject: `${text(p, "reason") === "no_email" ? "Call needed" : "Overdue"}: reservation ${text(p, "reference")} at ${text(p, "property_name")}`,
-    heading: text(p, "reason") === "no_email" ? "This property has no reservation email." : "A property has not replied in time.",
+  staff_reservation_attention: (p, site) => {
+    const reason = text(p, "reason");
+    const copy: Record<string, { subject: string; heading: string; body: string }> = {
+      no_email: { subject: "Call needed", heading: "This property has no reservation email.", body: "Please call the property, then record their reply on the Reservations page." },
+      overdue: { subject: "Overdue", heading: "A property has not replied in time.", body: `The reply was due by ${dateTime(text(p, "response_due_at"))}. Please call the property and record their reply.` },
+      misuse: { subject: "Possible misuse", heading: "A property reported that the member was not present.", body: `The property said: ${text(p, "attendance_note") || "(no details)"}. Please review the reservation and speak to the member.` },
+      paused: { subject: "Access paused", heading: "A member's reservation access has been paused.", body: `${text(p, "member_name")} now has ${String(p.strikes ?? 2)} strikes in the last 180 days. Review it under Reservations → Flags and restore access if appropriate.` },
+    };
+    const c = copy[reason] || copy.overdue;
+    return {
+      subject: `${c.subject}: reservation ${text(p, "reference")} at ${text(p, "property_name")}`,
+      heading: c.heading,
+      paragraphs: [c.body, `Property phone: ${text(p, "property_phone") || "not recorded"}`],
+      details: reservationDetails(p, true),
+      cta: { label: "Open reservations", url: `${site}/staff/reservations` },
+    };
+  },
+  reservation_strike: (p, site) => {
+    const misuse = text(p, "outcome") === "misuse", strikes = Number(p.strikes || 1);
+    return {
+      subject: misuse ? `Reservation ${text(p, "reference")}: reported by the property` : `Missed reservation at ${text(p, "property_name")}`,
+      heading: misuse ? "The property reported a problem with your reservation." : "We were sorry to miss you.",
+      paragraphs: [
+        misuse ? `${text(p, "property_name")} reported that the reservation was used without you being present. Reservations are personal and guests may only attend with you.` : `${text(p, "property_name")} recorded that you did not arrive for this reservation.`,
+        strikes >= 2 ? "This is your second missed or misused reservation in 180 days, so reservation access is now paused until our concierge has reviewed it." : "This counts as one strike. A second within 180 days pauses reservation access until our concierge reviews it. If you need to change plans, please cancel in the portal beforehand.",
+        "If you believe this is a mistake, please contact our concierge through Support.",
+      ],
+      details: reservationDetails(p),
+      cta: { label: "Contact concierge", url: `${site}/portal/support?category=reservation_change` },
+    };
+  },
+  reservation_access_paused: (p, site) => ({
+    subject: "Your reservation access has been paused",
+    heading: "Reservation access paused.",
     paragraphs: [
-      text(p, "reason") === "no_email" ? "Please call the property, then record their reply on the Reservations page." : `The reply was due by ${dateTime(text(p, "response_due_at"))}. Please call the property and record their reply.`,
-      `Property phone: ${text(p, "property_phone") || "not recorded"}`,
+      "After two missed or misused reservations within 180 days, new partner reservations are paused for your account. Your membership and other privileges are not affected.",
+      "Our concierge will review this. If there were circumstances we should know about, please tell us through Support.",
     ],
-    details: reservationDetails(p, true),
-    cta: { label: "Open reservations", url: `${site}/staff/reservations` },
+    cta: { label: "Contact concierge", url: `${site}/portal/support?category=reservation_change` },
+  }),
+  reservation_access_restored: (p, site) => ({
+    subject: "Your reservation access has been restored",
+    heading: `Welcome back, ${firstName(text(p, "member_name"))}.`,
+    paragraphs: [
+      "Our concierge has restored your partner reservation access, and earlier missed reservations no longer count towards a pause.",
+      "Please remember that reservations are personal and should be cancelled in the portal if your plans change.",
+    ],
+    cta: { label: "Make a reservation", url: `${site}/portal/reservations` },
   }),
   event_payment_not_completed: (p, site) => ({
     subject: `Booking not completed: ${text(p, "event_title")}`,

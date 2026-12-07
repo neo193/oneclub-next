@@ -46,6 +46,7 @@ Paste each file from `supabase/migrations/` into **SQL Editor** and run it. Each
 | 051 | `20261201_051_refund_status_sync.sql` | Automatic refund status sync (cron) + failure reason in refund list |
 | 052 | `20261201_052_renewal_and_deletion_emails.sql` | Expiry fix for all tiers, renewal reminders, renewal-open and account-deleted emails |
 | 053 | `20261201_053_property_reservations.sql` | Partner property reservations (Phase A): tables, RPCs, 15-minute cron |
+| 054 | `20261207_054_reservation_verification_strikes.sql` | Reservations Phase B: digital card passes, /verify, attendance, strikes, flags |
 
 Notes:
 - 046 will immediately mark any published event dated before today as **completed**.

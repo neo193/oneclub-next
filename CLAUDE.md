@@ -24,7 +24,7 @@ before typecheck/lint — stale build output there makes both fail. New migratio
 **Manual Supabase/Resend/DNS steps (migrations to run, Edge Function deploys, secrets, Vault, cron) are recorded in
 `docs/live-setup-runbook.md`.** Whenever a change needs a manual step, add it there too, and tell the owner exactly
 what to run. Dev and live have both run every manual step up to migration 052; `main` was fast-forwarded to `develop` on 2026-12-01.
-Migration 053 (partner reservations) is on `develop` only and pending on dev as of 2026-12-01.
+Migrations 053–054 (partner reservations) are on `develop` only; dev has run 053, 054 pending as of 2026-12-07.
 Release plan (owner, 2026-12-06): keep building the membership side on `develop`; when satisfied, fast-forward `main`
 in one release containing both membership and resort changes.
 When releasing to `main`, first give the owner the live checklist (new migrations, function redeploys, secrets) and push only once they confirm it is done.
@@ -171,7 +171,7 @@ member (`event_payment_not_completed`). Members see "Cancelled by One Club" in t
 `get_active_member_benefit_catalogue` (falls back to older `get_active_member_benefits`).
 Managed at `/staff/partners` (general staff/admin), with `check_partner_deletion` prechecks.
 
-**Partner reservations (Phase A built, migration 053; design agreed 2026-12-01).** The old itinerary schema from
+**Partner reservations (Phases A and B built, migrations 053–054; design agreed 2026-12-01).** The old itinerary schema from
 migration 024 (`partner_itineraries`, `reservation_notifications`, functions like `create_partner_reservation`) is
 parked and unused — never build on it. The new system uses `property_reservations` and `*property_reservation*` RPCs:
 - A location accepts `visit_types` `stay` (check-in/out date+time, rooms) and/or `visit` (date+time, optional
@@ -191,10 +191,21 @@ parked and unused — never build on it. The new system uses `property_reservati
 - Statuses: requested → confirmed / alternative_proposed (member accepts → confirmed, declines → cancelled) /
   declined; cancelled (member or club), expired, completed. **No money passes through One Club**; a small reservation
   fee may be discussed later if no-shows become a problem.
-- **Phase B (next):** arrival verification (QR on the portal's digital card; property sees name, member number,
-  status and today's reservation), attended / no-show marking via the same link, strikes (2 → reservation access
-  paused pending concierge review), misuse flags. **Phase C:** physical card QR/NFC — deferred; the owner wants
-  cheap cards first.
+- **Phase B built (migration 054).** Digital card: My Portal → "Show my verification code" (`DigitalCardPass`) draws a
+  QR (npm `qrcode`) of `/verify?pass=…`; `issue_my_card_pass()` creates a 90-second pass (hash in `member_card_passes`),
+  renewed every 60 s while open, so screenshots go stale. `/verify` (anon `verify_member_card`, audited) shows valid /
+  not valid, name, member number, founding #, tier, member since and the member's reservations from a day before to a
+  day after now; the property checks photo ID against the name. Attendance: from 2 h before the start, the property's
+  link page records attended / did not arrive / not the member (`mark_reservation_attendance_by_token`, once; note
+  required for misuse) and concierge can record or correct (`concierge_mark_reservation_attendance`). Statuses add
+  `attended` and `no_show` (`misuse_reported` flag). Strikes = no-shows or misuse in the last 180 days not
+  `strike_waived` (`member_reservation_strikes`); 2 strikes set `profiles.reservations_paused_at`, and a BEFORE INSERT
+  trigger refuses new requests. Concierge: "Waive strike", Flags view (`list_reservation_flags`: paused, strike,
+  ≥2 late cancellations, a guest name on ≥3 members' reservations) and "Restore access" (waives the counted strikes).
+  Emails: `reservation_strike`, `reservation_access_paused`, `reservation_access_restored`; concierge alerts for
+  misuse and pauses. Member page shows a paused / strike notice (`get_my_reservation_access`).
+- **Phase C:** physical card QR/NFC — deferred; the owner wants cheap cards first. If cards ever get a QR, it must
+  not be a static code (a photo would work forever): point it at the portal or use a revocable per-card code.
 - The support topic "Partner property reservation" still exists for anything outside this flow.
 
 ## Transactional email (migration 047 + `supabase/functions/send-emails`)
@@ -366,7 +377,7 @@ supabase/functions/    razorpay-payments, account-deletion, send-emails (Deno ed
 
 - `/terms` and `/privacy` are initial drafts. Before launch, rewrite with generic copy: no specific tier
   names or amounts.
-- Partner reservations Phase B and C (see Partners & benefits).
+- Partner reservations Phase C (see Partners & benefits).
 - **Deferred until launch, or until someone other than the owner manages tiers** (today the owner alone
   edits `/staff/tiers`): make the tier short summary required in `save_membership_tier` when the description
   is longer than ~160 characters. Without it the home page card line-clamps the description at 4 lines and
