@@ -37,7 +37,7 @@ const activities: { tone: ResortPhotoTone; label: string; src?: string; eyebrow:
     label: "Foosball and table tennis in the game room",
     eyebrow: "04 · The game room",
     title: "Foosball, table tennis and a rematch",
-    copy: "Foosball tables and table tennis, for a lazy afternoon out of the sun or a friendly rivalry that runs on after dinner.",
+    copy: "Foosball tables and table tennis, for a lazy afternoon out of the sun or a friendly rivalry that always needs one more game.",
   },
   {
     tone: "pool",
@@ -58,8 +58,8 @@ const activities: { tone: ResortPhotoTone; label: string; src?: string; eyebrow:
     tone: "lawn",
     label: "A game on the badminton court",
     eyebrow: "07 · Badminton",
-    title: "A rally before breakfast",
-    copy: "The badminton court is there for a quick game first thing in the morning, or a longer one later in the day.",
+    title: "A rally before lunch",
+    copy: "The badminton court is there for a quick game before lunch, or a longer one later in the day.",
   },
   {
     tone: "path",
@@ -72,10 +72,10 @@ const activities: { tone: ResortPhotoTone; label: string; src?: string; eyebrow:
 
 // Facts still to be confirmed by the resort team are shown in [brackets].
 const details = [
-  ["Age and height limits", "[To be confirmed]"],
-  ["Timings", "[To be confirmed]"],
+  ["Age and height limits", "10 years and above; minimum height 120–140 cm depending on the activity"],
+  ["Timings", "Zipline, ATV, kayaking, sports and the game room: 10 am to 5:30 pm, join any time. Pool from 2:30 pm, rain dance from 4 pm"],
   ["Pricing", "[To be confirmed]"],
-  ["Meals", "Included for every guest"],
+  ["Meals", "Lunch for every guest. Day visits also include a welcome drink and evening snacks with high tea; breakfast comes with some packages, and dinner is available at additional cost"],
 ];
 
 export default function ResortActivitiesPage() {

@@ -24,7 +24,7 @@ before typecheck/lint — stale build output there makes both fail. New migratio
 **Manual Supabase/Resend/DNS steps (migrations to run, Edge Function deploys, secrets, Vault, cron) are recorded in
 `docs/live-setup-runbook.md`.** Whenever a change needs a manual step, add it there too, and tell the owner exactly
 what to run. Dev and live have both run every manual step up to migration 052; `main` was fast-forwarded to `develop` on 2026-12-01.
-Migrations 053–055 (partner reservations) are on `develop` only; dev has run 053–054, 055 pending as of 2026-12-07.
+Migrations 053–055 (partner reservations) are on `develop` only; dev has run all three (owner confirmed 2026-12-07).
 Release plan (owner, 2026-12-06): keep building the membership side on `develop`; when satisfied, fast-forward `main`
 in one release containing both membership and resort changes.
 When releasing to `main`, first give the owner the live checklist (new migrations, function redeploys, secrets) and push only once they confirm it is done.
@@ -314,9 +314,18 @@ from it, relaxing, unhurried; feel premium without saying "premium" or "luxury".
   lake), a dedicated ATV track, kayaking on the lake, a game room (foosball, table tennis), the pool, a rain dance spot,
   a badminton court and a cricket ground; more activities have
   sites assigned but are not built yet ("more on the way"). Limits, timings and pricing are [To be confirmed].
-  **Base package for every guest (day visitors and stays): meals, pool, rain dance, badminton, cricket. Add-ons are
+  **Base package for every guest (day visitors and stays): lunch, pool, rain dance, badminton, cricket. Add-ons are
   only the adventure activities (zipline, ATV, kayaking) and the game room.** Say "included" only in the day-visit
-  form note (meals, pool, rain dance) and the "Meals" row of Good to know — nowhere else, and never "free".
+  form note (owner kept it as "Meals, pool access and rain dance access are included with every visit"), the "Meals"
+  row of Good to know, and the "Meals" row on `/stay` — nowhere else, and never "free".
+  **Meals (owner, 2026-12-10):** lunch for everyone. Stays: breakfast, lunch, evening snacks + high tea, dinner.
+  Day visits: welcome drink, lunch, evening snacks + high tea; breakfast only with some packages; dinner at extra cost.
+  **Confirmed facts (2026-12-10):** villa 3 bedrooms, 2 adults per bedroom + extra beds on request, check-in 11 am /
+  check-out 10 am. Lawn up to 1,000 guests; outside caterers only (the estate restaurant cooks for its own guests);
+  outside decorators, equipment on request at extra cost; the lawn is booked for the day, any finish time. Activities
+  age 10+, minimum height 120–140 cm by activity; zipline/ATV/kayaking/sports/game room 10 am–5:30 pm for day visitors
+  (the game room stays available to stay guests into the night, equipment from reception — so never tie game-room
+  copy to a time); pool from 2:30 pm, rain dance from 4 pm. Pricing is still [To be confirmed].
   Day visitors enquire via the page's day-visit form (the four add-ons as optional checkboxes); stay guests
   mention activities in their stay enquiry.
 
@@ -381,6 +390,10 @@ supabase/functions/    razorpay-payments, account-deletion, send-emails (Deno ed
 - Pages set `robots: { index: false }` for anything private.
 
 ## Open work (agreed, not yet done)
+
+- **Resort day-out packages:** the team is preparing packages with prices (some with zipline and kayaking, some with no
+  activities, some with every activity plus breakfast). When the list arrives, replace `/activities` with a Day out
+  page or add one, fill the Activities "Pricing" row, and rework the day-visit form's add-on options to match.
 
 - `/terms` and `/privacy` are initial drafts. Before launch, rewrite with generic copy: no specific tier
   names or amounts.

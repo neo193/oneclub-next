@@ -15,10 +15,10 @@ const occasions: { tone: ResortPhotoTone; label: string; src?: string; title: st
 
 // Facts still to be confirmed by the resort team are shown in [brackets].
 const details = [
-  ["Guests", "[To be confirmed]"],
-  ["Catering", "[To be confirmed]"],
-  ["Décor and lighting", "[To be confirmed]"],
-  ["Timings", "[To be confirmed]"],
+  ["Guests", "Up to 1,000"],
+  ["Catering", "Bring the caterer of your choice; there is no in-house catering for events"],
+  ["Décor and lighting", "Bring the decorator of your choice; equipment can be arranged on request at additional cost"],
+  ["Timings", "The lawn is yours for the day: finish early or celebrate late into the night"],
 ];
 
 export default function ResortCelebrationsPage() {

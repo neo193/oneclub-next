@@ -9,10 +9,10 @@ export const metadata: Metadata = {
 
 // Facts still to be confirmed by the resort team are shown in [brackets].
 const details = [
-  ["Bedrooms", "[To be confirmed]"],
-  ["Guests", "[To be confirmed]"],
-  ["Check-in and check-out", "[To be confirmed]"],
-  ["Meals", "Included"],
+  ["Bedrooms", "3"],
+  ["Guests", "Two adults per bedroom, with extra beds available on request"],
+  ["Check-in and check-out", "Check-in from 11 am · check-out by 10 am"],
+  ["Meals", "Breakfast, lunch, evening snacks with high tea, and dinner are included"],
 ];
 
 export default function ResortStayPage() {
