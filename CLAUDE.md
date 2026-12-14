@@ -293,8 +293,11 @@ from it, relaxing, unhurried; feel premium without saying "premium" or "luxury".
 - Photos: `ResortPhoto` shows a toned placeholder until given `src`. Originals (60 MP) live outside the repo in
   `D:\One Club\Lake Shore` (owner's picks from `Resort Images`); web copies go in `public/assets/resort/` at
   1800 px wide (hero 2560), JPEG q78, **metadata stripped** (no GPS). Only place a photo where it shows that thing;
-  slots with no matching photo stay placeholders until the next shoot (2026-12-06: zipline, ATV, game room, rain dance,
-  badminton, cricket, the lakeside lawn and wedding setup, villa interiors). Alt text (`label`) must describe the actual photo. Unconfirmed facts are shown in [brackets]
+  slots with no matching photo stay placeholders until the next shoot (2026-12-14: rain dance, badminton, the lakeside
+  lawn and wedding setup, villa interiors). Zipline, ATV, game room and cricket photos (2026-12-14) come from the camera
+  originals (`_DSC9005`–`_DSC9068`, cropped 5:4, colours untouched); the owner also has ChatGPT-edited versions of that
+  shoot — never use those (AI-generated per their C2PA data, low resolution, invented light and skies). Never replace a
+  photo already on the site unless asked. Alt text (`label`) must describe the actual photo. Unconfirmed facts are shown in [brackets]
   (villa details on `/stay`). `noindex` until `RESORT_INDEXABLE` is flipped at launch.
 - Enquiries (the site's only backend): three self-contained forms, each bound to its own server action:
   stay (`ResortEnquiryForm`, action in `enquire/actions.ts`, on `/stay#stay-enquiry`), venue and day visit. `/enquire`

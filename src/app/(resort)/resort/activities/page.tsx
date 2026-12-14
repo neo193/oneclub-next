@@ -11,6 +11,7 @@ const activities: { tone: ResortPhotoTone; label: string; src?: string; eyebrow:
   {
     tone: "lake",
     label: "Riding the zipline above the lake",
+    src: "/assets/resort/zipline.jpg",
     eyebrow: "01 · The zipline",
     title: "Across the lake, end to end",
     figure: "300 m",
@@ -19,7 +20,8 @@ const activities: { tone: ResortPhotoTone; label: string; src?: string; eyebrow:
   },
   {
     tone: "path",
-    label: "An ATV on the dedicated track",
+    label: "An ATV coming down the dirt track beneath the trees",
+    src: "/assets/resort/atv-track.jpg",
     eyebrow: "02 · The ATV track",
     title: "A track built to be driven",
     copy: "A dedicated track, laid out for ATVs and nothing else — with the room, the turns and the rough ground to let them run wild.",
@@ -34,7 +36,8 @@ const activities: { tone: ResortPhotoTone; label: string; src?: string; eyebrow:
   },
   {
     tone: "villa",
-    label: "Foosball and table tennis in the game room",
+    label: "Table tennis and foosball in the game room",
+    src: "/assets/resort/game-room.jpg",
     eyebrow: "04 · The game room",
     title: "Foosball, table tennis and a rematch",
     copy: "Foosball tables and table tennis, for a lazy afternoon out of the sun or a friendly rivalry that always needs one more game.",
@@ -63,7 +66,8 @@ const activities: { tone: ResortPhotoTone; label: string; src?: string; eyebrow:
   },
   {
     tone: "path",
-    label: "A match on the cricket ground",
+    label: "The cricket pitch, stumps set, on the grass beneath the palms",
+    src: "/assets/resort/cricket-ground.jpg",
     eyebrow: "08 · The cricket ground",
     title: "Pick your teams",
     copy: "A cricket ground with room to play properly — gather your friends, choose sides and settle it on the field.",
