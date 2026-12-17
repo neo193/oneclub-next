@@ -3,6 +3,7 @@ import "./member.css";
 import { AppShell } from "@/components/layout/app-shell";
 import { redirect } from "next/navigation";
 import { requireProfile } from "@/lib/auth/profile";
+import { reservationsEnabled } from "@/lib/features";
 
 const navigation = [
   { href: "/portal", label: "My Portal" },
@@ -17,5 +18,6 @@ const navigation = [
 export default async function MemberLayout({ children }: { children: ReactNode }) {
   const profile = await requireProfile("/portal");
   if (profile.app_role !== "member") redirect("/staff");
-  return <AppShell navigation={navigation} section="member">{children}</AppShell>;
+  const items = reservationsEnabled() ? navigation : navigation.filter((item) => item.href !== "/portal/reservations");
+  return <AppShell navigation={items} section="member">{children}</AppShell>;
 }

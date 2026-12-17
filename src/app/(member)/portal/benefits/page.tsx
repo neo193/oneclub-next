@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { BenefitsCatalogue } from "@/components/member/benefits-catalogue";
+import { reservationsEnabled } from "@/lib/features";
 import { requireProfile } from "@/lib/auth/profile";
 import { createClient } from "@/lib/supabase/server";
 import type { MemberBenefitCatalogueItem } from "@/types/database";
@@ -23,9 +24,10 @@ export default async function MemberBenefitsPage() {
   }
   const supabase = await createClient();
 
+  const withReservations = reservationsEnabled();
   const [catalogue, reservable] = await Promise.all([
     supabase.rpc("get_active_member_benefit_catalogue"),
-    supabase.rpc("get_reservable_properties"),
+    withReservations ? supabase.rpc("get_reservable_properties") : Promise.resolve({ data: [], error: null }),
   ]);
   const fallback = catalogue.error ? await supabase.rpc("get_active_member_benefits") : null;
   const error = catalogue.error && fallback?.error ? fallback.error : null;
@@ -47,7 +49,7 @@ export default async function MemberBenefitsPage() {
       {error ? (
         <p className="access-message" role="alert">We could not load member benefits. Please refresh the page or contact Member Support if the problem continues. Technical detail: {error.message}</p>
       ) : (
-        <BenefitsCatalogue benefits={benefits} reservable={reservable.data || []} />
+        <BenefitsCatalogue benefits={benefits} reservable={reservable.data || []} reservationsEnabled={withReservations} />
       )}
     </section>
   );

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { PropertyReservationsView } from "@/components/member/property-reservations-view";
+import { redirect } from "next/navigation";
 import { requireProfile } from "@/lib/auth/profile";
+import { reservationsEnabled } from "@/lib/features";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
@@ -11,6 +13,7 @@ export const metadata: Metadata = {
 
 export default async function MemberReservationsPage({ searchParams }: { searchParams: Promise<{ property?: string; partner?: string }> }) {
   const profile = await requireProfile("/portal/reservations");
+  if (!reservationsEnabled()) redirect("/portal/benefits");
   const { property, partner } = await searchParams;
   if (profile.membership_state !== "active") {
     return <section className="section member-page">

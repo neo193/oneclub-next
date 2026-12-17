@@ -49,6 +49,7 @@ Paste each file from `supabase/migrations/` into **SQL Editor** and run it. Each
 | 054 | `20261207_054_reservation_verification_strikes.sql` | Reservations Phase B: digital card passes, /verify, attendance, strikes, flags |
 | 055 | `20261207_055_attendance_window_auto_no_show.sql` | Attendance opens 10 min before; automatic no-show; reservations cron every 5 min |
 | 056 | `20261217_056_complimentary_invitations.sql` | Complimentary invitations (admin list → personal emails → accept activates the tier free). **Also redeploy `send-emails`** (new `membership_invitation_complimentary` template) |
+| 058 | `20261218_058_unconfirmed_attendance_not_a_strike.sql` | Reservations: unrecorded attendance closes as "not confirmed" (no strike), converts earlier automatic no-shows and lifts pauses they caused. **Redeploy `send-emails`** (property email wording) |
 | 057 | `20261217_057_complimentary_invitation_message.sql` | Complimentary invitations: editable opening line of the email (replaces "They are members of"). **Redeploy `send-emails` again** after running it |
 
 Notes:
@@ -211,6 +212,14 @@ to a Google Sheet. Code: `docs/resort-enquiries-apps-script.js`. Live only.
       Deploy → Manage deployments → edit → Version **New version**. Until then those enquiries land in the wrong tab.
 - After editing the script: Deploy → Manage deployments → edit → Version **New version** (the URL stays the same;
   a *new deployment* gets a new URL that must be copied into Cloudflare again).
+
+## 6f. Partner reservations switch (Cloudflare → Workers & Pages → the Worker → Settings → Variables and Secrets)
+
+Reservations appear only where the Worker has the plain-text variable `RESERVATIONS_ENABLED` = `true`.
+
+- [ ] **Dev (`oneclub-next-dev`):** add `RESERVATIONS_ENABLED` = `true`, then redeploy or push any commit to `develop`.
+- **Live (`oneclub-next`):** leave it unset until partner properties are set up and briefed. To switch on later, add the
+  same variable there; no code change is needed.
 
 ## 7. Ongoing rules
 

@@ -224,7 +224,7 @@ const templates: Record<string, (p: Payload, site: string) => Email> = {
     paragraphs: [
       `Please confirm, suggest another time or decline using the button below by ${dateTime(text(p, "response_due_at"))}. If we have not heard from you by then, our concierge will call you.`,
       arrivalRules,
-      `Please keep this email: the same button is used to record whether the member attended, from 10 minutes before the reservation. If nothing is recorded, it is marked as “did not arrive” automatically ${text(p, "kind") === "stay" ? "at the end of the check-in day" : "one hour after the reservation time"}.`,
+      `Please keep this email: the same button is used to record whether the member attended, from 10 minutes before the reservation. Please record attendance by ${text(p, "kind") === "stay" ? "the end of the check-in day" : "one hour after the reservation time"}; if nothing is recorded, our concierge may contact you to confirm.`,
     ],
     details: reservationDetails(p, true),
     cta: { label: "Reply to this request", url: `${site}/reservation-response?token=${encodeURIComponent(text(p, "token"))}` },

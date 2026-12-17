@@ -90,11 +90,11 @@ export function PropertyReservationResponse({ token }: { token: string | null })
       <label>{action === "decline" ? "Anything else (optional)" : "Note to the member (optional)"}<textarea name="note" maxLength={500} placeholder={action === "confirm" ? "e.g. Room held under the member's name; pay at the front desk" : ""} /></label>
       <button className={`button ${action === "decline" ? "button-danger" : "button-primary"}`} type="submit" disabled={pending}>{pending ? "Sending…" : action === "confirm" ? "Confirm reservation" : action === "propose" ? "Send suggested time" : "Decline request"}</button>
     </form> : r.can_mark_attendance ? <>
-      {r.attendance_auto && <p className="property-response-warning-next">Nothing was recorded by {when(r.attendance_deadline)}, so this was marked automatically as &ldquo;did not arrive&rdquo;. If the member did come, please correct it below.</p>}
+      {r.attendance_auto && <p className="property-response-warning-next">Attendance was not recorded by {when(r.attendance_deadline)}. Please record below whether the member came, so our concierge does not need to follow up.</p>}
       <AttendanceForm token={token!} canMarkNoShow={r.can_mark_no_show} reservationTime={r.starts_at} onDone={load} />
     </> : <p className="property-response-done-next">
       {r.status === "attended" ? "Attendance recorded: the member attended." : r.status === "no_show" ? `Attendance recorded: ${r.misuse_reported ? "the member was not present / someone else came" : "the member did not arrive"}.${r.attendance_note ? ` Note: ${r.attendance_note}` : ""}`
-        : r.status === "confirmed" ? `Attendance can be recorded here from ${when(r.attendance_from)}. If nothing is recorded by ${when(r.attendance_deadline)}, the reservation is marked as "did not arrive" automatically.` : "No action is needed on this page."} If anything changes, please contact the One Club concierge.</p>}
+        : r.status === "confirmed" ? `Attendance can be recorded here from ${when(r.attendance_from)}. Please record it by ${when(r.attendance_deadline)}; if nothing is recorded, our concierge may contact you to confirm.` : "No action is needed on this page."} If anything changes, please contact the One Club concierge.</p>}
   </section>;
 }
 

@@ -603,6 +603,7 @@ fieldset.reservation-settings-next label.reservation-guests-next { grid-template
 .concierge-attendance-next { margin-top: 8px !important; font-weight: 600; }
 .concierge-attendance-next.attended { color: #a9d39a !important; }
 .concierge-attendance-next.no_show { color: #e78b78 !important; }
+.concierge-attendance-next.unconfirmed { color: var(--gold-light) !important; }
 .concierge-flag-next { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 20px 24px; border: 1px solid var(--line); border-left: 3px solid var(--gold); background: rgba(255,255,255,.015); }
 .concierge-flag-next.type-paused { border-left-color: #e78b78; }
 .concierge-flag-next h2 { margin: 8px 0 4px; font-size: 23px; }

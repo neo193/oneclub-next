@@ -392,7 +392,7 @@ export type AttendanceOutcome = "attended" | "no_show" | "misuse";
 export type MemberCardPass = { token: string; expires_at: string };
 export type MemberCardVerification = { valid: boolean; reason: "unknown" | "expired" | "inactive" | null; member_name?: string; member_number?: string | null; founding_sequence?: number | null; tier_name?: string | null; membership_state?: string; member_since?: string | null;
   reservations?: { reference: string; property_name: string; partner_name: string; kind: VisitType; starts_at: string; ends_at: string | null; guests: string[]; rooms: number | null; service: string | null }[] };
-export type ReservationFlag = { type: "paused" | "strike" | "late_cancellations" | "repeated_guest"; member_id: string | null; member_name: string | null; member_number: string | null; since: string | null; detail: string };
+export type ReservationFlag = { type: "paused" | "strike" | "attendance_unconfirmed" | "late_cancellations" | "repeated_guest"; member_id: string | null; member_name: string | null; member_number: string | null; since: string | null; detail: string };
 export type MyReservationAccess = { paused: boolean; paused_at: string | null; strikes: number };
 export type ReservableProperty = { property_id: string; property_name: string; partner_name: string; category: string; address: string; visit_types: VisitType[]; max_guests: number };
 export type MyPropertyReservation = {

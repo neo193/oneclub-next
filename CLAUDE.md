@@ -186,7 +186,11 @@ member (`event_payment_not_completed`). Members see "Cancelled by One Club" in t
 `get_active_member_benefit_catalogue` (falls back to older `get_active_member_benefits`).
 Managed at `/staff/partners` (general staff/admin), with `check_partner_deletion` prechecks.
 
-**Partner reservations (Phases A and B built, migrations 053–054; design agreed 2026-12-01).** The old itinerary schema from
+**Partner reservations (Phases A and B built, migrations 053–055 and 058; design agreed 2026-12-01).**
+**Switch:** shown only where the Worker variable `RESERVATIONS_ENABLED=true` (`src/lib/features.ts`). Dev has it;
+live does not, until partners are onboarded. Off = no Reservations menu/page for members or staff and no reservation
+buttons on Benefits (guidance box points to concierge). `/staff/partners` reservation settings, the digital card QR and
+`/verify` stay on. Turning it on for live is a dashboard change only (runbook 6f). The old itinerary schema from
 migration 024 (`partner_itineraries`, `reservation_notifications`, functions like `create_partner_reservation`) is
 parked and unused — never build on it. The new system uses `property_reservations` and `*property_reservation*` RPCs:
 - A location accepts `visit_types` `stay` (check-in/out date+time, rooms) and/or `visit` (date+time, optional
@@ -216,9 +220,12 @@ parked and unused — never build on it. The new system uses `property_reservati
   day after now; the property checks photo ID against the name. Attendance (timing per migration 055): opens 10 min
   before the start for "attended" / "not the member", "did not arrive" only from the start time; recorded on the property's
   link page (`mark_reservation_attendance_by_token`, once, except correcting an automatic mark; note required for misuse)
-  or by concierge (`concierge_mark_reservation_attendance`). Unrecorded reservations become automatic no-shows
-  (`attendance_marked_via = 'auto'`, counts as a strike) 1 h after a visit or at midnight IST after a stay's check-in day
-  (`reservation_attendance_deadline`; cron now every 5 min). The member's QR never records attendance — only the
+  or by concierge (`concierge_mark_reservation_attendance`). Unrecorded reservations close at the attendance
+  deadline (1 h after a visit, midnight IST after a stay's check-in day; `reservation_attendance_deadline`; cron every
+  5 min) as `completed` with `attendance_marked_via = 'auto'`: **"attendance not confirmed", not a strike** (migration
+  058, 2026-12-18; under 055 they were no-shows that counted). No member email; concierge sees them in Flags
+  (`attendance_unconfirmed`, last 30 days) and the property or concierge can still record the outcome.
+  `member_reservation_strikes` ignores `auto` marks. Only property- or concierge-recorded no-shows/misuse are strikes. The member's QR never records attendance — only the
   property's emailed link or concierge can, so members cannot mark themselves present. Statuses add
   `attended` and `no_show` (`misuse_reported` flag). Strikes = no-shows or misuse in the last 180 days not
   `strike_waived` (`member_reservation_strikes`); 2 strikes set `profiles.reservations_paused_at`, and a BEFORE INSERT
