@@ -23,10 +23,12 @@ straight to `develop`; Cloudflare deploys it to the dev subdomain for review. De
 before typecheck/lint — stale build output there makes both fail. New migrations are applied to Supabase by hand.
 **Manual Supabase/Resend/DNS steps (migrations to run, Edge Function deploys, secrets, Vault, cron) are recorded in
 `docs/live-setup-runbook.md`.** Whenever a change needs a manual step, add it there too, and tell the owner exactly
-what to run. Dev and live have both run every manual step up to migration 052; `main` was fast-forwarded to `develop` on 2026-12-01.
-Migrations 053–055 (partner reservations) are on `develop` only; dev has run all three (owner confirmed 2026-12-07).
-Release plan (owner, 2026-12-06): keep building the membership side on `develop`; when satisfied, fast-forward `main`
-in one release containing both membership and resort changes.
+what to run. Dev and live have both run every manual step up to migration 058 (incl. `staff_concierge` recipient and the
+latest `send-emails`); `main` was fast-forwarded to `develop` on 2026-12-18 (4f25cd3). The dev Worker has
+`RESERVATIONS_ENABLED=true`; live does not (reservations hidden on live). Worker variables are set in the Cloudflare
+dashboard only: `keep_vars: true` preserves them on deploy, so never add them to `wrangler.jsonc` (public repo, and the
+file is shared by both Workers), even though the dashboard offers to.
+Release plan: build on `develop`; when the owner is satisfied, fast-forward `main` in one release (membership + resort).
 When releasing to `main`, first give the owner the live checklist (new migrations, function redeploys, secrets) and push only once they confirm it is done.
 
 Env: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` (required);
