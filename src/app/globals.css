@@ -848,6 +848,7 @@ h1 {
   letter-spacing: 0.14em;
   text-transform: uppercase;
 }
+.invite-offer-note { margin: 14px 0 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
 .invite-tiers .membership-meta {
   margin: 0;
   padding: 16px 0;

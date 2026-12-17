@@ -608,3 +608,23 @@ fieldset.reservation-settings-next label.reservation-guests-next { grid-template
 .concierge-flag-next h2 { margin: 8px 0 4px; font-size: 23px; }
 .concierge-flag-next p { margin: 0; color: var(--muted); font-size: 12px; }
 @media (max-width: 700px) { .concierge-flag-next { align-items: stretch; flex-direction: column; } }
+
+/* Complimentary invitations panel (Invitations page, admin only) */
+.complimentary-invites-next { margin-top: 48px; }
+.complimentary-invites-intro-next { max-width: 760px; color: var(--muted); font-size: 12px; line-height: 1.7; }
+.complimentary-invites-form-next { max-width: 860px; margin-top: 22px; }
+.complimentary-invites-actions-next { display: flex !important; flex-wrap: wrap; align-items: center; gap: 12px !important; }
+.complimentary-invites-actions-next > span { color: var(--muted); font-size: 11px; margin-right: auto; }
+.complimentary-file-next { position: relative; overflow: hidden; cursor: pointer; }
+.complimentary-file-next input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.complimentary-list-next { display: grid; gap: 6px; margin-top: 28px; }
+.complimentary-list-next > .eyebrow { margin-bottom: 6px; }
+.complimentary-row-next { display: grid; grid-template-columns: minmax(140px, 1fr) minmax(180px, 1.3fr) minmax(160px, 1.2fr) auto; gap: 14px; align-items: center; padding: 12px 14px; border: 1px solid var(--line); background: rgba(255,255,255,.012); font-size: 12px; }
+.complimentary-row-next strong { color: var(--cream); font-weight: 500; }
+.complimentary-row-next span { color: var(--muted); overflow-wrap: anywhere; }
+.complimentary-row-next em { color: var(--gold-light); font-style: normal; font-size: 11px; }
+.complimentary-row-next.status-new em, .complimentary-row-next.status-sent em, .complimentary-row-next.status-used em { color: #9bcf8a; }
+.complimentary-row-next.status-invalid em { color: #e5907b; }
+.complimentary-row-next.status-existing_account em, .complimentary-row-next.status-open_invitation em,
+.complimentary-row-next.status-duplicate em, .complimentary-row-next.status-expired em, .complimentary-row-next.status-revoked em { color: var(--muted); }
+@media (max-width: 760px) { .complimentary-row-next { grid-template-columns: minmax(0, 1fr); gap: 4px; } }

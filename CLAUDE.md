@@ -100,6 +100,19 @@ there or `supabase.rpc("name")` will not type-check.
    complimentary grant, record offline payment, restore/reopen — all `admin_*` RPCs, reason required, audited.
 7. **Upgrade** — active members on a `standard` tier can upgrade to a `premium` tier with
    `upgrades_enabled`; optional credit of the active term's amount (`get_eligible_membership_upgrades`).
+7a. **Complimentary invitations (migration 056, 2026-12-17; first use: Suvi Resort members, free annual tier).**
+   Admin-only panel on `/staff/invitations` (`ComplimentaryInvitationsPanel`): paste name + email columns from Excel
+   (tab-separated) or upload a CSV → `preview_complimentary_invitations` (new / existing_account / open_invitation /
+   invalid / duplicate) → `create_complimentary_invitations(rows, tier, offer_source, note, valid_days=60)` creates
+   `membership_invitations` rows with `offer_kind='complimentary'`, `offer_tier_id`, `offer_source` (shown in the email,
+   e.g. "Suvi Resort"), `offer_note` (internal), `invited_name`, and queues `membership_invitation_complimentary`
+   (priority 2, raw token wiped after send). Only tiers without an allocation limit. Existing accounts are skipped
+   (grant them in `/staff/members` instead). `accept_membership_invitation` activates the tier immediately for a
+   complimentary invitation (pending source 'complimentary' → activation triggers → term with amount 0 and the note as
+   reason → welcome email "Amount: Complimentary"); standard invitations still go to payment_pending. The invitation
+   page reads `get_invitation_offer` (anon). Tracking: `list_complimentary_invitations` (latest per email),
+   `resend_complimentary_invitation`, `revoke_complimentary_invitation`. Tested end to end on a local Postgres 18 copy
+   of all migrations (stand-ins for auth/cron/net/vault) before release. The member list must never go into the repo.
 8. **Account deletion** — member profile page → `get_account_deletion_eligibility` → Edge Function
    `account-deletion` (re-verifies password) → `finalize_member_account_anonymization` (service role):
    anonymises personal data everywhere, keeps financial/booking records, deletes the `auth.users` row.

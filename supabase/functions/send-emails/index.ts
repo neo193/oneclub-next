@@ -74,6 +74,27 @@ const templates: Record<string, (p: Payload, site: string) => Email> = {
     ],
     cta: { label: "Accept invitation", url: `${site}/membership-invite?token=${encodeURIComponent(text(p, "token"))}` },
   }),
+  // Complimentary invitations (migration 056): accepting activates the tier with no payment.
+  membership_invitation_complimentary: (p, site) => {
+    const months = Number(p.validity_months || 0);
+    const tier = text(p, "tier_name");
+    const term = months === 12 ? "a year of complimentary membership" : months ? `${months} months of complimentary membership` : "complimentary lifetime membership";
+    return {
+      subject: "Your complimentary One Club membership",
+      heading: `Welcome, ${firstName(text(p, "full_name"))}.`,
+      paragraphs: [
+        p.reissued
+          ? "Here is a fresh link to your complimentary One Club membership. Any earlier link we sent no longer works."
+          : `As a member of ${text(p, "offer_source")}, we are delighted to invite you to join One Club with ${term}.`,
+        "One Club is a private, invitation-led club in Bangalore that brings its members together through curated gatherings, partner privileges and shared experiences.",
+        "Accept your invitation with the private link below and create your account. Your membership begins as soon as you accept, and there is nothing to pay.",
+        months ? "When your complimentary term ends, you are welcome to renew at the usual membership rate; we will remind you beforehand." : "",
+        `The invitation is personal to ${text(p, "email")} and remains valid until ${dateTime(text(p, "expires_at"))}. Please do not forward this email; the link is for you alone.`,
+      ].filter(Boolean),
+      details: [["Membership", tier], ["Duration", months ? `${months} months` : "Lifetime"], ["Cost", "Complimentary"]],
+      cta: { label: "Accept your membership", url: `${site}/membership-invite?token=${encodeURIComponent(text(p, "token"))}` },
+    };
+  },
   membership_activated: (p, site) => {
     const kind = text(p, "kind"), amount = Number(p.amount_paise || 0), source = text(p, "source");
     const details: [string, string][] = [["Membership", text(p, "tier_name")], ["Member number", text(p, "member_number")]];

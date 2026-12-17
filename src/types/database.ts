@@ -101,6 +101,12 @@ export type Database = {
         Args: { p_token: string };
         Returns: { email: string; expires_at: string; status: string }[];
       };
+      preview_complimentary_invitations: { Args: { p_rows: Json }; Returns: ComplimentaryPreviewRow[] };
+      create_complimentary_invitations: { Args: { p_rows: Json; p_tier_id: string; p_offer_source: string; p_note: string; p_valid_days?: number }; Returns: ComplimentaryPreviewRow[] };
+      list_complimentary_invitations: { Args: Record<string, never>; Returns: ComplimentaryInvitation[] };
+      resend_complimentary_invitation: { Args: { p_invitation_id: string; p_valid_days?: number }; Returns: undefined };
+      revoke_complimentary_invitation: { Args: { p_invitation_id: string }; Returns: undefined };
+      get_invitation_offer: { Args: { p_token: string }; Returns: { offer_kind: string; tier_name: string | null; validity_months: number | null; offer_source: string | null }[] };
       get_invitation_membership_tiers: {
         Args: { p_token: string };
         Returns: InvitationMembershipTier[];
@@ -463,6 +469,9 @@ export type FeaturedMembershipTier={name:string;summary:string;validity_months:n
 export type ManagedMembershipTier={id:string;code:string;name:string;description:string;short_summary:string|null;classification:"standard"|"premium";price_paise:number;validity_months:number|null;allocation_limit:number|null;allocated:number;status:"draft"|"published"|"sold_out"|"retired"|"archived";display_slot:number|null;upgrades_enabled:boolean;active_term_credit_enabled:boolean;published_at:string|null;retired_at:string|null;created_at:string};
 export type PurchasableMembershipTier={id:string;name:string;description:string;price_paise:number;validity_months:number|null;places_remaining:number|null;credit_paise?:number;payable_paise?:number};
 export type PublicMembershipTier={name:string;description:string;price_paise:number;validity_months:number|null;limited:boolean};
+/** Complimentary invitations (migration 056). Preview statuses: new | existing_account | open_invitation | invalid | duplicate; after sending, "sent". */
+export type ComplimentaryPreviewRow = { row_no?: number; full_name: string; email: string; status: string };
+export type ComplimentaryInvitation = { id: string; full_name: string | null; email: string; tier_name: string; offer_source: string | null; offer_note: string | null; status: "active" | "used" | "expired" | "revoked"; created_at: string; expires_at: string; used_at: string | null };
 export type InvitationMembershipTier={id:string;name:string;description:string;price_paise:number;validity_months:number|null;places_remaining:number|null};
 export type BusinessProfile={member_id:string;display_name:string;business_name:string;role_title:string;industry:string;city:string|null;summary:string;interests:string[];website_url:string|null;linkedin_url:string|null;status:"draft"|"published";published_at:string|null;created_at:string;updated_at:string};
 export type BusinessDirectoryResult=Pick<BusinessProfile,"member_id"|"business_name"|"role_title"|"industry"|"city"|"summary"|"interests"|"website_url"|"linkedin_url">&{member_name:string|null};
