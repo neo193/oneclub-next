@@ -49,6 +49,7 @@ Paste each file from `supabase/migrations/` into **SQL Editor** and run it. Each
 | 054 | `20261207_054_reservation_verification_strikes.sql` | Reservations Phase B: digital card passes, /verify, attendance, strikes, flags |
 | 055 | `20261207_055_attendance_window_auto_no_show.sql` | Attendance opens 10 min before; automatic no-show; reservations cron every 5 min |
 | 056 | `20261217_056_complimentary_invitations.sql` | Complimentary invitations (admin list → personal emails → accept activates the tier free). **Also redeploy `send-emails`** (new `membership_invitation_complimentary` template) |
+| 057 | `20261217_057_complimentary_invitation_message.sql` | Complimentary invitations: editable opening line of the email (replaces "They are members of"). **Redeploy `send-emails` again** after running it |
 
 Notes:
 - 046 will immediately mark any published event dated before today as **completed**.

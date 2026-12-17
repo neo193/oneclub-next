@@ -79,13 +79,17 @@ const templates: Record<string, (p: Payload, site: string) => Email> = {
     const months = Number(p.validity_months || 0);
     const tier = text(p, "tier_name");
     const term = months === 12 ? "a year of complimentary membership" : months ? `${months} months of complimentary membership` : "complimentary lifetime membership";
+    // Opening paragraph: written by the administrator per batch (migration 057). Invitations from migration 056 carry
+    // offer_source instead and keep their original sentence. The Staff → Invitations panel previews the rest of this
+    // email; keep its STANDARD_PARAGRAPHS in step with the paragraphs below.
+    const intro = text(p, "intro")
+      || (text(p, "offer_source") ? `As a member of ${text(p, "offer_source")}, we are delighted to invite you to join One Club with ${term}.` : `We would love to invite you to join One Club with ${term}.`);
     return {
       subject: "Your complimentary One Club membership",
       heading: `Welcome, ${firstName(text(p, "full_name"))}.`,
       paragraphs: [
-        p.reissued
-          ? "Here is a fresh link to your complimentary One Club membership. Any earlier link we sent no longer works."
-          : `As a member of ${text(p, "offer_source")}, we are delighted to invite you to join One Club with ${term}.`,
+        p.reissued ? "Here is a fresh link to your complimentary One Club membership. Any earlier link we sent no longer works." : "",
+        intro,
         "One Club is a private, invitation-led club in Bangalore that brings its members together through curated gatherings, partner privileges and shared experiences.",
         "Accept your invitation with the private link below and create your account. Your membership begins as soon as you accept, and there is nothing to pay.",
         months ? "When your complimentary term ends, you are welcome to renew at the usual membership rate; we will remind you beforehand." : "",

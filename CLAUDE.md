@@ -103,10 +103,12 @@ there or `supabase.rpc("name")` will not type-check.
 7a. **Complimentary invitations (migration 056, 2026-12-17; first use: Suvi Resort members, free annual tier).**
    Admin-only panel on `/staff/invitations` (`ComplimentaryInvitationsPanel`): paste name + email columns from Excel
    (tab-separated) or upload a CSV → `preview_complimentary_invitations` (new / existing_account / open_invitation /
-   invalid / duplicate) → `create_complimentary_invitations(rows, tier, offer_source, note, valid_days=60)` creates
-   `membership_invitations` rows with `offer_kind='complimentary'`, `offer_tier_id`, `offer_source` (shown in the email,
-   e.g. "Suvi Resort"), `offer_note` (internal), `invited_name`, and queues `membership_invitation_complimentary`
-   (priority 2, raw token wiped after send). Only tiers without an allocation limit. Existing accounts are skipped
+   invalid / duplicate) → `create_complimentary_invitations(rows, tier, message, note, valid_days=60)` (migration 057) creates
+   `membership_invitations` rows with `offer_kind='complimentary'`, `offer_tier_id`, `offer_message` (the email's opening
+   paragraph, written per batch: resort members, goodwill, corporate…; 20–600 chars; payload key `intro`; 056 rows have
+   `offer_source` instead and keep their old sentence), `offer_note` (internal), `invited_name`, and queues `membership_invitation_complimentary`
+   (priority 2, raw token wiped after send). The panel previews the email; its fixed paragraphs mirror the template
+   (`standardParagraphs` in the panel ↔ `send-emails`), so change both together. Only tiers without an allocation limit. Existing accounts are skipped
    (grant them in `/staff/members` instead). `accept_membership_invitation` activates the tier immediately for a
    complimentary invitation (pending source 'complimentary' → activation triggers → term with amount 0 and the note as
    reason → welcome email "Amount: Complimentary"); standard invitations still go to payment_pending. The invitation
@@ -347,6 +349,8 @@ from it, relaxing, unhurried; feel premium without saying "premium" or "luxury".
 
 ## Other features
 
+- **Enquiries list** (`/staff/invitations`): Open (new + contacted) / Approved / Rejected / Archived filter with counts,
+  opening on the first non-empty view; 10 per page; an enquiry handled in the current view stays visible until the view changes.
 - **Support**: members `/portal/support` (one open ticket per category, `list_my_support_requests`).
   Topics offered per membership state live in `src/lib/support/topics.ts` (UI-only rule; the DB accepts any
   valid category). `?category=` preselects a topic if allowed, otherwise "Select a topic…".

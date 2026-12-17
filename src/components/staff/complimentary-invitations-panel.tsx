@@ -18,6 +18,14 @@ const PREVIEW_LABEL: Record<string, string> = {
   sent: "Invited",
 };
 const STATUS_LABEL: Record<string, string> = { active: "Sent", used: "Accepted", expired: "Expired", revoked: "Withdrawn" };
+// Mirrors the fixed part of the membership_invitation_complimentary email (supabase/functions/send-emails); keep in step.
+const termFor = (months: number | null | undefined) => months === 12 ? "a year of complimentary membership" : months ? `${months} months of complimentary membership` : "complimentary lifetime membership";
+const defaultMessage = (months: number | null | undefined) => `We would love to invite you to join One Club with ${termFor(months)}.`;
+const standardParagraphs = (months: number | null | undefined) => [
+  "One Club is a private, invitation-led club in Bangalore that brings its members together through curated gatherings, partner privileges and shared experiences.",
+  "Accept your invitation with the private link below and create your account. Your membership begins as soon as you accept, and there is nothing to pay.",
+  ...(months ? ["When your complimentary term ends, you are welcome to renew at the usual membership rate; we will remind you beforehand."] : []),
+];
 const date = (value: string | null) => value ? new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeZone: "Asia/Kolkata" }).format(new Date(value)) : "—";
 
 /**
@@ -36,7 +44,10 @@ function parseList(textValue: string): ListRow[] {
 export function ComplimentaryInvitationsPanel({ tiers, initialInvitations, initialError }: { tiers: ManagedMembershipTier[]; initialInvitations: ComplimentaryInvitation[]; initialError: string }) {
   const eligibleTiers = useMemo(() => tiers.filter((tier) => tier.allocation_limit === null && !["retired", "archived"].includes(tier.status)), [tiers]);
   const [tierId, setTierId] = useState(() => (eligibleTiers.find((tier) => tier.code === "annual") || eligibleTiers[0])?.id || "");
-  const [source, setSource] = useState("");
+  const [message, setMessage] = useState(() => defaultMessage((eligibleTiers.find((option) => option.code === "annual") || eligibleTiers[0])?.validity_months));
+  const [messageEdited, setMessageEdited] = useState(false);
+  // For the preview's "valid until" date; read once when the panel opens.
+  const [openedAt] = useState(() => Date.now());
   const [note, setNote] = useState("");
   const [validDays, setValidDays] = useState(60);
   const [listText, setListText] = useState("");
@@ -77,7 +88,7 @@ export function ComplimentaryInvitationsPanel({ tiers, initialInvitations, initi
   async function send() {
     setPending(true);
     const { data, error } = await createClient().rpc("create_complimentary_invitations", {
-      p_rows: rows, p_tier_id: tierId, p_offer_source: source, p_note: note, p_valid_days: validDays,
+      p_rows: rows, p_tier_id: tierId, p_message: message, p_note: note, p_valid_days: validDays,
     });
     setPending(false);
     setConfirmSend(false);
@@ -118,12 +129,25 @@ export function ComplimentaryInvitationsPanel({ tiers, initialInvitations, initi
 
       <div className="event-form-next complimentary-invites-form-next">
         <div>
-          <label>Membership<select value={tierId} onChange={(event) => { setTierId(event.target.value); setPreview(null); }}>
+          <label>Membership<select value={tierId} onChange={(event) => {
+            setTierId(event.target.value); setPreview(null);
+            if (!messageEdited) setMessage(defaultMessage(eligibleTiers.find((option) => option.id === event.target.value)?.validity_months));
+          }}>
             {eligibleTiers.map((option) => <option value={option.id} key={option.id}>{option.name} · {option.validity_months ? `${option.validity_months} months` : "Lifetime"}</option>)}
           </select></label>
           <label>Invitation valid for (days)<input type="number" min={7} max={120} value={validDays} onChange={(event) => setValidDays(Number(event.target.value))} /></label>
         </div>
-        <label>They are members of (shown in the email)<input value={source} onChange={(event) => setSource(event.target.value)} placeholder="e.g. Suvi Resort" maxLength={80} /></label>
+        <label>Opening of the email ({message.trim().length}/600)<textarea value={message} rows={3} maxLength={600} onChange={(event) => { setMessage(event.target.value); setMessageEdited(true); }}
+          placeholder="e.g. As part of your membership at Suvi Retreat, we are delighted to invite you to join One Club with a year of complimentary membership." /></label>
+        <div className="complimentary-email-preview-next" aria-label="Email preview">
+          <p className="eyebrow compact">EMAIL PREVIEW · {rows[0]?.name ? `as sent to ${rows[0].name}` : "sample"}</p>
+          <h3>Welcome, {(rows[0]?.name || "Asha Rao").split(/\s+/)[0]}.</h3>
+          <p className="complimentary-email-intro-next">{message.trim() || "Write the opening of the email above."}</p>
+          {standardParagraphs(tier?.validity_months).map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+          <p>The invitation is personal to {rows[0]?.email || "their email address"} and remains valid until {date(new Date(openedAt + validDays * 864e5).toISOString())}. Please do not forward this email; the link is for you alone.</p>
+          <dl><div><dt>Membership</dt><dd>{tier?.name || "—"}</dd></div><div><dt>Duration</dt><dd>{tier?.validity_months ? `${tier.validity_months} months` : "Lifetime"}</dd></div><div><dt>Cost</dt><dd>Complimentary</dd></div></dl>
+          <span className="complimentary-email-cta-next">Accept your membership</span>
+        </div>
         <label>Internal note (staff only)<input value={note} onChange={(event) => setNote(event.target.value)} placeholder="e.g. Suvi Resort members, December 2026" maxLength={300} /></label>
         <label>People to invite<textarea value={listText} rows={7} onChange={(event) => { setListText(event.target.value); setPreview(null); }}
           placeholder={"In Excel, select the name and email columns, copy, and paste here.\nOne person per line, for example:\nAsha Rao\tasha@example.com"} /></label>
@@ -162,7 +186,7 @@ export function ComplimentaryInvitationsPanel({ tiers, initialInvitations, initi
       </div>
 
       <ConfirmationDialog open={confirmSend} title={`Send ${newCount} complimentary ${newCount === 1 ? "invitation" : "invitations"}?`} confirmLabel="Send invitations" pendingLabel="Sending…" pending={pending} onClose={() => setConfirmSend(false)} onConfirm={send}>
-        <p>Each person will receive an email inviting them to a free {tier?.name || "membership"} ({tier?.validity_months ? `${tier.validity_months} months` : "lifetime"}), as members of {source || "—"}. The link stays valid for {validDays} days.</p>
+        <p>Each person will receive an email inviting them to a free {tier?.name || "membership"} ({tier?.validity_months ? `${tier.validity_months} months` : "lifetime"}), opening with: “{message.trim()}” The link stays valid for {validDays} days.</p>
         <p>People marked as skipped in the list check will not be emailed.</p>
       </ConfirmationDialog>
       <ConfirmationDialog open={Boolean(action)} title={action?.kind === "resend" ? "Send a fresh invitation?" : "Withdraw this invitation?"} confirmLabel={action?.kind === "resend" ? "Send again" : "Withdraw"} pending={pending} onClose={() => setAction(null)} onConfirm={runAction}>
