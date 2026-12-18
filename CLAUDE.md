@@ -429,7 +429,10 @@ supabase/functions/    razorpay-payments, account-deletion, send-emails (Deno ed
   Messages passed via the URL (e.g. `/login?password=updated`) use `<UrlNotice>` (`src/components/ui/url-notice.tsx`).
   The banner is a manual popover, so it shows above open `<dialog>`s. Inline text is only for "in progress" states.
   Destructive actions use `ConfirmationDialog`.
-- Pages set `robots: { index: false }` for anything private.
+- Pages set `robots: { index: false }` for anything private. Search: `oneclub.net.in/robots.txt` and `/sitemap.xml` are
+  route handlers in `src/app/` (`src/lib/site.ts`); any other host (the dev Worker) gets `Disallow: /`. **A new public
+  page must be added to `SITE_PAGES`** (resort pages: `RESORT_PAGES`). Both sites are in one Search Console Domain
+  property, `oneclub.net.in` (auto-verified by an existing DNS TXT record: never delete it).
 
 ## Open work (agreed, not yet done)
 

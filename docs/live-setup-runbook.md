@@ -196,6 +196,9 @@ other host (dev included) redirects there. Search engines may index it since 202
       Search Console, Verify. Then Sitemaps → enter `https://resort.oneclub.net.in/sitemap.xml` → Submit, and
       URL inspection → `https://resort.oneclub.net.in/` → Request indexing. If a Domain property for `oneclub.net.in`
       already exists, skip to the sitemap step.
+- [ ] Same property, for the One Club site: Sitemaps → submit `https://oneclub.net.in/sitemap.xml`; URL inspection →
+      `https://oneclub.net.in/` → Request indexing. (The property was verified automatically by an existing
+      `google-site-verification` TXT record on `oneclub.net.in`: never delete it.)
 - [ ] Optional: Bing Webmaster Tools → Import from Google Search Console (also feeds DuckDuckGo and others).
 
 ## 6e. Resort enquiries → Google Sheet (no Supabase)
