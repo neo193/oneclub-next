@@ -1,0 +1,8 @@
+import { RESORT_ORIGIN, RESORT_PAGES } from "@/lib/resort/site";
+
+/** resort.oneclub.net.in/sitemap.xml (src/proxy.ts rewrites it to this route). Pages are listed in RESORT_PAGES. */
+export function GET() {
+  const urls = RESORT_PAGES.map((path) => `  <url><loc>${RESORT_ORIGIN}${path === "/" ? "/" : path}</loc></url>`).join("\n");
+  const body = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
+  return new Response(body, { headers: { "content-type": "application/xml; charset=utf-8", "cache-control": "public, max-age=3600" } });
+}

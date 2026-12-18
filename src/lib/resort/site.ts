@@ -15,8 +15,11 @@ export const RESORT_ORIGIN = `https://${RESORT_HOST}`;
 /** The only link from the resort site to One Club: its home page. */
 export const ONE_CLUB_HOME = "https://oneclub.net.in/";
 
-/** Flip to true at launch (the name, "The Lake Shore by One Club", was decided on 2026-12-06). */
-export const RESORT_INDEXABLE = false;
+/** Search engines may index the resort (switched on 2026-12-18). Also serves /robots.txt and /sitemap.xml. */
+export const RESORT_INDEXABLE = true;
+
+/** Public pages, for the sitemap. Add a new resort page here. */
+export const RESORT_PAGES = ["/", "/estate", "/stay", "/celebrations", "/activities", "/day-out", "/enquire"] as const;
 
 export function isResortHost(host: string | null | undefined) {
   return Boolean(host) && (host as string).split(":")[0].toLowerCase() === RESORT_HOST;

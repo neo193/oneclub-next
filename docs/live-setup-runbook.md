@@ -184,11 +184,19 @@ Mail apps show a logo only via their own mechanisms. Order agreed on 2026-11-30:
 The resort website is part of this app but is served **only** at `resort.oneclub.net.in` (owner's decision:
 no separate dev address). The subdomain is attached to both Workers, so a push to `develop` already updates the
 live resort site. `src/proxy.ts` serves the resort pages on that host; `/resort/*` on any
-other host (dev included) redirects there. Pages stay hidden from search engines until `RESORT_INDEXABLE` in
-`src/lib/resort/site.ts` is set to `true` (at launch, once the name is final).
+other host (dev included) redirects there. Search engines may index it since 2026-12-18 (`RESORT_INDEXABLE` in
+`src/lib/resort/site.ts`); it serves `/robots.txt` and `/sitemap.xml`.
 
 - [ ] **Live only:** Workers & Pages → `oneclub-next` → Settings → Domains & Routes → Add → **Custom domain** →
       `resort.oneclub.net.in`. Cloudflare creates the DNS record and certificate. Done on both `oneclub-next` and `oneclub-next-dev` (2026-12-06).
+
+- [ ] **Google Search Console** (search.google.com/search-console, signed in with the club's Google account):
+      Add property → **Domain** → `oneclub.net.in` (covers the resort subdomain too) → copy the `google-site-verification=…`
+      TXT value → Cloudflare → `oneclub.net.in` → DNS → Add record: Type TXT, Name `@`, Content = that value → back in
+      Search Console, Verify. Then Sitemaps → enter `https://resort.oneclub.net.in/sitemap.xml` → Submit, and
+      URL inspection → `https://resort.oneclub.net.in/` → Request indexing. If a Domain property for `oneclub.net.in`
+      already exists, skip to the sitemap step.
+- [ ] Optional: Bing Webmaster Tools → Import from Google Search Console (also feeds DuckDuckGo and others).
 
 ## 6e. Resort enquiries → Google Sheet (no Supabase)
 
