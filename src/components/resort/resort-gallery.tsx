@@ -22,7 +22,10 @@ type ResortGalleryProps = {
 
 type State = { index: number; previous: number; loaded: Set<number> };
 
-/** Photographs are fetched once they are the current slide or next to it, then kept. */
+/**
+ * Photographs are fetched once they are the current slide or next to it, then kept. They load eagerly: the browser's
+ * lazy loading would wait until a waiting slide is on screen, i.e. until it is already sliding in.
+ */
 function withNeighbours(loaded: Set<number>, index: number, count: number) {
   const next = new Set(loaded);
   for (const offset of [-1, 0, 1]) next.add((index + offset + count) % count);
@@ -128,7 +131,7 @@ export function ResortGallery({ label, slides, tone, intervalMs = 2000, sizes = 
               aria-hidden={i !== state.index}
               style={{ transform: `translateX(${position * 100}%)`, transition: moving ? undefined : "none", visibility: moving || i === state.index ? "visible" : "hidden" }}
             >
-              {state.loaded.has(i) ? <Image src={slide.src} alt={slide.label} fill sizes={sizes} priority={false} /> : null}
+              {state.loaded.has(i) ? <Image src={slide.src} alt={slide.label} fill sizes={sizes} loading="eager" /> : null}
             </div>
           );
         })}
