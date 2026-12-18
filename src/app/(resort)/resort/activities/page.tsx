@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import { ResortDayVisitForm } from "@/components/resort/resort-day-visit-form";
 import { ResortPhoto, type ResortPhotoTone } from "@/components/resort/resort-photo";
+import { DAY_OUT_PACKAGES, formatRupees } from "@/lib/resort/day-out";
 
 export const metadata: Metadata = {
   title: "Activities",
-  description: "A 300-metre zipline over the lake, an ATV track, kayaking, a pool, rain dance, badminton, cricket and a game room — for day visits or a stay, a short way from Bangalore.",
+  description: "Some of the activities at The Lake Shore: a 300-metre zipline over the lake, an ATV track, kayaking, a pool, rain dance, cricket and a game room, a short way from Bangalore.",
 };
 
 const activities: { tone: ResortPhotoTone; label: string; src?: string; eyebrow: string; title: string; figure?: string; figureLabel?: string; copy: string }[] = [
@@ -74,12 +74,13 @@ const activities: { tone: ResortPhotoTone; label: string; src?: string; eyebrow:
   },
 ];
 
-// Facts still to be confirmed by the resort team are shown in [brackets].
+const lowestPrice = Math.min(...DAY_OUT_PACKAGES.map((pkg) => pkg.pricePerPerson));
+
 const details = [
-  ["Age and height limits", "10 years and above; minimum height 120–140 cm depending on the activity"],
+  ["Age and height limits", "Some adventure activities are for ages 10 and above, with a minimum height of 120–140 cm depending on the activity"],
   ["Timings", "Zipline, ATV, kayaking, sports and the game room: 10 am to 5:30 pm, join any time. Pool from 2:30 pm, rain dance from 4 pm"],
-  ["Pricing", "[To be confirmed]"],
-  ["Meals", "Lunch for every guest. Day visits also include a welcome drink and evening snacks with high tea; breakfast comes with some packages, and dinner is available at additional cost"],
+  ["Day out", `Packages from ${formatRupees(lowestPrice)} per person, excluding GST`],
+  ["Staying with us", "Mention the activities you would like in your stay enquiry"],
 ];
 
 export default function ResortActivitiesPage() {
@@ -87,9 +88,9 @@ export default function ResortActivitiesPage() {
     <section className="resort-page-hero">
       <p className="resort-eyebrow">Activities</p>
       <h1>Quiet, until<br /><em>it isn&apos;t.</em></h1>
-      <p className="resort-lead">Between slow mornings by the lake there is room for everything else: a zipline across the water, a track built for ATVs, kayaks, the pool and rain dance, badminton, cricket and a game room for the hours in between.</p>
+      <p className="resort-lead">Between slow mornings by the lake there is room for everything else. Here are some of the many things to do on the estate, with more being added as it is restored.</p>
       <div className="resort-actions">
-        <a className="resort-button" href="#day-visit">Plan a day visit</a>
+        <a className="resort-button" href="/day-out">See day-out packages</a>
       </div>
     </section>
 
@@ -121,14 +122,10 @@ export default function ResortActivitiesPage() {
       </dl>
     </section>
 
-    <section className="resort-section resort-enquire" id="day-visit">
-      <div className="resort-enquire-head">
-        <p className="resort-eyebrow">Day visits</p>
-        <h2>Spend the day, <em>be home by night.</em></h2>
-        <p className="resort-lead">Not staying over? Pick a date, choose what you would like to do, and we will put your day together.</p>
-      </div>
-      <ResortDayVisitForm />
-      <p className="resort-form-after">Staying with us? Mention the activities you would like in your <a className="resort-text-link" href="/stay#stay-enquiry">stay enquiry</a>.</p>
+    <section className="resort-section resort-note">
+      <p className="resort-eyebrow">Coming for the day?</p>
+      <p className="resort-note-text">Three day-out packages, with meals and a full day of activities, from {formatRupees(lowestPrice)} per person.</p>
+      <a className="resort-button" href="/day-out">See day-out packages</a>
     </section>
   </>;
 }

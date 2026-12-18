@@ -1,14 +1,14 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { ResortDayVisitForm } from "@/components/resort/resort-day-visit-form";
+import { ResortDayOutForm } from "@/components/resort/resort-day-out-form";
 import { ResortEnquiryForm } from "@/components/resort/resort-enquiry-form";
 import { ResortVenueForm } from "@/components/resort/resort-venue-form";
 import { ENQUIRY_TYPES, type EnquiryType } from "@/lib/resort/enquiry-types";
 
 /**
  * The "Enquire now" page: the visitor picks what the enquiry is about and the matching form appears below.
- * These are the same forms as on the Stay, Celebrations and Activities pages, so each still lands in its own tab of
+ * These are the same forms as on the Stay, Celebrations and Day out pages, so each still lands in its own tab of
  * the enquiries sheet. The choice is kept in the address (?type=stay|venue|day) for refresh, back and direct links.
  */
 export function ResortEnquiryChooser({ initialType }: { initialType: EnquiryType | null }) {
@@ -51,7 +51,7 @@ export function ResortEnquiryChooser({ initialType }: { initialType: EnquiryType
           <p className="resort-eyebrow">{chosen.eyebrow}</p>
           <h2>{chosen.heading}</h2>
         </div>
-        {chosen.value === "stay" ? <ResortEnquiryForm /> : chosen.value === "venue" ? <ResortVenueForm /> : <ResortDayVisitForm />}
+        {chosen.value === "stay" ? <ResortEnquiryForm /> : chosen.value === "venue" ? <ResortVenueForm /> : <ResortDayOutForm />}
       </div>
     ) : (
       <p className="resort-choice-hint">Choose one of the options above and the right form will appear here.</p>

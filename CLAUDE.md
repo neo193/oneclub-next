@@ -289,7 +289,7 @@ everywhere else (header, page title template "%s | The Lake Shore", body copy) u
 **Copy rules (owner, 2026-12-04):** the forest theme is visual only (colours, fonts, photos) — never write "forest"
 (or "woodland", "jungle") in the copy. Always "the lake", singular. Tone: nature, close to the city yet apart
 from it, relaxing, unhurried; feel premium without saying "premium" or "luxury".
-- Pages live in `src/app/(resort)/resort/` (home, `estate`, `stay`, `celebrations`, `activities`, `enquire`) with their own layout,
+- Pages live in `src/app/(resort)/resort/` (home, `estate`, `stay`, `celebrations`, `activities`, `day-out`, `enquire`) with their own layout,
   header/footer (`src/components/resort/`) and stylesheet `resort.css` (all classes `resort-*`, scoped under `.resort`).
 - **Served only at `resort.oneclub.net.in` — no separate dev address (owner's decision 2026-12-04).** The subdomain is
   attached to both the `develop` and `main` Workers, so **a push to `develop` updates the live resort site immediately**
@@ -327,37 +327,45 @@ from it, relaxing, unhurried; feel premium without saying "premium" or "luxury".
   photo already on the site unless asked. Alt text (`label`) must describe the actual photo. Unconfirmed facts are shown in [brackets]
   (villa details on `/stay`). `noindex` until `RESORT_INDEXABLE` is flipped at launch.
 - Enquiries (the site's only backend): three self-contained forms, each bound to its own server action:
-  stay (`ResortEnquiryForm`, action in `enquire/actions.ts`, on `/stay#stay-enquiry`), venue and day visit. `/enquire`
-  is a chooser (`ResortEnquiryChooser`, options in `src/lib/resort/enquiry-types.ts`, `?type=stay|venue|day`) that
-  shows the same forms. The sheet tab follows the form's `kind`, not the page, so moving a form needs no script change.
-  Original description: `/enquire` (stays), `/celebrations` (venue: occasion from
-  `src/lib/resort/venue.ts`, dates, guests) and `/activities` (day visits: ticked options from
-  `src/lib/resort/activities.ts`) → server actions in `<page>/actions.ts`,
-  sharing `src/lib/resort/enquiry-sheet.ts` (validation, honeypot, `sendToSheet(kind, …)`) → POST to a Google Apps
-  Script web app (`docs/resort-enquiries-apps-script.js`) that appends to the "Enquiries" / "Venue enquiries" tab of
-  a Google Sheet ("Day visits" tab for day visits). Worker secrets: `RESORT_ENQUIRY_SHEET_URL`, `RESORT_ENQUIRY_SHEET_SECRET` (runbook 6e). A changed
+  stay (`ResortEnquiryForm`, `enquire/actions.ts`, on `/stay#stay-enquiry`), venue (`ResortVenueForm`,
+  `celebrations/actions.ts`, occasion list in `src/lib/resort/venue.ts`) and day out (`ResortDayOutForm`,
+  `day-out/actions.ts`, on `/day-out#day-out-enquiry`). `/enquire` is a chooser (`ResortEnquiryChooser`, options in
+  `src/lib/resort/enquiry-types.ts`, `?type=stay|venue|day`) that shows the same forms. All share
+  `src/lib/resort/enquiry-sheet.ts` (validation, honeypot, `sendToSheet(kind, …)`) → POST to a Google Apps Script web
+  app (`docs/resort-enquiries-apps-script.js`) that appends to a tab chosen by `kind`, not page: `stay` → "Enquiries",
+  `venue` → "Venue enquiries", `dayout` → "Day out" (the old pick-your-activities "Day visits" form and tab were retired
+  2026-12-18). Worker secrets: `RESORT_ENQUIRY_SHEET_URL`, `RESORT_ENQUIRY_SHEET_SECRET` (runbook 6e). A changed
   script must be redeployed as a new version by the owner. Results show in the shared toast banner, restyled silver
   on resort pages via `body:has(.resort)`.
 - Celebrations (owner's current focus, 2026-12-04): private lawn beside the lake for weddings, birthdays and other
   celebrations; venue details (guests, catering, décor, timings) are [To be confirmed].
-- Activities (`/activities`, renamed from "Adventures" 2026-12-04): zipline (~300 m over the full length of the
-  lake), a dedicated ATV track, kayaking on the lake, a game room (foosball, table tennis), the pool, a rain dance spot,
-  a badminton court and a cricket ground; more activities have
-  sites assigned but are not built yet ("more on the way"). Limits, timings and pricing are [To be confirmed].
-  **Base package for every guest (day visitors and stays): lunch, pool, rain dance, badminton, cricket. Add-ons are
-  only the adventure activities (zipline, ATV, kayaking) and the game room.** Say "included" only in the day-visit
-  form note (owner kept it as "Meals, pool access and rain dance access are included with every visit"), the "Meals"
-  row of Good to know, and the "Meals" row on `/stay` — nowhere else, and never "free".
-  **Meals (owner, 2026-12-10):** lunch for everyone. Stays: breakfast, lunch, evening snacks + high tea, dinner.
-  Day visits: welcome drink, lunch, evening snacks + high tea; breakfast only with some packages; dinner at extra cost.
+- Activities (`/activities`, renamed from "Adventures" 2026-12-04) shows **some of the many activities** (owner,
+  2026-12-18): zipline (~300 m over the full length of the lake), the ATV track, kayaking, the game room (foosball,
+  table tennis), the pool, rain dance, badminton and cricket. Many more are planned, so never promise to describe every
+  activity; add one only when it has a real photo (no new placeholders; the speedboat is a likely next addition). It
+  links to Day out and no longer has a form.
+- **Day out (`/day-out`, owner's package list 2026-12-18; data in `src/lib/resort/day-out.ts`).** No pick-your-own
+  activities: three packages per person, excluding GST, each with welcome drink, veg and non-veg buffet lunch, evening
+  snacks and tea. Package 1 ₹1,300: game room, outdoor games (badminton, volleyball, cricket), pool, rain dance,
+  kayaking, rope activity, target shooting and archery. Package 2 ₹1,800: Package 1 + zipline, ATV, speedboat.
+  Package 3 ₹3,000: Package 2 + pedal boat (more to come, e.g. a jet ski under discussion). The page lists every
+  activity per package (highlighting what each adds) plus volleyball, rope, target shooting, archery, speedboat and pedal
+  boat, which are not on `/activities`. The form takes a count per package (all start at 0; a group may mix packages)
+  and shows a running estimate "excluding GST"; the server action re-checks counts and recalculates the estimate.
+  **Groups of more than 20** (`LARGE_GROUP_LIMIT`) and company outings contact sales directly
+  (`sales-lakeshore@oneclub.net.in`, +91 99803 54716; custom pricing, breakfast if they ask); the form refuses them.
+  No children's prices: children may join any activity their group has paid for (the group signs a waiver), so
+  never write a blanket age limit — only "some adventure activities" are 10+ with a 120–140 cm minimum height.
+  Stay guests mention activities in their stay enquiry.
+  **Meals:** stays: breakfast, lunch, evening snacks + high tea, dinner (all included; say "included" only in the
+  "Meals" row on `/stay`, and never "free"). Day out: as in the packages; breakfast and dinner only on request at
+  additional cost, asked for when confirming the booking.
   **Confirmed facts (2026-12-10):** villa 3 bedrooms, 2 adults per bedroom + extra beds on request, check-in 11 am /
   check-out 10 am. Lawn up to 1,000 guests; outside caterers only (the estate restaurant cooks for its own guests);
-  outside decorators, equipment on request at extra cost; the lawn is booked for the day, any finish time. Activities
-  age 10+, minimum height 120–140 cm by activity; zipline/ATV/kayaking/sports/game room 10 am–5:30 pm for day visitors
-  (the game room stays available to stay guests into the night, equipment from reception — so never tie game-room
-  copy to a time); pool from 2:30 pm, rain dance from 4 pm. Pricing is still [To be confirmed].
-  Day visitors enquire via the page's day-visit form (the four add-ons as optional checkboxes); stay guests
-  mention activities in their stay enquiry.
+  outside decorators, equipment on request at extra cost; the lawn is booked for the day, any finish time.
+  Zipline/ATV/kayaking/sports/game room 10 am–5:30 pm for day visitors (the game room stays available to stay guests
+  into the night, equipment from reception — so never tie game-room copy to a time); pool from 2:30 pm, rain dance
+  from 4 pm.
 
 ## Other features
 
@@ -423,9 +431,6 @@ supabase/functions/    razorpay-payments, account-deletion, send-emails (Deno ed
 
 ## Open work (agreed, not yet done)
 
-- **Resort day-out packages:** the team is preparing packages with prices (some with zipline and kayaking, some with no
-  activities, some with every activity plus breakfast). When the list arrives, replace `/activities` with a Day out
-  page or add one, fill the Activities "Pricing" row, and rework the day-visit form's add-on options to match.
 
 - `/terms` and `/privacy` are initial drafts. Before launch, rewrite with generic copy: no specific tier
   names or amounts.

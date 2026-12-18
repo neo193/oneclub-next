@@ -5,7 +5,7 @@
  * appends one row per enquiry to a tab of the Google Sheet it is attached to:
  *   - stay enquiries (/stay, and /enquire?type=stay)          → "Enquiries"
  *   - venue enquiries (/celebrations, and /enquire?type=venue) → "Venue enquiries"
- *   - day visits (/activities, and /enquire?type=day)          → "Day visits"
+ *   - day-out enquiries (/day-out, and /enquire?type=day)      → "Day out"
  * The tab is chosen by the enquiry's `kind`, not by the page, so a form can appear on any page.
  * Each tab is created, with its headings, on its first enquiry.
  *
@@ -29,10 +29,12 @@ const TABS = {
     headers: ["Received (IST)", "Name", "Email", "Phone", "Occasion", "Preferred date", "Alternative date", "Guests", "Message", "Status", "Notes"],
     row: (d) => [d.receivedAt, d.name, d.email, d.phone, d.occasion, d.eventDate, d.alternativeDate, d.guests, d.message, "New", ""],
   },
-  day: {
-    name: "Day visits",
-    headers: ["Received (IST)", "Name", "Email", "Phone", "Visit date", "Alternative date", "Adults", "Children", "Activities", "Message", "Status", "Notes"],
-    row: (d) => [d.receivedAt, d.name, d.email, d.phone, d.visitDate, d.alternativeDate, d.adults, d.children, d.activities, d.message, "New", ""],
+  // Day-out packages (2026-12-18). Replaces the older "Day visits" tab (pick-your-activities form, no longer sent);
+  // that tab, if it exists, is left as it is.
+  dayout: {
+    name: "Day out",
+    headers: ["Received (IST)", "Name", "Email", "Phone", "Visit date", "Alternative date", "Package 1", "Package 2", "Package 3", "People", "Estimate excl. GST (₹)", "Message", "Status", "Notes"],
+    row: (d) => [d.receivedAt, d.name, d.email, d.phone, d.visitDate, d.alternativeDate, d.package1, d.package2, d.package3, d.people, d.estimate, d.message, "New", ""],
   },
 };
 

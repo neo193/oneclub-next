@@ -205,9 +205,12 @@ to a Google Sheet. Code: `docs/resort-enquiries-apps-script.js`. Live only.
       allow the permissions → copy the **Web app URL** (ends in `/exec`).
 - [ ] Cloudflare → Workers & Pages → `oneclub-next` → Settings → **Variables and Secrets** → add two **Secrets**:
       `RESORT_ENQUIRY_SHEET_URL` = the `/exec` URL, `RESORT_ENQUIRY_SHEET_SECRET` = the secret. Deploy.
-- [ ] Test one of each: `resort.oneclub.net.in/enquire` (→ **Enquiries** tab), `/celebrations` (→ **Venue
-      enquiries**) and `/activities` (→ **Day visits**). Each tab is created on its first enquiry, with "Status" and
+- [ ] Test one of each: `resort.oneclub.net.in/stay` (→ **Enquiries** tab), `/celebrations` (→ **Venue
+      enquiries**) and `/day-out` (→ **Day out**). Each tab is created on its first enquiry, with "Status" and
       "Notes" columns for the team.
+- [ ] **Day-out packages (2026-12-18):** the day-out form sends a new kind (`dayout`). Paste the updated script, save,
+      then Deploy → Manage deployments → edit → Version **New version**. Until then day-out enquiries fail with
+      "could not be sent". An old **Day visits** tab, if any, is no longer written to; keep or delete it.
 - [ ] Set the script up before the venue or day-visit forms existed? Paste the updated script, save, then
       Deploy → Manage deployments → edit → Version **New version**. Until then those enquiries land in the wrong tab.
 - After editing the script: Deploy → Manage deployments → edit → Version **New version** (the URL stays the same;

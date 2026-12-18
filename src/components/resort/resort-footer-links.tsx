@@ -7,6 +7,7 @@ const links = [
   { href: "/stay", label: "Stay" },
   { href: "/celebrations", label: "Celebrations" },
   { href: "/activities", label: "Activities" },
+  { href: "/day-out", label: "Day out" },
   { href: "/enquire", label: "Enquire now" },
 ];
 

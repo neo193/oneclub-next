@@ -6,7 +6,7 @@
  */
 
 export type ResortEnquiryState = { status: "idle" | "success" | "error"; message: string; id: number };
-export type EnquiryKind = "stay" | "venue" | "day";
+export type EnquiryKind = "stay" | "venue" | "dayout";
 
 export const DAY_MS = 24 * 60 * 60 * 1000;
 

@@ -10,6 +10,7 @@ const pages = [
   { href: "/stay", label: "Stay" },
   { href: "/celebrations", label: "Celebrations" },
   { href: "/activities", label: "Activities" },
+  { href: "/day-out", label: "Day out" },
 ];
 
 /** Full menu on wide screens; a menu button with a full-screen panel below 1280px. */

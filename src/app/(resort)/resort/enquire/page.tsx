@@ -4,7 +4,7 @@ import { parseEnquiryType } from "@/lib/resort/enquiry-types";
 
 export const metadata: Metadata = {
   title: "Enquire now",
-  description: "Send an enquiry to The Lake Shore: a stay, a celebration by the lake or a day visit.",
+  description: "Send an enquiry to The Lake Shore: a stay, a celebration by the lake or a day out.",
 };
 
 export default async function ResortEnquirePage({ searchParams }: { searchParams: Promise<{ type?: string }> }) {
