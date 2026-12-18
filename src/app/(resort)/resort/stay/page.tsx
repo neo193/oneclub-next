@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { ResortEnquiryForm } from "@/components/resort/resort-enquiry-form";
-import { ResortPhoto } from "@/components/resort/resort-photo";
+import { ResortGallery, type ResortGallerySlide } from "@/components/resort/resort-gallery";
 
 export const metadata: Metadata = {
   title: "Stay",
@@ -8,6 +8,18 @@ export const metadata: Metadata = {
 };
 
 // Facts still to be confirmed by the resort team are shown in [brackets].
+// The villa from outside first, then a room-by-room look inside.
+const villaPhotos: ResortGallerySlide[] = [
+  { src: "/assets/resort/villa-garden.jpg", label: "The villa behind its garden, framed by trees" },
+  { src: "/assets/resort/villa-hall.jpg", label: "The long hall, with the round dining table beneath the far windows" },
+  { src: "/assets/resort/villa-dining.jpg", label: "The dining room, with a round table, carved chairs and an old dresser by the windows" },
+  { src: "/assets/resort/villa-sitting-room.jpg", label: "The sitting room, with leather armchairs and two sofas by the windows" },
+  { src: "/assets/resort/villa-lounge.jpg", label: "A corner of the lounge, with a sofa, a low table and armchairs" },
+  { src: "/assets/resort/villa-bedroom-1.jpg", label: "A bedroom with a carved wooden bed and a painting above it" },
+  { src: "/assets/resort/villa-bedroom-2.jpg", label: "A bedroom with a double bed, a red quilt and a blue armchair" },
+  { src: "/assets/resort/villa-bedroom-3.jpg", label: "A bedroom with a double bed, a grey throw and a blue armchair" },
+];
+
 const details = [
   ["Bedrooms", "3"],
   ["Guests", "Two adults per bedroom, with extra beds available on request"],
@@ -27,7 +39,7 @@ export default function ResortStayPage() {
     </section>
 
     <section className="resort-section resort-chapter">
-      <ResortPhoto tone="villa" label="The villa behind its garden, framed by trees" src="/assets/resort/villa-garden.jpg" />
+      <ResortGallery tone="villa" label="Photographs of the villa" slides={villaPhotos} />
       <div className="resort-chapter-copy">
         <p className="resort-eyebrow">The villa</p>
         <h2>A house of your own on the estate</h2>

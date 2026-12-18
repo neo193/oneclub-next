@@ -317,8 +317,11 @@ from it, relaxing, unhurried; feel premium without saying "premium" or "luxury".
 - Photos: `ResortPhoto` shows a toned placeholder until given `src`. Originals (60 MP) live outside the repo in
   `D:\One Club\Lake Shore` (owner's picks from `Resort Images`); web copies go in `public/assets/resort/` at
   1800 px wide (hero 2560), JPEG q78, **metadata stripped** (no GPS). Only place a photo where it shows that thing;
-  slots with no matching photo stay placeholders until the next shoot (2026-12-14: rain dance, badminton, the lakeside
-  lawn and wedding setup, villa interiors). Zipline, ATV, game room and cricket photos (2026-12-14) come from the camera
+  slots with no matching photo stay placeholders until the next shoot (2026-12-18: rain dance, badminton, the lakeside
+  lawn and wedding setup). `/stay` shows the villa as a `ResortGallery` (`src/components/resort/resort-gallery.tsx`,
+  owner's request 2026-12-18): the outside first, then 7 interiors (`villa-*.jpg`, camera originals `_DSC9085`–`_DSC9142`,
+  cropped 5:4); slides on every 2 s with previous/next buttons, arrow keys and swipe, and a pause button; waits on hover,
+  focus, off screen and hidden tabs; starts paused under reduced motion; loads each photo only when it is next. Zipline, ATV, game room and cricket photos (2026-12-14) come from the camera
   originals (`_DSC9005`–`_DSC9068`, cropped 5:4, colours untouched); the owner also has ChatGPT-edited versions of that
   shoot — never use those (AI-generated per their C2PA data, low resolution, invented light and skies). Never replace a
   photo already on the site unless asked. Alt text (`label`) must describe the actual photo. Unconfirmed facts are shown in [brackets]

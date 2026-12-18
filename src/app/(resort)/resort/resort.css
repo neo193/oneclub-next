@@ -520,6 +520,61 @@ body:has(.resort) .toast-banner p { color: #e4e7e5; font-size: 13px; }
 .resort-photo.resort-reveal:not(.is-visible) img { transform: scale(1.06); }
 .resort-card:hover .resort-photo img { transform: scale(1.035); }
 
+/* Gallery: several photographs in the space of one ResortPhoto (ResortGallery) */
+.resort-gallery { touch-action: pan-y; }
+.resort-gallery-track { position: absolute; inset: 0; }
+.resort-gallery-slide { position: absolute; inset: 0; transition: transform 0.9s var(--r-ease); }
+.resort-gallery-arrow,
+.resort-gallery-play {
+  position: absolute;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid rgba(228, 231, 229, 0.38);
+  border-radius: 50%;
+  background: rgba(13, 20, 17, 0.55);
+  color: var(--r-mist);
+  cursor: pointer;
+  backdrop-filter: blur(4px);
+  transition: background 0.3s ease, border-color 0.3s ease;
+}
+.resort-gallery-arrow { top: 50%; width: 46px; height: 46px; margin-top: -23px; }
+.resort-gallery-prev { left: 16px; }
+.resort-gallery-next { right: 16px; }
+.resort-gallery-arrow:hover,
+.resort-gallery-play:hover { background: rgba(13, 20, 17, 0.8); border-color: var(--r-silver); }
+.resort-gallery-arrow:focus-visible,
+.resort-gallery-play:focus-visible { outline: 2px solid var(--r-silver); outline-offset: 3px; }
+.resort-gallery svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.resort-gallery-play svg path[d^="M8"] { fill: currentColor; stroke: none; }
+.resort-gallery-bar {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.resort-gallery-play { position: static; width: 36px; height: 36px; }
+.resort-gallery-play svg { width: 16px; height: 16px; }
+.resort-gallery-count {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(13, 20, 17, 0.55);
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  color: var(--r-mist);
+}
+@media (max-width: 560px) {
+  .resort-gallery-arrow { width: 40px; height: 40px; margin-top: -20px; }
+  .resort-gallery-prev { left: 10px; }
+  .resort-gallery-next { right: 10px; }
+  .resort-gallery-bar { right: 10px; bottom: 10px; }
+}
+
 /* Current page and hover underlines in the header navigation */
 .resort-nav > a:not(.resort-button) { position: relative; padding: 6px 0; }
 .resort-nav > a:not(.resort-button)::after {
