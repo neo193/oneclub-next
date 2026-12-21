@@ -97,10 +97,17 @@ select encode(extensions.gen_random_bytes(32), 'hex');
   only. Never put the Live key in dev.
 - After changing keys: redeploy `razorpay-payments` unchanged so it picks them up.
 - One webhook **per project** (Test Mode → Account & Settings → Webhooks), URL
-  `https://<project-ref>.supabase.co/functions/v1/razorpay-payments`, events **`refund.created`, `refund.processed`,
-  `refund.failed` only**, and a secret you make up (e.g. `select encode(extensions.gen_random_bytes(32), 'hex');`),
-  stored as `RAZORPAY_WEBHOOK_SECRET` in that project. Each project ignores the other's events. At launch, create the
-  live project's webhook again in **Live Mode**.
+  `https://<project-ref>.supabase.co/functions/v1/razorpay-payments`, events **`payment.authorized`, `order.paid`,
+  `refund.created`, `refund.processed`, `refund.failed`** (the payment events were added 2026-12-21: they confirm a
+  paid order even if the member closed the tab; tick them on existing webhooks too), and a secret you make up
+  (e.g. `select encode(extensions.gen_random_bytes(32), 'hex');`), stored as `RAZORPAY_WEBHOOK_SECRET` in that
+  project. Each project ignores the other's events. At launch, create the live project's webhook again in **Live Mode**.
+- **Live Mode only:** Account & Settings → Payment capture → set **automatic capture** (a second safety net; the
+  function also captures authorised payments itself).
+- **Live switch-over checklist** (after the policy pages and the live test-data clean-up are done): generate the Live
+  key pair → set `RAZORPAY_KEY_ID` / `RAZORPAY_KEY_SECRET` in the **live** project only → redeploy `razorpay-payments`
+  unchanged → create the Live Mode webhook (events above, new secret → `RAZORPAY_WEBHOOK_SECRET` in live) → turn on
+  automatic capture → make one small real payment and refund it.
 - History (2026-12-01): dev's original keys belonged to a different, unknown Razorpay account; dev payments made
   before the switch exist only there.
 
@@ -117,9 +124,10 @@ select encode(extensions.gen_random_bytes(32), 'hex');
    select vault.create_secret('<same value as REFUND_SYNC_SECRET>', 'refund_sync_secret');
    ```
 4. Recommended: Razorpay Dashboard → Settings → Webhooks → add
-   `https://<project-ref>.supabase.co/functions/v1/razorpay-payments` with events `refund.created`, `refund.processed`,
-   `refund.failed` and a secret, stored as Edge Function secret `RAZORPAY_WEBHOOK_SECRET`. With the webhook, refund
-   statuses update within seconds; without it, the 5-minute sync still catches them.
+   `https://<project-ref>.supabase.co/functions/v1/razorpay-payments` with the events listed in 4a (payment and refund
+   events) and a secret, stored as Edge Function secret `RAZORPAY_WEBHOOK_SECRET`. With the webhook, payments are
+   confirmed and refund statuses update within seconds; without it, page-load recovery and the 5-minute refund sync
+   still catch them.
 
 ## 5. Vault entries and staff address (SQL Editor)
 

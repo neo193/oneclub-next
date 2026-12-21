@@ -15,7 +15,30 @@ async function hmac(message:string,secret=razorpaySecret){const key=await crypto
 function equal(a:string,b:string){if(a.length!==b.length)return false;let difference=0;for(let i=0;i<a.length;i++)difference|=a.charCodeAt(i)^b.charCodeAt(i);return difference===0;}
 const refundState=(status:string)=>status==="processed"?"processed":status==="failed"?"failed":"processing";
 async function recordRefund(bookingId:string,refund:any,source:string,actorId:string|null){await rest("rpc/record_razorpay_refund",{method:"POST",body:JSON.stringify({p_booking_id:bookingId,p_refund_id:refund.id||null,p_status:refundState(refund.status),p_source:source,p_actor_id:actorId,p_failure_reason:refund.status==="failed"?(refund.error_description||"Razorpay reported a failed refund"):null})});}
-async function handleWebhook(raw:string,signature:string){const secret=env("RAZORPAY_WEBHOOK_SECRET");if(!equal(await hmac(raw,secret),signature))throw new Error("Webhook signature is invalid");const event=JSON.parse(raw);if(!["refund.created","refund.processed","refund.failed"].includes(event.event))return json({received:true,ignored:true});const refund=event.payload?.refund?.entity;if(!refund?.payment_id||!refund?.id)throw new Error("Refund payload is incomplete");const attempts=await rest(`payment_attempts?select=booking_id&purpose=eq.event&razorpay_payment_id=eq.${encodeURIComponent(refund.payment_id)}&limit=1`);if(!attempts[0]?.booking_id)return json({received:true,unmatched:true});await recordRefund(attempts[0].booking_id,refund,"webhook",null);return json({received:true});}
+// Returns the payment once captured. An authorised payment is captured here (members can close the tab before our
+// verify step runs, and auto-capture may be off); a capture that races another one re-reads the payment.
+async function capturedPayment(payment:any,amount:number){
+  if(payment?.status==="captured")return payment;
+  if(payment?.status!=="authorized")return null;
+  try{return await razorpay(`payments/${encodeURIComponent(payment.id)}/capture`,{method:"POST",body:JSON.stringify({amount,currency:"INR"})});}
+  catch(error){const latest=await razorpay(`payments/${encodeURIComponent(payment.id)}`);if(latest?.status==="captured")return latest;throw error;}
+}
+// Razorpay payment events: confirm a paid order without waiting for the member's browser (tab closed, connection lost).
+// finalize_razorpay_payment is idempotent, so a webhook racing the verify step is harmless. Throwing returns a non-2xx
+// response, so Razorpay retries; orders that belong to the other Supabase project are acknowledged and ignored.
+async function settlePaymentEvent(event:any){
+  const payment=event.payload?.payment?.entity;
+  if(!payment?.id||!payment?.order_id)return json({received:true,ignored:true});
+  const attempts=await rest(`payment_attempts?select=*&razorpay_order_id=eq.${encodeURIComponent(payment.order_id)}&limit=1`);const attempt=attempts[0];
+  if(!attempt)return json({received:true,unmatched:true});
+  if(attempt.status==="paid")return json({received:true,already_paid:true});
+  if(payment.amount!==attempt.amount_paise){console.error("Webhook payment amount mismatch",{order:payment.order_id,payment:payment.id});return json({received:true,mismatch:true});}
+  const captured=await capturedPayment(payment,attempt.amount_paise);
+  if(!captured)return json({received:true,ignored:true,status:payment.status});
+  const purpose=await rest("rpc/finalize_razorpay_payment",{method:"POST",body:JSON.stringify({p_attempt_id:attempt.id,p_payment_id:captured.id})});
+  return json({received:true,finalized:true,purpose});
+}
+async function handleWebhook(raw:string,signature:string){const secret=env("RAZORPAY_WEBHOOK_SECRET");if(!equal(await hmac(raw,secret),signature))throw new Error("Webhook signature is invalid");const event=JSON.parse(raw);if(["payment.authorized","payment.captured","order.paid"].includes(event.event))return await settlePaymentEvent(event);if(!["refund.created","refund.processed","refund.failed"].includes(event.event))return json({received:true,ignored:true});const refund=event.payload?.refund?.entity;if(!refund?.payment_id||!refund?.id)throw new Error("Refund payload is incomplete");const attempts=await rest(`payment_attempts?select=booking_id&purpose=eq.event&razorpay_payment_id=eq.${encodeURIComponent(refund.payment_id)}&limit=1`);if(!attempts[0]?.booking_id)return json({received:true,unmatched:true});await recordRefund(attempts[0].booking_id,refund,"webhook",null);return json({received:true});}
 
 Deno.serve(async(req)=>{
   if(req.method==="OPTIONS")return new Response("ok",{headers:cors});
@@ -77,7 +100,14 @@ Deno.serve(async(req)=>{
       if(input.purpose==="membership")await requireMembershipPaymentState(user.id);
       const filter=input.purpose==="event"?`purpose=eq.event&booking_id=eq.${input.booking_id}`:"purpose=eq.membership";
       const attempts=await rest(`payment_attempts?select=*&user_id=eq.${user.id}&status=eq.created&${filter}&order=created_at.desc`);
-      for(const attempt of attempts){const payments=await razorpay(`orders/${encodeURIComponent(attempt.razorpay_order_id)}/payments`);const captured=payments.items?.find((p:any)=>p.status==="captured"&&p.amount===attempt.amount_paise&&p.order_id===attempt.razorpay_order_id);if(captured){const purpose=await rest("rpc/finalize_razorpay_payment",{method:"POST",body:JSON.stringify({p_attempt_id:attempt.id,p_payment_id:captured.id})});return json({recovered:true,purpose});}}
+      for(const attempt of attempts){
+        const payments=await razorpay(`orders/${encodeURIComponent(attempt.razorpay_order_id)}/payments`);
+        const matching=(payments.items||[]).filter((p:any)=>p.amount===attempt.amount_paise&&p.order_id===attempt.razorpay_order_id);
+        // Prefer a captured payment; otherwise capture an authorised one rather than leave the member charged but inactive.
+        const found=matching.find((p:any)=>p.status==="captured")||matching.find((p:any)=>p.status==="authorized");
+        const captured=found?await capturedPayment(found,attempt.amount_paise):null;
+        if(captured){const purpose=await rest("rpc/finalize_razorpay_payment",{method:"POST",body:JSON.stringify({p_attempt_id:attempt.id,p_payment_id:captured.id})});return json({recovered:true,purpose});}
+      }
       return json({recovered:false});
     }
     if(input.action==="verify"){
@@ -85,7 +115,7 @@ Deno.serve(async(req)=>{
       if(attempt.purpose==="membership")await requireMembershipPaymentState(user.id);
       const expected=await hmac(`${attempt.razorpay_order_id}|${input.razorpay_payment_id}`);if(!equal(expected,String(input.razorpay_signature||"")))throw new Error("Payment signature is invalid");
       let payment=await razorpay(`payments/${encodeURIComponent(input.razorpay_payment_id)}`);if(payment.order_id!==attempt.razorpay_order_id||payment.amount!==attempt.amount_paise)throw new Error("Payment details do not match");
-      if(payment.status==="authorized")payment=await razorpay(`payments/${encodeURIComponent(payment.id)}/capture`,{method:"POST",body:JSON.stringify({amount:attempt.amount_paise,currency:"INR"})});if(payment.status!=="captured")throw new Error("Payment has not been captured");
+      payment=await capturedPayment(payment,attempt.amount_paise);if(!payment)throw new Error("Payment has not been captured");
       const purpose=await rest("rpc/finalize_razorpay_payment",{method:"POST",body:JSON.stringify({p_attempt_id:attempt.id,p_payment_id:payment.id})});return json({verified:true,purpose});
     }
     throw new Error("Unsupported action");

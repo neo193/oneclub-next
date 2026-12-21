@@ -24,7 +24,7 @@ before typecheck/lint — stale build output there makes both fail. New migratio
 **Manual Supabase/Resend/DNS steps (migrations to run, Edge Function deploys, secrets, Vault, cron) are recorded in
 `docs/live-setup-runbook.md`.** Whenever a change needs a manual step, add it there too, and tell the owner exactly
 what to run. Dev and live have both run every manual step up to migration 058 (incl. `staff_concierge` recipient and the
-latest `send-emails`); `main` was fast-forwarded to `develop` on 2026-12-18 (4f25cd3). The dev Worker has
+latest `send-emails`); `main` was fast-forwarded to `develop` on 2026-12-18 (4f25cd3, then 6a3205e: day out, search indexing). The dev Worker has
 `RESERVATIONS_ENABLED=true`; live does not (reservations hidden on live). Worker variables are set in the Cloudflare
 dashboard only: `keep_vars: true` preserves them on deploy, so never add them to `wrangler.jsonc` (public repo, and the
 file is shared by both Workers), even though the dashboard offers to.
@@ -141,7 +141,11 @@ Browser never sees the secret. Flow for both `membership` and `event` purposes:
 3. client → `{action:"verify"}` → HMAC signature check, fetch payment, capture if only authorized,
    then RPC `finalize_razorpay_payment` (idempotent).
 4. `{action:"reconcile"}` runs on page load (portal / events) to recover payments that were
-   captured but never verified (e.g. tab closed).
+   paid but never verified (e.g. tab closed); since 2026-12-21 it also captures an *authorised* payment rather than
+   ignoring it (`capturedPayment()`, shared by verify, reconcile and the webhook). The webhook also handles
+   `payment.authorized`, `payment.captured` and `order.paid`: it finds the attempt by order id, captures if needed and
+   calls `finalize_razorpay_payment` (idempotent), so a paid order activates without the member's browser. Errors
+   return non-2xx so Razorpay retries; orders from the other Supabase project are acknowledged and ignored.
 5. Refunds (admin `/staff/refunds`): `refund_issue` / `refund_reconcile`, plus a Razorpay webhook
    (`x-razorpay-signature`) for `refund.*` events → RPC `record_razorpay_refund` → `refund_requests`.
    A refund that already has a Razorpay refund id is never re-issued: both actions re-read it by id and record its
